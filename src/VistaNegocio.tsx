@@ -55,6 +55,7 @@ interface Product {
   image_url: string | null;
   category: string | null;
   is_available: boolean;
+  is_featured: boolean;
 }
 
 interface VistaNegocioProps {
@@ -330,7 +331,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
       const { data, error: err } = await supabase
         .from("products")
         .select(
-          "id,merchant_id,name,description,price,image_url,category,is_available",
+          "id,merchant_id,name,description,price,image_url,category,is_available,is_featured",
         )
         .eq("merchant_id", m.id)
         .order("category", { ascending: true })
@@ -1031,6 +1032,24 @@ export default function VistaNegocio(props: VistaNegocioProps) {
                   >
                     {product.name}
                   </h3>
+                  {product.is_featured && (
+                    <span
+                      style={{
+                        display: "inline-block",
+                        margin: "0 0 6px 0",
+                        padding: "3px 7px",
+                        borderRadius: "999px",
+                        background: "var(--color-yellow)",
+                        color: "#1f2937",
+                        fontSize: "9px",
+                        fontWeight: 900,
+                        letterSpacing: "0.04em",
+                        textTransform: "uppercase",
+                      }}
+                    >
+                      Destacado
+                    </span>
+                  )}
                   {product.description && (
                     <p
                       style={{
@@ -1542,6 +1561,11 @@ export default function VistaNegocio(props: VistaNegocioProps) {
           >
             <ProductImageCarousel key={productoDetalle.id} urls={parseImageUrls(productoDetalle.image_url)} alt={productoDetalle.name} />
             <h2 style={{ fontSize:"20px", fontWeight:900, color:"var(--text-primary)", margin:"0 0 8px 0" }}>{productoDetalle.name}</h2>
+            {productoDetalle.is_featured && (
+              <span style={{ display:"inline-block", margin:"0 0 10px 0", padding:"4px 9px", borderRadius:"999px", background:"var(--color-yellow)", color:"#1f2937", fontSize:"10px", fontWeight:900, letterSpacing:"0.04em", textTransform:"uppercase" }}>
+                Destacado
+              </span>
+            )}
             {productoDetalle.description && (
               <p style={{ fontSize:"13px", color:"var(--text-muted)", lineHeight:1.6, margin:"0 0 12px 0" }}>{productoDetalle.description}</p>
             )}
