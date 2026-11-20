@@ -10,6 +10,7 @@ import { requireTestConfig } from "./whatsapp/config.js";
 import { handleGeminiChatRequest } from "./geminiChat.js";
 import { handleAdminYarvisRequest } from "./adminYarvis.js";
 import { handleMercadoPagoRequest } from "./mercadoPago.js";
+import { handleBoard } from "./board.js";
 
 const types = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
@@ -49,6 +50,7 @@ export function productionServer(root = resolve("dist")) {
     res.setHeader("X-Content-Type-Options", "nosniff");
     try {
       const url = new URL(req.url, "http://server.invalid");
+      if (url.pathname === "/api/board") return await handleBoard(req, res);
       if (url.pathname === "/api/whatsapp/webhook") return await handleWhatsAppWebhook(req, res);
       if (url.pathname === "/api/whatsapp/crm") return await handleWhatsAppCrm(req, res);
       if (url.pathname === "/api/gemini-chat") return await handleGeminiChatRequest(req, res);

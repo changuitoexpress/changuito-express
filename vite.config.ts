@@ -5,6 +5,7 @@ import { handleAdminYarvisRequest } from "./server/adminYarvis.js";
 import { handleMercadoPagoRequest } from "./server/mercadoPago.js";
 import { handleWhatsAppCrm } from "./server/whatsapp/crm.js";
 import { handleWhatsAppWebhook } from "./server/whatsapp/webhook.js";
+import { handleBoard } from "./server/board.js";
 
 export default defineConfig({
   plugins: [
@@ -12,6 +13,9 @@ export default defineConfig({
     {
       name: "changuito-gemini-chat-api",
       configureServer(server) {
+        server.middlewares.use("/api/board", function (req, res) {
+          void handleBoard(req, res);
+        });
         server.middlewares.use("/api/whatsapp/webhook", function (req, res) {
           void handleWhatsAppWebhook(req, res);
         });
