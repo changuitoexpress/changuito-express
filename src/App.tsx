@@ -109,7 +109,7 @@ const NOMBRES_PANTALLA: Record<Pantalla, string> = {
   repas: "Panel Repartidor",
   bienes: "Bienes Raíces",
   autos: "Venta de Autos",
-  monedero: "ChangoMonedero",
+  monedero: "ChanguiMonedero",
 };
 
 function actualizarColorBarras(theme: Theme) {

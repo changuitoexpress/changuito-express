@@ -424,7 +424,7 @@ it("keeps the wallet summary hidden after each query failure and restores it on 
     failure = scenario.failure;
     if (scenario.failure === "laterOrderPage") orderQueries.length = 0;
     await page.getByRole("button", { name: "Abrir menú" }).click();
-    await page.getByRole("button", { name: /ChangoMonedero/ }).click();
+    await page.getByRole("button", { name: /ChanguiMonedero/ }).click();
     await page.getByRole("alert").getByText("No pudimos cargar tu monedero").waitFor({
       state: "visible",
       timeout: 10_000,
@@ -764,7 +764,7 @@ it("keeps the wallet summary hidden after each query failure and restores it on 
   });
 
   await page.getByRole("button", { name: "Abrir menú" }).click();
-  await page.getByRole("button", { name: /ChangoMonedero/ }).click();
+  await page.getByRole("button", { name: /ChanguiMonedero/ }).click();
   holdAccountAWalletResponse = true;
   // Reload while account A is active and pause its wallet response.
   await page.getByRole("button", { name: "Recargar monedero" }).click();

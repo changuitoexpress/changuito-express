@@ -551,9 +551,9 @@ it("renders every authenticated screen and returns to the dashboard", async func
 
   const screens = [
     {
-      menuLabel: "ChangoMonedero",
-      marker: "ChangoMonedero",
-      announcement: "ChangoMonedero",
+      menuLabel: "ChanguiMonedero",
+      marker: "ChanguiMonedero",
+      announcement: "ChanguiMonedero",
     },
     {
       menuLabel: "Bazar Vecinal",

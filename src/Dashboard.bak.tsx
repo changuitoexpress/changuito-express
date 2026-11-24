@@ -3738,8 +3738,8 @@ export default function Dashboard(props: DashboardProps) {
               >
                 <Wallet style={{ width: "20px", height: "20px", color: "#facc15", flexShrink: 0 }} />
                 <div>
-                  <span style={{ display: "block", fontSize: "14px", fontWeight: "900" }}> ChangoMonedero</span>
-                  <span style={{ display: "block", fontSize: "10px", color: "#f59e0b", fontWeight: "700" }}>Saldo · ChangoPesos · Beneficios</span>
+                  <span style={{ display: "block", fontSize: "14px", fontWeight: "900" }}> ChanguiMonedero</span>
+                  <span style={{ display: "block", fontSize: "10px", color: "#f59e0b", fontWeight: "700" }}>Saldo · ChanguiMonedas · Beneficios</span>
                 </div>
               </button>
 

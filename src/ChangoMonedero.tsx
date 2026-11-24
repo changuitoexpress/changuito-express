@@ -312,7 +312,7 @@ export default function ChangoMonedero(props: Props) {
             </button>
             <div>
               <p style={{ fontSize: '10px', color: 'var(--color-yellow)', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.15em', margin: 0 }}>💰 Mi Cuenta</p>
-              <h1 style={{ fontSize: '18px', fontWeight: 900, color: 'var(--text-primary)', margin: 0 }}>ChangoMonedero</h1>
+              <h1 style={{ fontSize: '18px', fontWeight: 900, color: 'var(--text-primary)', margin: 0 }}>ChanguiMonedero</h1>
             </div>
           </div>
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -355,7 +355,7 @@ export default function ChangoMonedero(props: Props) {
         {/* ── TAB RESUMEN ── */}
         {!loadingCurrentUser && !loadErrorCurrentUser && tab === 'resumen' && (
           <div>
-            {/* Tarjeta principal ChangoPesos */}
+            {/* Tarjeta principal ChanguiMonedas */}
             <div style={{ padding: '24px', borderRadius: '22px', background: 'linear-gradient(135deg,#facc15,#f59e0b)', marginBottom: '16px', position: 'relative', overflow: 'hidden' }}>
               <div style={{ position: 'absolute', right: '-20px', top: '-20px', width: '120px', height: '120px', borderRadius: '50%', background: 'rgba(255,255,255,0.15)' }} />
               <div style={{ position: 'absolute', right: '20px', bottom: '-30px', width: '80px', height: '80px', borderRadius: '50%', background: 'rgba(255,255,255,0.1)' }} />
@@ -473,7 +473,7 @@ export default function ChangoMonedero(props: Props) {
               <div style={{ textAlign: 'center', padding: '60px 24px' }}>
                 <p style={{ fontSize: '40px', margin: '0 0 12px 0' }}>📦</p>
                 <p style={{ fontSize: '15px', fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 6px 0' }}>Sin pedidos aún</p>
-                <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>Haz tu primer pedido para acumular ChangoPesos</p>
+                <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>Haz tu primer pedido para acumular ChanguiMonedas</p>
               </div>
             )}
             {pedidosHistorial.map(function(p) {
@@ -539,7 +539,7 @@ export default function ChangoMonedero(props: Props) {
             {/* Hero */}
             <div style={{ padding: '22px', borderRadius: '20px', background: 'linear-gradient(135deg,#1a1a2e,#facc15)', marginBottom: '20px', textAlign: 'center' }}>
               <p style={{ fontSize: '36px', margin: '0 0 8px 0' }}>🐒💰</p>
-              <p style={{ fontSize: '18px', fontWeight: 900, color: '#fff', margin: '0 0 6px 0' }}>ChangoPesos</p>
+              <p style={{ fontSize: '18px', fontWeight: 900, color: '#fff', margin: '0 0 6px 0' }}>ChanguiMonedas</p>
               <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.75)', margin: 0 }}>El programa de lealtad de Changuito Express</p>
             </div>
 
@@ -553,7 +553,7 @@ export default function ChangoMonedero(props: Props) {
               {
                 emoji: '💸',
                 titulo: '5-10% Cashback en productos seleccionados',
-                desc: 'En restaurantes y negocios aliados participantes, ganas entre 5% y 10% de cashback en ChangoPesos aplicables en futuros pedidos.',
+                desc: 'En restaurantes y negocios aliados participantes, ganas entre 5% y 10% de cashback en ChanguiMonedas aplicables en futuros pedidos.',
               },
               {
                 emoji: '⭐',
@@ -582,7 +582,7 @@ export default function ChangoMonedero(props: Props) {
             <div style={{ padding: '14px 16px', borderRadius: '16px', background: 'var(--color-yellow-dim)', border: '1px solid rgba(250,204,21,0.3)', textAlign: 'center' }}>
               <p style={{ fontSize: '12px', fontWeight: 700, color: 'var(--color-yellow)', margin: '0 0 4px 0' }}>🐒 Tip Changuito</p>
               <p style={{ fontSize: '12px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
-                Los ChangoPesos no caducan mientras tu cuenta esté activa. ¡Pide seguido y ahorra más!
+                Las ChanguiMonedas no caducan mientras tu cuenta esté activa. ¡Pide seguido y ahorra más!
               </p>
             </div>
           </div>
