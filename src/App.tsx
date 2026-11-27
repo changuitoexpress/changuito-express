@@ -606,9 +606,9 @@ function AuthScreen(props: {
               <div style={{ fontSize: "13px", lineHeight: 1.1, fontWeight: 900, letterSpacing: ".11em" }}>CHANGUITO<br /><span style={{ fontWeight: 600, letterSpacing: ".2em" }}>EXPRESS</span></div>
             </div>
             <div style={{ marginTop: "clamp(65px, 10vh, 112px)", maxWidth: "400px" }}>
-              <p style={{ margin: "0 0 18px", textTransform: "uppercase", fontSize: "11px", letterSpacing: ".19em", fontWeight: 900 }}>Tu barrio, a un pedido de distancia</p>
-              <h1 style={{ margin: 0, fontSize: "clamp(38px, 5vw, 58px)", lineHeight: .98, letterSpacing: "-.055em", fontWeight: 900 }}>Lo de aquí,<br />llega contigo.</h1>
-              <p style={{ margin: "22px 0 0", maxWidth: "330px", fontSize: "15px", lineHeight: 1.65, color: "rgba(24,53,58,.84)" }}>Comida de tus lugares favoritos y mandados de confianza, cerca de casa.</p>
+              <p style={{ margin: "0 0 18px", textTransform: "uppercase", fontSize: "11px", letterSpacing: ".19em", fontWeight: 900 }}>LOMAS DE ANGELÓPOLIS · DE 9 AM A 11 PM</p>
+              <h1 style={{ margin: 0, fontSize: "clamp(38px, 5vw, 58px)", lineHeight: .98, letterSpacing: "-.055em", fontWeight: 900 }}>Todo Lomas, directo a tu puerta.</h1>
+              <p style={{ margin: "22px 0 0", maxWidth: "330px", fontSize: "15px", lineHeight: 1.65, color: "rgba(24,53,58,.84)" }}>Comida de tus lugares favoritos, el súper y tus mandados, sin salir de casa. Tú pide, nosotros te lo llevamos.</p>
             </div>
           </div>
           <div style={{ position: "relative", zIndex: 1 }}>

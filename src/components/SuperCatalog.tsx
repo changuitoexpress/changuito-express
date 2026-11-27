@@ -23,6 +23,8 @@ interface Props {
   search: string;
   onUpdateCart: (cart: CartItem[]) => void;
   loadingMerchants: boolean;
+  stickyTop: number;
+  wallet?: React.ReactNode;
 }
 
 function money(value: number) {
@@ -177,7 +179,8 @@ export default function SuperCatalog(props: Props) {
           {accents.map(function (color) { return <span key={color} style={{ width: "32px", height: "5px", borderRadius: "8px", background: color }} />; })}
         </div>
       </div>
-      {!loading && !error && <nav aria-label="Categorías de Changui Súper" style={{ display: "flex", overflowX: "auto", gap: "8px", padding: "20px 0" }}>
+      {props.wallet && <div style={{ margin: "0 -16px" }}>{props.wallet}</div>}
+      {!loading && !error && <nav data-section-access-nav aria-label="Categorías de Changui Súper" style={{ position: "sticky", top: props.stickyTop, zIndex: 45, display: "flex", overflowX: "auto", gap: "8px", margin: "0 -16px", padding: "12px 16px", background: "var(--bg-nav)", backdropFilter: "blur(18px)", borderBottom: "1px solid var(--border-subtle)" }}>
         {categories.map(function (item, index) {
           return <button key={item} aria-pressed={item === category} onClick={function () {
             setCategory(item);

@@ -2910,6 +2910,8 @@ export default function Dashboard(props: DashboardProps) {
   const [menuAbierto, setMenuAbierto] = useState(false);
   const menuTriggerRef = useRef<HTMLButtonElement | null>(null);
   const menuPanelRef = useRef<HTMLDivElement | null>(null);
+  const dashboardHeaderRef = useRef<HTMLDivElement | null>(null);
+  const [dashboardHeaderHeight, setDashboardHeaderHeight] = useState(0);
   const [esMerchantAdmin, setEsMerchantAdmin] = useState(false);
   const [modalLimite, setModalLimite] = useState(false);
   const [changuiAbierto, setChanguiAbierto] = useState(false);
@@ -2929,6 +2931,23 @@ export default function Dashboard(props: DashboardProps) {
   const rol = props.session.user.rol ?? "cliente";
   const puedeNegocio = esAdmin || rol === "negocio" || esMerchantAdmin;
   const puedeRepartidor = esAdmin || rol === "repartidor";
+
+  useLayoutEffect(function () {
+    const header = dashboardHeaderRef.current;
+    if (!header) return;
+
+    const measure = function () {
+      setDashboardHeaderHeight(Math.ceil(header.getBoundingClientRect().height));
+    };
+    measure();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(header);
+    window.addEventListener("resize", measure);
+    return function () {
+      observer?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
 
   useEffect(function () {
     if (!menuAbierto) return;
@@ -3646,8 +3665,16 @@ export default function Dashboard(props: DashboardProps) {
       color: isDark ? "#E8E2D0" : "var(--text-primary)",
       margin: "8px 0 8px 0",
     };
+    const estiloAccesosSticky: React.CSSProperties = {
+      position: "sticky",
+      top: dashboardHeaderHeight,
+      zIndex: 45,
+      background: "var(--bg-nav)",
+      backdropFilter: "blur(18px)",
+      borderBottom: "1px solid var(--border-subtle)",
+    };
     const bloqueMandaditos = (
-        <div style={{ padding: "4px 16px 0 16px" }}>
+        <div data-section-access-nav style={{ ...estiloAccesosSticky, padding: "4px 16px 8px" }}>
           <h3 style={tituloBloqueStyle}>Mandaditos</h3>
           <p style={{ fontSize: "11px", color: "var(--text-secondary)", marginBottom: "12px" }}>Compras y restaurantes por escrito · sin menú, nos dices qué llevar</p>
           <div style={estiloScrollRow}>
@@ -3679,7 +3706,7 @@ export default function Dashboard(props: DashboardProps) {
         </div>
     );
     const bloqueRestaurantes = (
-        <div style={{ padding: "3px 16px 0 16px" }}>
+        <div data-section-access-nav style={{ ...estiloAccesosSticky, padding: "3px 16px 8px" }}>
           <h3 style={tituloBloqueStyle}>Restaurantes</h3>
           <div style={estiloScrollRow}>
             {[
@@ -3762,14 +3789,12 @@ export default function Dashboard(props: DashboardProps) {
           </div>
         </div>
     );
-    const bloqueBotones = <div>{bloqueRestaurantes}{bloqueMandaditos}</div>;
-
     if (tabActiva === "restaurantes") {
       return (
         <div style={{ paddingBottom: "40px" }}>
           <Banner />
           <Monedero session={props.session} theme={props.theme} />
-          {bloqueBotones}
+          {bloqueRestaurantes}
 
           {/* ── SECCIONES RESTAURANTES ── */}
           <div id="seccion-restaurantes" style={{ marginTop: "4px" }}>
@@ -3878,11 +3903,11 @@ export default function Dashboard(props: DashboardProps) {
                 Cómo funciona:
               </strong>{" "}
               Toca el negocio, escribe tu pedido y se guarda en el carrito.
-              Puedes pedir de varios negocios a la vez.
+              Puedes pedir de varios negocios a la vez. Por el momento estos negocios aún no tienen su menú en la app: escríbenos qué necesitas y nosotros hacemos tus compras por ti.
             </p>
           </div>
 
-          {bloqueBotones}
+          {bloqueMandaditos}
 
           {/* Acordeón de secciones */}
           {SECCIONES_PEDIDOS_ESCRITOS.map(function (sec) {
@@ -4041,7 +4066,15 @@ export default function Dashboard(props: DashboardProps) {
         return ["tiendita", "changui super", "changui súper", "changuito super", "changuito súper"].includes(m.category?.toLowerCase().trim());
       });
       return (
-        <SuperCatalog merchants={lista} cart={props.carritoGlobal} search={search} onUpdateCart={props.onUpdateCarritoGlobal} loadingMerchants={loading} />
+        <SuperCatalog
+          merchants={lista}
+          cart={props.carritoGlobal}
+          search={search}
+          onUpdateCart={props.onUpdateCarritoGlobal}
+          loadingMerchants={loading}
+          stickyTop={dashboardHeaderHeight}
+          wallet={<Monedero session={props.session} theme={props.theme} />}
+        />
       );
     }
     return null;
@@ -4061,6 +4094,7 @@ export default function Dashboard(props: DashboardProps) {
       {/* Header */}
       <div
         data-dashboard-header
+        ref={dashboardHeaderRef}
         style={{
           position: "sticky",
           top: 0,
