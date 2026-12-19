@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { X, Send } from 'lucide-react';
 import { supabase } from './App';
 import type { AppSession, Theme } from './App';
+import { tienePrecioConfirmado } from "./priceGuard";
 
 // ─── Tipos ────────────────────────────────────────────────────────────────────
 // Debe coincidir con CartItem de Dashboard/App (checkout usa negocio, negocio_id, phone_number)
@@ -434,7 +435,7 @@ export default function ChanguitoAI(props: Props) {
           .select('id, merchant_id, name, price, is_available')
           .eq('is_available', true)
           .limit(600);
-        if (activo && prodRes.data) setProductos(prodRes.data);
+        if (activo && prodRes.data) setProductos(prodRes.data.filter(function (p: any) { return tienePrecioConfirmado(p.price); }));
       } catch(e) { console.error('Error cargando productos:', e); }
       try {
         const negRes = await supabase.from('merchants').select('*').limit(200);

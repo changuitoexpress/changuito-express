@@ -4,6 +4,7 @@ import { Check, Mic, MicOff, Send, Trash2, X } from "lucide-react";
 import { supabase } from "./supabase";
 import type { AppSession, Theme } from "./App";
 import { useVoiceConversation } from "./hooks/useVoiceConversation";
+import { tienePrecioConfirmado } from "./priceGuard";
 
 interface ItemCarrito {
   id: string;
@@ -264,7 +265,7 @@ export default function ChanguiAssistant(props: Props) {
           continue;
         }
         const precio = Number(actual.price);
-        if (!Number.isFinite(precio) || precio < 0) {
+        if (!tienePrecioConfirmado(actual.price)) {
           huboCambios = true;
           continue;
         }
@@ -409,6 +410,7 @@ export default function ChanguiAssistant(props: Props) {
         if (
           !producto ||
           !producto.is_available ||
+          !tienePrecioConfirmado(producto.price) ||
           !Number.isInteger(cantidad) ||
           cantidad < 1 ||
           cantidad > 20

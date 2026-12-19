@@ -60,6 +60,7 @@ import VistaNegocio from "./VistaNegocio";
 import ChanguitoAI from "./ChanguiAssistant";
 import Monedero from "./Monedero";
 import { getFreeShippingProgress, getShippingCharge } from "./freeShippingProgress";
+import { tienePrecioConfirmado, esItemBloqueado, itemsBloqueados, PRECIO_POR_CONFIRMAR } from "./priceGuard";
 import SuperCatalog from "./components/SuperCatalog";
 import { scrollToSectionHeading } from "./sectionScroll";
 
@@ -1141,8 +1142,16 @@ function ModalCheckout(props: {
     };
   }, [props.clienteId]);
 
+  const bloqueados = itemsBloqueados(props.carrito);
+  const hayBloqueados = bloqueados.length > 0;
+  useEffect(
+    function () {
+      if (hayBloqueados && paso !== "carrito") setPaso("carrito");
+    },
+    [hayBloqueados, paso],
+  );
   const subtotal = props.carrito.reduce(function (a, i) {
-    return a + i.precio * i.cantidad;
+    return esItemBloqueado(i) ? a : a + i.precio * i.cantidad;
   }, 0);
   const negociosCount = new Set(
     props.carrito.map(function (i) {
@@ -1259,6 +1268,11 @@ function ModalCheckout(props: {
   }
 
   async function confirmarPedido() {
+    if (itemsBloqueados(props.carrito).length > 0) {
+      setPaso("carrito");
+      setError("Tu carrito tiene productos con precio por confirmar. Quítalos para continuar.");
+      return;
+    }
     const usarEnvioGratis =
       envioGratis.status === "available" && aplicarEnvioGratis;
     if (
@@ -1460,6 +1474,7 @@ function ModalCheckout(props: {
       Object.entries(porNegocio).forEach(function ([_, items]) {
         msg += "🍽️ *" + items[0].negocio.toUpperCase() + "*\n";
         items.forEach(function (item) {
+          if (esItemBloqueado(item)) return;
           if (item.tipo === "mandadito") {
             msg += "   📝 " + item.nombre + "\n";
           } else {
@@ -1686,7 +1701,7 @@ function ModalCheckout(props: {
                           {item.negocio}
                         </p>
                       </div>
-                      {item.tipo === "producto" && (
+                      {item.tipo === "producto" && !esItemBloqueado(item) && (
                         <div
                           style={{
                             display: "flex",
@@ -1756,10 +1771,11 @@ function ModalCheckout(props: {
                           textAlign: "right",
                         }}
                       >
-                        $
-                        {item.tipo === "producto"
-                          ? (item.precio * item.cantidad).toFixed(2)
-                          : "—"}
+                        {esItemBloqueado(item)
+                          ? PRECIO_POR_CONFIRMAR
+                          : item.tipo === "producto"
+                            ? "$" + (item.precio * item.cantidad).toFixed(2)
+                            : "$—"}
                       </span>
                       <button
                         onClick={function () {
@@ -1839,15 +1855,53 @@ function ModalCheckout(props: {
                 </p>
               </div>
             )}
+            {hayBloqueados && (
+              <div
+                role="alert"
+                style={{
+                  padding: "12px 14px",
+                  borderRadius: "14px",
+                  background: "rgba(239,68,68,0.08)",
+                  border: "1px solid rgba(239,68,68,0.35)",
+                  marginBottom: "12px",
+                }}
+              >
+                <p style={{ margin: "0 0 8px 0", fontSize: "12px", lineHeight: 1.5, color: textPrim }}>
+                  <strong>⚠️ {bloqueados.length === 1 ? "Un producto tiene" : bloqueados.length + " productos tienen"} precio por confirmar.</strong>{" "}
+                  No se pueden pedir todavía: {bloqueados.map(function (b) { return b.nombre; }).join(", ")}.
+                </p>
+                <button
+                  onClick={function () {
+                    bloqueados.forEach(function (b) {
+                      props.onRemoveItem(b.id);
+                    });
+                    setError("");
+                  }}
+                  style={{
+                    padding: "9px 14px",
+                    borderRadius: "12px",
+                    border: "none",
+                    background: "#ef4444",
+                    color: "#ffffff",
+                    fontSize: "12px",
+                    fontWeight: 900,
+                    cursor: "pointer",
+                  }}
+                >
+                  {bloqueados.length === 1 ? "Quitar producto" : "Quitar estos productos"}
+                </button>
+              </div>
+            )}
             <button
               onClick={function () {
+                if (hayBloqueados) return;
                 setPaso("direccion");
               }}
-              disabled={props.carrito.length === 0}
+              disabled={props.carrito.length === 0 || hayBloqueados}
               style={{
                 width: "100%",
                 background:
-                  props.carrito.length === 0
+                  props.carrito.length === 0 || hayBloqueados
                     ? "rgba(245,158,11,0.3)"
                     : "var(--color-yellow)",
                 color: "#020617",
@@ -1856,7 +1910,7 @@ function ModalCheckout(props: {
                 padding: "15px",
                 borderRadius: "16px",
                 border: "none",
-                cursor: props.carrito.length === 0 ? "not-allowed" : "pointer",
+                cursor: props.carrito.length === 0 || hayBloqueados ? "not-allowed" : "pointer",
               }}
             >
               Continuar al pago →
@@ -3341,6 +3395,7 @@ export default function Dashboard(props: DashboardProps) {
   }
 
   function agregarProductoBusqueda(producto: any) {
+    if (!tienePrecioConfirmado(producto?.price)) return;
     const mer = producto.merchants as any;
     const existente = props.carritoGlobal.find(function (i) {
       return i.id === producto.id;
@@ -3489,9 +3544,11 @@ export default function Dashboard(props: DashboardProps) {
                           flexShrink: 0,
                         }}
                       >
-                        ${(p.price ?? 0).toFixed(0)}
+                        {tienePrecioConfirmado(p.price)
+                          ? "$" + Number(p.price).toFixed(0)
+                          : PRECIO_POR_CONFIRMAR}
                       </p>
-                      <button
+                      {tienePrecioConfirmado(p.price) && <button
                         onClick={function () {
                           agregarProductoBusqueda(p);
                         }}
@@ -3513,7 +3570,7 @@ export default function Dashboard(props: DashboardProps) {
                         {yaEnCarrito
                           ? "✓ " + yaEnCarrito.cantidad
                           : "+ Agregar"}
-                      </button>
+                      </button>}
                     </div>
                   );
                 })}

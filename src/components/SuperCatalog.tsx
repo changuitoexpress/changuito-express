@@ -5,6 +5,7 @@ import { supabase } from "../supabase";
 import { parseImageUrls, ProductImageCarousel } from "../ChanguiShopping";
 import { scrollToSectionHeading } from "../sectionScroll";
 import type { Merchant, CartItem } from "../Dashboard";
+import { tienePrecioConfirmado, PRECIO_POR_CONFIRMAR } from "../priceGuard";
 
 interface Product {
   id: string;
@@ -120,6 +121,7 @@ export default function SuperCatalog(props: Props) {
   }, [detail?.id]);
 
   async function add(product: Product) {
+    if (!tienePrecioConfirmado(product.price)) { setNotice(PRECIO_POR_CONFIRMAR + ": este producto aún no se puede pedir."); return; }
     if (addingRef.current) return;
     addingRef.current = true;
     setAdding(true);
@@ -132,7 +134,11 @@ export default function SuperCatalog(props: Props) {
       if (queryError || !data) throw new Error("No pude comprobar el producto. Intenta de nuevo.");
       if (!data.is_available) throw new Error("Este producto ya no está disponible.");
       const price = Number(data.price);
-      if (!Number.isFinite(price) || price < 0) throw new Error("Este producto no tiene un precio válido.");
+      if (!tienePrecioConfirmado(data.price)) {
+        setProducts(function (previous) { return previous.map(function (item) { return item.id === product.id ? data : item; }); });
+        if (detail?.id === product.id) setDetail(data);
+        throw new Error(PRECIO_POR_CONFIRMAR + ": este producto aún no se puede pedir.");
+      }
       if (price !== Number(product.price)) {
         setProducts(function (previous) { return previous.map(function (item) { return item.id === product.id ? data : item; }); });
         if (detail?.id === product.id) setDetail(data);
@@ -197,6 +203,7 @@ export default function SuperCatalog(props: Props) {
             {filtered.map(function (product, index) {
               const photos = parseImageUrls(product.image_url);
               const closed = isClosed(props.merchants.find(function (merchant) { return merchant.id === product.merchant_id; }));
+              const priced = tienePrecioConfirmado(product.price);
               return <article key={product.id} style={{ background: "var(--bg-card)", borderRadius: "20px", overflow: "hidden", border: "1px solid var(--border-subtle)", boxShadow: "var(--shadow-card)" }}>
                 <button aria-label={"Ver " + product.name} onClick={function () { setDetail(product); }} style={{ width: "100%", textAlign: "left", color: "var(--text-primary)" }}>
                   <div style={{ aspectRatio: "1 / 1", background: "#F5F5F5", display: "grid", placeItems: "center", fontSize: "46px" }}>
@@ -206,8 +213,9 @@ export default function SuperCatalog(props: Props) {
                   {closed && <p style={{ padding: "0 12px", fontSize: "11px", color: "var(--text-secondary)" }}>Cerrado por ahora</p>}
                 </button>
                 <div style={{ display: "flex", gap: "6px", justifyContent: "space-between", alignItems: "center", padding: "10px 12px 14px" }}>
-                  <strong style={{ fontSize: "15px" }}>{money(Number(product.price))}</strong>
-                  <button disabled={adding || closed} aria-label={"Agregar " + product.name + " al carrito"} onClick={function () { void add(product); }} style={{ width: "34px", height: "34px", borderRadius: "12px", display: "grid", placeItems: "center", cursor: closed || adding ? "not-allowed" : "pointer", background: closed ? "var(--border-medium)" : accents[index % 4], color: closed ? "var(--text-secondary)" : index % 4 === 1 ? "#19251d" : "#fff" }}><Plus size={18} /></button>
+                  {priced ? <strong style={{ fontSize: "15px" }}>{money(Number(product.price))}</strong> :
+                    <span style={{ fontSize: "12px", fontWeight: 800, color: "var(--text-secondary)", lineHeight: 1.3 }}>{PRECIO_POR_CONFIRMAR}</span>}
+                  {priced && <button disabled={adding || closed} aria-label={"Agregar " + product.name + " al carrito"} onClick={function () { void add(product); }} style={{ width: "34px", height: "34px", borderRadius: "12px", display: "grid", placeItems: "center", cursor: closed || adding ? "not-allowed" : "pointer", background: closed ? "var(--border-medium)" : accents[index % 4], color: closed ? "var(--text-secondary)" : index % 4 === 1 ? "#19251d" : "#fff" }}><Plus size={18} /></button>}
                 </div>
               </article>;
             })}
@@ -218,9 +226,14 @@ export default function SuperCatalog(props: Props) {
           <ProductImageCarousel key={detail.id} urls={parseImageUrls(detail.image_url)} alt={detail.name} />
           <h2 id="super-detail-name" style={{ fontSize: "23px" }}>{detail.name}</h2>
           <p style={{ color: "var(--text-secondary)", margin: "12px 0", lineHeight: 1.5 }}>{detail.description}</p>
-          <p style={{ fontWeight: 850, fontSize: "23px", marginBottom: "16px" }}>{money(Number(detail.price))}</p>
-          <p role="status" style={{ fontSize: "13px", marginBottom: "12px" }}>{notice}</p>
-          <button disabled={adding || detailClosed} onClick={function () { void add(detail); }} style={{ ...buttonStyle, width: "100%", opacity: detailClosed ? .5 : 1 }}>{detailClosed ? "Cerrado por ahora" : adding ? "Revisando…" : "Agregar al carrito"}</button>
+          {tienePrecioConfirmado(detail.price) ? <>
+            <p style={{ fontWeight: 850, fontSize: "23px", marginBottom: "16px" }}>{money(Number(detail.price))}</p>
+            <p role="status" style={{ fontSize: "13px", marginBottom: "12px" }}>{notice}</p>
+            <button disabled={adding || detailClosed} onClick={function () { void add(detail); }} style={{ ...buttonStyle, width: "100%", opacity: detailClosed ? .5 : 1 }}>{detailClosed ? "Cerrado por ahora" : adding ? "Revisando…" : "Agregar al carrito"}</button>
+          </> : <>
+            <p style={{ fontWeight: 850, fontSize: "19px", marginBottom: "8px" }}>{PRECIO_POR_CONFIRMAR}</p>
+            <p role="status" style={{ fontSize: "13px", color: "var(--text-secondary)", lineHeight: 1.5 }}>Este producto aún no tiene precio, por eso todavía no se puede agregar al carrito.</p>
+          </>}
         </div>
       </div>}
     </section>

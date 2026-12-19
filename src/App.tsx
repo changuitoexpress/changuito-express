@@ -6,6 +6,7 @@ import React, {
   useEffect,
   useLayoutEffect,
   useRef,
+  useCallback,
 } from "react";
 import { createClient } from "@supabase/supabase-js";
 import {
@@ -62,6 +63,7 @@ import {
 } from "./authFlows";
 import ChanguitoLoader from "./components/ChanguitoLoader";
 import { normalizeSupabaseUrl } from "./supabaseUrl";
+import { filtrarCarritoSeguro } from "./priceGuard";
 
 // ─── Supabase ─────────────────────────────────────────────────────────────────
 const SUPABASE_URL: string = normalizeSupabaseUrl(import.meta.env.VITE_SUPABASE_URL);
@@ -1053,6 +1055,16 @@ export default function App() {
   });
   const pwa = usePWAInstall();
 
+  // Guarda central: ningún camino puede meter al carrito un producto sin precio
+  // confirmado (nulo o $0). Los que ya venían en un carrito viejo se conservan
+  // para que caja los muestre bloqueados y ofrezca quitarlos.
+  const actualizarCarritoSeguro = useCallback(function (siguiente: any[] | ((prev: any[]) => any[])) {
+    setCarritoGlobal(function (prev: any[]) {
+      const propuesto = typeof siguiente === "function" ? siguiente(prev) : siguiente;
+      return filtrarCarritoSeguro(prev, Array.isArray(propuesto) ? propuesto : []);
+    });
+  }, []);
+
   // Persistir carrito en localStorage
   useEffect(
     function () {
@@ -1449,18 +1461,18 @@ export default function App() {
           }}
           // Agregado: Props del negocio y carrito
           carritoGlobal={carritoGlobal}
-          onUpdateCarritoGlobal={setCarritoGlobal}
+          onUpdateCarritoGlobal={actualizarCarritoSeguro}
           onIrNegocio={function () {
             setPantalla("negocio");
           }}
           onAddToCart={function (items: any[]) {
-            setCarritoGlobal(function (prev: any[]) {
+            actualizarCarritoSeguro(function (prev: any[]) {
               const nuevo = [...prev];
               items.forEach(function (item) {
                 const idx = nuevo.findIndex(function (i) {
                   return i.id === item.id && i.negocio_id === item.negocio_id;
                 });
-                if (idx >= 0) nuevo[idx].cantidad = (nuevo[idx].cantidad || 1) + (item.cantidad || 1);
+                if (idx >= 0) nuevo[idx] = { ...nuevo[idx], cantidad: (nuevo[idx].cantidad || 1) + (item.cantidad || 1) };
                 else nuevo.push(item);
               });
               return nuevo;
