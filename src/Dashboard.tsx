@@ -60,6 +60,7 @@ import VistaNegocio from "./VistaNegocio";
 import ChanguitoAI from "./ChanguiAssistant";
 import Monedero from "./Monedero";
 import { getFreeShippingProgress, getShippingCharge } from "./freeShippingProgress";
+import SmartImg from "./components/SmartImg";
 import SalsaPicker from "./components/SalsaPicker";
 import { esProductoOculto, salsasPorUnidad, salsasFaltantes, resumenSalsas, lineaSalsasWhatsApp, recortarSalsas, SALSAS_WINGS_ARMY } from "./productOptions";
 import { tienePrecioConfirmado, esItemBloqueado, itemsBloqueados, PRECIO_POR_CONFIRMAR } from "./priceGuard";
@@ -603,10 +604,12 @@ function TarjetaNegocio(props: { merchant: Merchant; onClick: () => void }) {
   return (
     <div
       onClick={props.onClick}
+      className="ce-card-press"
       style={{
         minWidth: "160px",
         width: "160px",
-        borderRadius: "18px",
+        borderRadius: "20px",
+        boxShadow: "var(--shadow-soft)",
         overflow: "hidden",
         background: "var(--bg-card)",
         border: "1px solid var(--border-subtle)",
@@ -624,14 +627,7 @@ function TarjetaNegocio(props: { merchant: Merchant; onClick: () => void }) {
         }}
       >
         {m.image_url ? (
-          <img
-            src={m.image_url}
-            alt={m.name}
-            style={{ width: "100%", height: "100%", objectFit: "cover" }}
-            onError={function (e) {
-              (e.currentTarget as HTMLImageElement).style.display = "none";
-            }}
-          />
+          <SmartImg src={m.image_url} alt={m.name} fallback={<span style={{ fontSize: "32px", opacity: 0.4 }}>{getEmoji(m.category)}</span>} />
         ) : (
           <div
             style={{
@@ -2861,7 +2857,7 @@ function ModalCheckout(props: {
                 }}
               >
                 <span style={{ fontSize: "13px", color: textMuted }}>
-                  Envío
+                  Costo de envío
                 </span>
                 <span
                   style={{ fontSize: "13px", fontWeight: 700, color: textPrim }}
@@ -2888,7 +2884,7 @@ function ModalCheckout(props: {
                       }}
                     >
                       {" "}
-                      +${((negociosCount - 1) * 15).toFixed(0)} multi
+                      (incluye ${((negociosCount - 1) * 15).toFixed(2)} por {negociosCount - 1} {negociosCount - 1 === 1 ? "negocio extra" : "negocios extra"})
                     </span>
                   )}
                 </span>
@@ -2904,7 +2900,8 @@ function ModalCheckout(props: {
                 <span
                   style={{ fontSize: "15px", fontWeight: 800, color: textPrim }}
                 >
-                  Total
+                  Total{" "}
+                  <span style={{ fontSize: "11px", fontWeight: 600, color: textMuted }}>con envío</span>
                 </span>
                 <span
                   style={{
@@ -3471,6 +3468,14 @@ export default function Dashboard(props: DashboardProps) {
       };
       props.onUpdateCarritoGlobal([...props.carritoGlobal, item]);
     }
+  }
+
+  // Cambio explícito de pestaña: limpia la búsqueda y vuelve arriba.
+  function cambiarPestana(tab: MainTab) {
+    const cambia = tab !== tabActiva;
+    setTabActiva(tab);
+    setSearch("");
+    if (cambia) window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function irASeccion(tab: MainTab, seccion?: string) {
@@ -4443,8 +4448,7 @@ export default function Dashboard(props: DashboardProps) {
           <button
             style={tabStyle("tiendita")}
             onClick={function () {
-              setTabActiva("tiendita");
-              setSearch("");
+              cambiarPestana("tiendita");
             }}
           >
             🛒 Changui Súper
@@ -4452,8 +4456,7 @@ export default function Dashboard(props: DashboardProps) {
           <button
             style={tabStyle("restaurantes")}
             onClick={function () {
-              setTabActiva("restaurantes");
-              setSearch("");
+              cambiarPestana("restaurantes");
             }}
           >
             🍽️ Restaurantes
@@ -4461,8 +4464,7 @@ export default function Dashboard(props: DashboardProps) {
           <button
             style={tabStyle("mandaditos")}
             onClick={function () {
-              setTabActiva("mandaditos");
-              setSearch("");
+              cambiarPestana("mandaditos");
             }}
           >
             🛵 Mandaditos
@@ -5060,8 +5062,7 @@ export default function Dashboard(props: DashboardProps) {
               label: "Súper",
               emoji: "🛒",
               onClick: function () {
-                setTabActiva("tiendita");
-                setSearch("");
+                cambiarPestana("tiendita");
               },
             },
             {
@@ -5069,8 +5070,7 @@ export default function Dashboard(props: DashboardProps) {
               label: "Restaurantes",
               emoji: "🍽️",
               onClick: function () {
-                setTabActiva("restaurantes");
-                setSearch("");
+                cambiarPestana("restaurantes");
               },
             },
             {
@@ -5078,8 +5078,7 @@ export default function Dashboard(props: DashboardProps) {
               label: "Mandaditos",
               emoji: "🛵",
               onClick: function () {
-                setTabActiva("mandaditos");
-                setSearch("");
+                cambiarPestana("mandaditos");
               },
             },
             {

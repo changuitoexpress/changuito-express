@@ -62,6 +62,7 @@ import {
   validateAuthForm,
 } from "./authFlows";
 import ChanguitoLoader from "./components/ChanguitoLoader";
+import { LOGO_SRC, LOGO_SRCSET } from "./brandAssets";
 import { normalizeSupabaseUrl } from "./supabaseUrl";
 import { filtrarCarritoSeguro } from "./priceGuard";
 import { lineaSalsasWhatsApp } from "./productOptions";
@@ -359,17 +360,15 @@ function PWABanner(props: { onInstalar: () => void; onDescartar: () => void }) {
           width: "42px",
           height: "42px",
           borderRadius: "13px",
-          background: "#facc15",
+          background: "#ffffff",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
           flexShrink: 0,
+          overflow: "hidden",
         }}
       >
-        <ShoppingCart
-          style={{ width: "22px", height: "22px", color: "#020617" }}
-          strokeWidth={2.5}
-        />
+        <img src="/brand/changuito-256.webp" width={42} height={42} alt="" style={{ width: "42px", height: "42px", objectFit: "contain" }} />
       </div>
       <div style={{ flex: 1 }}>
         <p
@@ -603,9 +602,7 @@ function AuthScreen(props: {
           <div style={{ position: "absolute", width: "330px", height: "330px", border: "1px solid rgba(24,53,58,.2)", borderRadius: "50%", right: "-126px", top: "104px", boxShadow: "0 0 0 34px rgba(24,53,58,.045), 0 0 0 68px rgba(24,53,58,.035)" }} />
           <div style={{ position: "relative", zIndex: 1 }}>
             <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-              <div style={{ width: "48px", height: "48px", display: "grid", placeItems: "center", borderRadius: "15px", background: "#18353a", color: "#f4c85b" }}>
-                <ShoppingCart size={24} strokeWidth={2.2} />
-              </div>
+              <img src={LOGO_SRC} srcSet={LOGO_SRCSET} sizes="64px" width={64} height={64} alt="Changuito Express" style={{ width: "64px", height: "64px", objectFit: "contain", filter: "drop-shadow(0 6px 10px rgba(24,53,58,.22))" }} />
               <div style={{ fontSize: "13px", lineHeight: 1.1, fontWeight: 900, letterSpacing: ".11em" }}>CHANGUITO<br /><span style={{ fontWeight: 600, letterSpacing: ".2em" }}>EXPRESS</span></div>
             </div>
             <div style={{ marginTop: "clamp(65px, 10vh, 112px)", maxWidth: "400px" }}>
@@ -624,7 +621,7 @@ function AuthScreen(props: {
         </section>
         <section className="auth-form-panel" style={{ background: surface }}>
           <div className="auth-mobile-mark" style={{ alignItems: "center", gap: "11px", marginBottom: "26px" }}>
-            <div style={{ width: "42px", height: "42px", display: "grid", placeItems: "center", borderRadius: "14px", background: "#d99a25", color: "#18353a" }}><ShoppingCart size={21} /></div>
+            <img src={LOGO_SRC} srcSet={LOGO_SRCSET} sizes="80px" width={80} height={80} alt="Changuito Express" style={{ width: "80px", height: "80px", objectFit: "contain", margin: "-12px -4px -12px -8px", filter: "drop-shadow(0 6px 10px rgba(0,0,0,.14))" }} />
             <div style={{ fontSize: "12px", lineHeight: 1.15, fontWeight: 900, letterSpacing: ".1em" }}>CHANGUITO<br /><span style={{ letterSpacing: ".19em", fontWeight: 600 }}>EXPRESS</span></div>
             <span style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "5px", color: "var(--text-muted)", fontSize: "10px", fontWeight: 800, letterSpacing: ".1em" }}><MapPin size={13} /> LOMAS</span>
           </div>

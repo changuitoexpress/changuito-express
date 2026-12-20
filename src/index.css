@@ -181,3 +181,57 @@ button:focus-visible, a:focus-visible {
   margin-bottom: 10px;
 }
 .direccion-card.activa { border-color: var(--color-yellow); background: var(--color-yellow-dim); }
+
+/* ═══════════════════════════════════════
+   ACABADO PREMIUM (solo presentación)
+═══════════════════════════════════════ */
+:root {
+  --radius-card: 20px;
+  --shadow-soft: 0 1px 2px rgba(16,24,40,.05), 0 6px 18px rgba(16,24,40,.07);
+  --shadow-lift: 0 2px 4px rgba(16,24,40,.06), 0 14px 32px rgba(16,24,40,.12);
+  --ease-out: cubic-bezier(.2,.8,.2,1);
+  --shimmer-a: #eef0f2;
+  --shimmer-b: #f8f9fa;
+  --ce-photo-bg: #F6F7F8;
+}
+[data-theme="dark"] {
+  --shadow-soft: 0 0 0 1px rgba(255,255,255,.04), 0 6px 18px rgba(0,0,0,.6);
+  --shadow-lift: 0 0 0 1px rgba(255,255,255,.06), 0 14px 32px rgba(0,0,0,.75);
+  --shimmer-a: #15151b;
+  --shimmer-b: #1f1f27;
+  --ce-photo-bg: #15151b;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3 { text-wrap: balance; }
+
+/* Marcador de carga para fotos y tarjetas */
+@keyframes ce-shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+.ce-shimmer {
+  background: linear-gradient(100deg, var(--shimmer-a) 30%, var(--shimmer-b) 50%, var(--shimmer-a) 70%) !important;
+  background-size: 250% 100% !important;
+  animation: ce-shimmer 1.3s linear infinite;
+}
+
+/* Respuesta táctil: botones y tarjetas se "hunden" al tocarlos */
+.ce-press { transition: transform 160ms var(--ease-out), box-shadow 200ms ease, background 240ms ease, color 240ms ease, opacity 200ms ease !important; }
+.ce-press:active:not(:disabled) { transform: scale(.96); }
+.ce-card-press { transition: transform 200ms var(--ease-out), box-shadow 240ms ease !important; }
+.ce-card-press:active { transform: scale(.985); }
+
+/* Precios con números alineados */
+.ce-price { font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+
+/* Carrusel deslizable con imán */
+.ce-carousel { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; padding: 4px 16px 10px; margin: 0 -16px; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.ce-carousel > * { scroll-snap-align: start; flex: 0 0 auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ce-shimmer { animation: none; }
+  .ce-press:active:not(:disabled), .ce-card-press:active { transform: none; }
+}

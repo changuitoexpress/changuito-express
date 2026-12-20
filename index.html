@@ -12,7 +12,24 @@
     <link rel="manifest" href="/manifest.json" />
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="preload" as="image" href="/brand/changuito-512.webp" type="image/webp" imagesrcset="/brand/changuito-256.webp 256w, /brand/changuito-512.webp 512w" imagesizes="180px" fetchpriority="high" />
+    <link rel="preconnect" href="https://pnkbjegziezjwpvcsykk.supabase.co" crossorigin />
     <title>Changuito Express</title>
+    <script>
+      try { var t = localStorage.getItem('changuito-theme'); document.documentElement.setAttribute('data-theme', t === 'dark' || t === 'light' ? t : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')); } catch (e) {}
+    </script>
+    <style>
+      /* Splash mientras baja la app: React lo reemplaza al montar. */
+      .boot-splash { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: #ffffff; font-family: system-ui, -apple-system, sans-serif; }
+      .boot-splash img { width: 180px; height: 180px; object-fit: contain; animation: boot-in .5s cubic-bezier(.2,.8,.2,1) both, boot-bob 1.6s ease-in-out .5s infinite; }
+      .boot-splash span { font-size: 11px; font-weight: 800; letter-spacing: .2em; color: #6b7280; }
+      .boot-splash i { display: block; width: 120px; height: 4px; border-radius: 4px; background: linear-gradient(90deg,#16A34A 0 25%,#F4B400 25% 50%,#EF4444 50% 75%,#3B82F6 75%); background-size: 200% 100%; animation: boot-bar 1.2s linear infinite; }
+      @keyframes boot-in { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+      @keyframes boot-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+      @keyframes boot-bar { to { background-position: -200% 0; } }
+      [data-theme="dark"] .boot-splash { background: #050507; } [data-theme="dark"] .boot-splash span { color: #9ca3af; }
+      @media (prefers-reduced-motion: reduce) { .boot-splash img, .boot-splash i { animation: none; } }
+    </style>
     <script>
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
@@ -22,7 +39,7 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="boot-splash" role="status" aria-label="Cargando Changuito Express"><img src="/brand/changuito-512.webp" srcset="/brand/changuito-256.webp 256w, /brand/changuito-512.webp 512w" sizes="180px" width="180" height="180" alt="Changuito Express" fetchpriority="high" /><i></i><span>CHANGUITO EXPRESS</span></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

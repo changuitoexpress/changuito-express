@@ -23,6 +23,7 @@ import type { Theme } from "./App";
 import type { Merchant, CartItem } from "./Dashboard";
 import { tienePrecioConfirmado, esItemBloqueado, itemsBloqueados, PRECIO_POR_CONFIRMAR } from "./priceGuard";
 import SalsaPicker from "./components/SalsaPicker";
+import SmartImg from "./components/SmartImg";
 import { esProductoOculto, salsasPorUnidad, salsasFaltantes, resumenSalsas, lineaSalsasWhatsApp, recortarSalsas, SALSAS_WINGS_ARMY } from "./productOptions";
 import { getMerchantBrand, cargarFuenteMarca, tintaDeMarca, contraste } from "./merchantBrand";
 
@@ -788,7 +789,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
           }}
         >
           {fotos.length > 0 ? (
-            <img src={fotos[0]} alt={product.name} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+            <SmartImg src={fotos[0]} alt={product.name} fallback={<span aria-hidden="true">{getEmoji(product.category)}</span>} />
           ) : (
             <span aria-hidden="true">{getEmoji(product.category)}</span>
           )}
@@ -833,19 +834,19 @@ export default function VistaNegocio(props: VistaNegocioProps) {
                 type="button"
                 aria-label={"Agregar " + product.name + " al carrito"}
                 onClick={function () { agregar(product); }}
-                style={{ width: "36px", height: "36px", borderRadius: "12px", background: "var(--nb-p)", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", boxShadow: "0 4px 12px color-mix(in srgb, " + brand.primary + " 35%, transparent)", flexShrink: 0 }}
+                className="ce-press" style={{ width: "42px", height: "42px", borderRadius: "14px", background: "var(--nb-p)", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", boxShadow: "0 4px 12px color-mix(in srgb, " + brand.primary + " 35%, transparent)", flexShrink: 0 }}
               >
                 <Plus style={{ width: "18px", height: "18px", color: "var(--nb-pi)" }} strokeWidth={3} />
               </button>
             ) : (
               <div style={{ display: "flex", alignItems: "center", gap: "8px", padding: "3px", borderRadius: "12px", background: "var(--color-yellow-dim)" }}>
                 <button type="button" aria-label={"Quitar uno de " + product.name} onClick={function () { quitar(product.id); }}
-                  style={{ width: "30px", height: "30px", borderRadius: "9px", background: "var(--bg-card)", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+                  className="ce-press" style={{ width: "36px", height: "36px", borderRadius: "11px", background: "var(--bg-card)", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
                   <Minus style={{ width: "14px", height: "14px", color: "var(--text-primary)" }} strokeWidth={3} />
                 </button>
                 <span style={{ fontSize: "15px", fontWeight: 900, color: "var(--text-primary)", minWidth: "16px", textAlign: "center" }}>{cantidad}</span>
                 <button type="button" aria-label={"Agregar otro " + product.name} onClick={function () { agregar(product); }}
-                  style={{ width: "30px", height: "30px", borderRadius: "9px", background: "var(--nb-p)", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+                  className="ce-press" style={{ width: "36px", height: "36px", borderRadius: "11px", background: "var(--nb-p)", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
                   <Plus style={{ width: "14px", height: "14px", color: "var(--nb-pi)" }} strokeWidth={3} />
                 </button>
               </div>
@@ -1092,8 +1093,13 @@ export default function VistaNegocio(props: VistaNegocioProps) {
                 Ver carrito · {totalItems} {totalItems === 1 ? "item" : "items"}
               </span>
             </div>
-            <span style={{ fontSize: "15px", fontWeight: 900, color: "var(--nb-pi)" }}>
-              ${totalConEnvio.toFixed(2)}
+            <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", lineHeight: 1.1 }}>
+              <span className="ce-price" style={{ fontSize: "15px", fontWeight: 900, color: "var(--nb-pi)" }}>
+                ${totalConEnvio.toFixed(2)}
+              </span>
+              <span style={{ fontSize: "10.5px", fontWeight: 700, color: "var(--nb-pi)", opacity: .85, marginTop: "3px" }}>
+                incluye envío ${costoEnvioActual.toFixed(2)}
+              </span>
             </span>
           </button>
         </div>
@@ -1109,7 +1115,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
             {/* X cerrar */}
             <button
               onClick={function(){ setModalOpen(false); }}
-              style={{ position:"absolute", top:"14px", right:"14px", width:"32px", height:"32px", borderRadius:"50%", background:"var(--bg-base)", border:"1px solid var(--border-subtle)", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", zIndex:10 }}
+              style={{ position:"absolute", top:"12px", right:"12px", width:"40px", height:"40px", borderRadius:"50%", background:"var(--bg-base)", border:"1px solid var(--border-subtle)", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", zIndex:10 }}
             >
               <X style={{ width:"14px", height:"14px", color:"var(--text-primary)" }} />
             </button>
@@ -1384,14 +1390,19 @@ export default function VistaNegocio(props: VistaNegocioProps) {
                     <span style={{ fontSize:"13px", fontWeight:700, color:"var(--text-primary)" }}>${subtotalGlobal.toFixed(2)}</span>
                   </div>
                   <div style={{ display:"flex", justifyContent:"space-between", marginBottom:"10px" }}>
-                    <span style={{ fontSize:"13px", color:"var(--text-muted)" }}>Envío{fraccionamientoSel ? ' · ' + fraccionamientoSel.nombre : ''}</span>
-                    <span style={{ fontSize:"13px", fontWeight:700, color:"var(--text-primary)" }}>
+                    <span style={{ fontSize:"13px", color:"var(--text-muted)" }}>Costo de envío{fraccionamientoSel ? ' · ' + fraccionamientoSel.nombre : ''}</span>
+                    <span className="ce-price" style={{ fontSize:"13px", fontWeight:700, color:"var(--text-primary)" }}>
                       ${(fraccionamientoSel ? fraccionamientoSel.costo_envio : costoEnvioModal).toFixed(2)}
-                      {negociosCount > 1 ? ' (+$' + ((negociosCount-1)*15).toFixed(0) + ' multi)' : ''}
                     </span>
                   </div>
+                  {negociosCount > 1 && (
+                    <div style={{ display:"flex", justifyContent:"space-between", marginTop:"-4px", marginBottom:"10px" }}>
+                      <span style={{ fontSize:"12px", color:"var(--text-muted)" }}>Envío por {negociosCount-1} {negociosCount-1 === 1 ? 'negocio extra' : 'negocios extra'}</span>
+                      <span className="ce-price" style={{ fontSize:"12px", fontWeight:700, color:"var(--text-primary)" }}>+${((negociosCount-1)*15).toFixed(2)}</span>
+                    </div>
+                  )}
                   <div style={{ borderTop:"1px solid var(--border-subtle)", paddingTop:"10px", display:"flex", justifyContent:"space-between" }}>
-                    <span style={{ fontSize:"15px", fontWeight:800, color:"var(--text-primary)" }}>Total</span>
+                    <span style={{ fontSize:"15px", fontWeight:800, color:"var(--text-primary)" }}>Total <span style={{ fontSize:"11px", fontWeight:600, color:"var(--text-muted)" }}>con envío</span></span>
                     <span style={{ fontSize:"18px", fontWeight:900, color:"var(--nb-tint)" }}>
                       ${(subtotalGlobal + (fraccionamientoSel ? fraccionamientoSel.costo_envio : costoEnvioModal) + Math.max(0, negociosCount-1)*15).toFixed(2)}
                     </span>
