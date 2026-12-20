@@ -39,6 +39,45 @@ function isClosed(merchant: Merchant | undefined) {
   return !negocioAbierto(merchant);
 }
 
+// Sección del Súper: título, conteo, «Ver todo» y carrusel horizontal con flechas.
+function SeccionCarrusel(props: { titulo: string; cantidad: number; onVerTodo: () => void; children: React.ReactNode }) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [inicio, setInicio] = useState(true);
+  const [fin, setFin] = useState(false);
+  function medir() {
+    const track = trackRef.current;
+    if (!track) return;
+    setInicio(track.scrollLeft <= 4);
+    setFin(track.scrollLeft + track.clientWidth >= track.scrollWidth - 4);
+  }
+  useEffect(function () { medir(); }, [props.cantidad]);
+  function mover(direccion: number) {
+    const track = trackRef.current;
+    if (track) track.scrollBy({ left: direccion * Math.max(160, track.clientWidth * 0.8), behavior: "smooth" });
+  }
+  const flecha: React.CSSProperties = { width: "36px", height: "36px", borderRadius: "999px", display: "grid", placeItems: "center", background: "var(--bg-card)", color: "var(--text-primary)", border: "1px solid var(--border-subtle)", boxShadow: "var(--shadow-soft)" };
+  return (
+    <section aria-label={props.titulo} aria-roledescription="carrusel" style={{ marginBottom: "22px" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", marginBottom: "10px" }}>
+        <div style={{ minWidth: 0 }}>
+          <h3 style={{ fontSize: "18px", letterSpacing: "-.02em", lineHeight: 1.2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{props.titulo}</h3>
+          <p style={{ fontSize: "12px", color: "var(--text-muted)", marginTop: "2px" }}>{props.cantidad} {props.cantidad === 1 ? "producto" : "productos"}</p>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: "6px", flexShrink: 0 }}>
+          <button className="ce-press" onClick={props.onVerTodo} aria-label={"Ver todo " + props.titulo} style={{ minHeight: "36px", padding: "0 12px", borderRadius: "999px", fontSize: "12.5px", fontWeight: 800, color: "var(--color-green)", background: "var(--color-green-dim)" }}>Ver todo</button>
+          {props.cantidad > 2 && <>
+            <button className="ce-press" aria-label={"Anteriores de " + props.titulo} disabled={inicio} onClick={function () { mover(-1); }} style={{ ...flecha, opacity: inicio ? .4 : 1 }}><ChevronLeft size={17} /></button>
+            <button className="ce-press" aria-label={"Siguientes de " + props.titulo} disabled={fin} onClick={function () { mover(1); }} style={{ ...flecha, opacity: fin ? .4 : 1 }}><ChevronRight size={17} /></button>
+          </>}
+        </div>
+      </div>
+      <div ref={trackRef} className="ce-carousel" onScroll={medir} style={{ alignItems: "stretch" }}>
+        {props.children}
+      </div>
+    </section>
+  );
+}
+
 export default function SuperCatalog(props: Props) {
   const [products, setProducts] = useState<Product[]>([]);
   const [category, setCategory] = useState("Todos");
@@ -192,6 +231,14 @@ export default function SuperCatalog(props: Props) {
     });
     return marcados.concat(porPasillo.filter(function (product) { return !product.is_featured; })).slice(0, 10);
   })();
+  const vistaSecciones = category === "Todos" && !props.search.trim();
+  const secciones = categories.slice(1).map(function (pasillo) {
+    return { pasillo: pasillo, productos: filtered.filter(function (product) { return (product.category?.trim() || "Otros") === pasillo; }) };
+  }).filter(function (seccion) { return seccion.productos.length > 0; });
+  function abrirCategoria(pasillo: string) {
+    setCategory(pasillo);
+    requestAnimationFrame(function () { scrollToSectionHeading("super-products-heading"); });
+  }
   const mostrarEscaparate = !loading && !error && category === "Todos" && !props.search.trim() && destacados.length > 1;
 
   function irASlide(index: number) {
@@ -214,6 +261,26 @@ export default function SuperCatalog(props: Props) {
 
   const flecha: React.CSSProperties = { width: "40px", height: "40px", borderRadius: "999px", display: "grid", placeItems: "center", background: "var(--bg-card)", color: "var(--text-primary)", border: "1px solid var(--border-subtle)", boxShadow: "var(--shadow-soft)" };
   const fondoFoto = "var(--ce-photo-bg, #F6F7F8)";
+
+  function tarjetaProducto(product: Product, ancho?: string) {
+    const photos = parseImageUrls(product.image_url);
+    const closed = isClosed(props.merchants.find(function (merchant) { return merchant.id === product.merchant_id; }));
+    const priced = tienePrecioConfirmado(product.price);
+    return <article key={product.id} className="ce-card-press" style={{ ...(ancho ? { width: ancho } : {}), background: "var(--bg-card)", borderRadius: "20px", overflow: "hidden", border: "1px solid var(--border-subtle)", boxShadow: "var(--shadow-soft)", display: "flex", flexDirection: "column" }}>
+      <button aria-label={"Ver " + product.name} onClick={function () { setDetail(product); }} style={{ width: "100%", textAlign: "left", color: "var(--text-primary)" }}>
+        <div style={{ aspectRatio: "1 / 1", background: fondoFoto, display: "grid", placeItems: "center", fontSize: "46px", padding: photos.length > 0 ? "8px" : 0 }}>
+          {photos.length > 0 ? <SmartImg src={photos[0]} alt={product.name} fit="contain" fallback={<span aria-label="Sin fotografía" style={{ fontSize: "40px" }}>🛒</span>} /> : <span aria-label="Sin fotografía" style={{ fontSize: "40px", opacity: .5 }}>🛒</span>}
+        </div>
+        <h3 style={{ padding: "12px 12px 0", fontSize: "14px", lineHeight: 1.35, fontWeight: 700, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", minHeight: "calc(14px * 1.35 * 2 + 12px)" }}>{product.name}</h3>
+        {closed && <p style={{ padding: "4px 12px 0", fontSize: "11px", color: "var(--text-secondary)" }}>Cerrado por ahora</p>}
+      </button>
+      <div style={{ marginTop: "auto", display: "flex", gap: "6px", justifyContent: "space-between", alignItems: "center", padding: "10px 12px 12px" }}>
+        {priced ? <strong className="ce-price" style={{ fontSize: "16px", fontWeight: 800 }}>{money(Number(product.price))}</strong> :
+          <span style={{ fontSize: "12px", fontWeight: 800, color: "var(--text-secondary)", lineHeight: 1.3 }}>{PRECIO_POR_CONFIRMAR}</span>}
+        {priced && <button className="ce-press" disabled={adding || closed} aria-label={"Agregar " + product.name + " al carrito"} onClick={function () { void add(product); }} style={{ width: "44px", height: "44px", flexShrink: 0, borderRadius: "14px", display: "grid", placeItems: "center", cursor: closed || adding ? "not-allowed" : "pointer", background: closed ? "var(--border-medium)" : "var(--color-green)", color: closed ? "var(--text-secondary)" : "#fff", boxShadow: closed ? "none" : "0 6px 14px rgba(22,163,74,.28)" }}><Plus size={20} /></button>}
+      </div>
+    </article>;
+  }
 
   return (
     <section aria-label="Catálogo de Changui Súper" style={{ padding: "18px 16px 45px" }}>
@@ -276,8 +343,8 @@ export default function SuperCatalog(props: Props) {
             background: activo ? "var(--color-green)" : "var(--bg-card)", color: activo ? "#fff" : "var(--text-primary)", fontWeight: activo ? 800 : 650, fontSize: "13px", boxShadow: activo ? "0 6px 14px rgba(22,163,74,.25)" : "none" }}>{item}</button>;
         })}
       </nav>}
-      <h2 id="super-products-heading" style={{ fontSize: "21px", margin: "18px 0 4px", letterSpacing: "-.03em" }}>{category === "Todos" ? "Todos los productos" : category}</h2>
-      {!loading && !error && <p style={{ fontSize: "12.5px", color: "var(--text-muted)", marginBottom: "14px" }}>{filtered.length} {filtered.length === 1 ? "producto" : "productos"}</p>}
+      <h2 id="super-products-heading" style={{ fontSize: "21px", margin: "18px 0 4px", letterSpacing: "-.03em" }}>{category === "Todos" ? (vistaSecciones ? "Todo el Súper por pasillo" : "Todos los productos") : category}</h2>
+      {!loading && !error && <p style={{ fontSize: "12.5px", color: "var(--text-muted)", marginBottom: "14px" }}>{filtered.length} {filtered.length === 1 ? "producto" : "productos"}{vistaSecciones ? " en " + secciones.length + (secciones.length === 1 ? " pasillo" : " pasillos") : ""}</p>}
       <p role="status" style={{ position: "absolute", width: "1px", height: "1px", overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>{notice}</p>
       {loading || props.loadingMerchants ? <div role="status" aria-label="Cargando productos…" style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: "12px", marginTop: "14px" }}>
           {[0, 1, 2, 3, 4, 5].map(function (n) {
@@ -295,26 +362,15 @@ export default function SuperCatalog(props: Props) {
           })}
         </div> : error ? <div role="alert"><p>{error}</p><button className="ce-press" onClick={function () { setRetry(retry + 1); }} style={{ ...buttonStyle, marginTop: "12px", display: "inline-flex", alignItems: "center", gap: "8px" }}><RefreshCw size={14} /> Reintentar</button></div> :
         filtered.length === 0 ? <p style={{ color: "var(--text-secondary)", lineHeight: 1.6 }}>No hay productos disponibles para esta selección.</p> :
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: "12px" }}>
-            {filtered.map(function (product) {
-              const photos = parseImageUrls(product.image_url);
-              const closed = isClosed(props.merchants.find(function (merchant) { return merchant.id === product.merchant_id; }));
-              const priced = tienePrecioConfirmado(product.price);
-              return <article key={product.id} className="ce-card-press" style={{ background: "var(--bg-card)", borderRadius: "20px", overflow: "hidden", border: "1px solid var(--border-subtle)", boxShadow: "var(--shadow-soft)", display: "flex", flexDirection: "column" }}>
-                <button aria-label={"Ver " + product.name} onClick={function () { setDetail(product); }} style={{ width: "100%", textAlign: "left", color: "var(--text-primary)" }}>
-                  <div style={{ aspectRatio: "1 / 1", background: fondoFoto, display: "grid", placeItems: "center", fontSize: "46px", padding: photos.length > 0 ? "8px" : 0 }}>
-                    {photos.length > 0 ? <SmartImg src={photos[0]} alt={product.name} fit="contain" fallback={<span aria-label="Sin fotografía" style={{ fontSize: "40px" }}>🛒</span>} /> : <span aria-label="Sin fotografía" style={{ fontSize: "40px", opacity: .5 }}>🛒</span>}
-                  </div>
-                  <h3 style={{ padding: "12px 12px 0", fontSize: "14px", lineHeight: 1.35, fontWeight: 700, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", minHeight: "calc(14px * 1.35 * 2 + 12px)" }}>{product.name}</h3>
-                  {closed && <p style={{ padding: "4px 12px 0", fontSize: "11px", color: "var(--text-secondary)" }}>Cerrado por ahora</p>}
-                </button>
-                <div style={{ marginTop: "auto", display: "flex", gap: "6px", justifyContent: "space-between", alignItems: "center", padding: "10px 12px 12px" }}>
-                  {priced ? <strong className="ce-price" style={{ fontSize: "16px", fontWeight: 800 }}>{money(Number(product.price))}</strong> :
-                    <span style={{ fontSize: "12px", fontWeight: 800, color: "var(--text-secondary)", lineHeight: 1.3 }}>{PRECIO_POR_CONFIRMAR}</span>}
-                  {priced && <button className="ce-press" disabled={adding || closed} aria-label={"Agregar " + product.name + " al carrito"} onClick={function () { void add(product); }} style={{ width: "44px", height: "44px", flexShrink: 0, borderRadius: "14px", display: "grid", placeItems: "center", cursor: closed || adding ? "not-allowed" : "pointer", background: closed ? "var(--border-medium)" : "var(--color-green)", color: closed ? "var(--text-secondary)" : "#fff", boxShadow: closed ? "none" : "0 6px 14px rgba(22,163,74,.28)" }}><Plus size={20} /></button>}
-                </div>
-              </article>;
+          vistaSecciones ? <div>
+            {secciones.map(function (seccion) {
+              return <SeccionCarrusel key={seccion.pasillo} titulo={seccion.pasillo} cantidad={seccion.productos.length} onVerTodo={function () { abrirCategoria(seccion.pasillo); }}>
+                {seccion.productos.map(function (product) { return tarjetaProducto(product, "clamp(150px, 42vw, 190px)"); })}
+              </SeccionCarrusel>;
             })}
+          </div> :
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: "12px" }}>
+            {filtered.map(function (product) { return tarjetaProducto(product); })}
           </div>}
       {toast && !detail && <div aria-hidden="true" style={{ position: "fixed", left: 0, right: 0, bottom: "calc(150px + env(safe-area-inset-bottom))", zIndex: 240, display: "flex", justifyContent: "center", padding: "0 16px", pointerEvents: "none" }}>
         <div className="fade-in" style={{ maxWidth: "100%", padding: "12px 16px", borderRadius: "14px", background: "rgba(17,24,39,.94)", color: "#fff", fontSize: "13px", fontWeight: 650, boxShadow: "var(--shadow-lift)" }}>{toast}</div>
