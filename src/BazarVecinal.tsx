@@ -270,7 +270,7 @@ export default function BazarVecinal(props: BazarProps) {
         ] as const).map(function(it) {
           const activo = it.key === 'bazar';
           return (
-            <button key={it.key} onClick={it.onClick} style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:'2px', padding:'6px 2px', background:'transparent', border:'none', cursor:'pointer', color:activo?'var(--color-yellow)':'var(--text-muted)' }}>
+            <button key={it.key} onClick={it.onClick} style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:'2px', padding:'6px 2px', background:'transparent', border:'none', cursor:'pointer', color:activo?'var(--color-green)':'var(--text-muted)' }}>
               <Icono e={it.key === 'bazar' ? '🏘' : it.key === 'directorio' ? '📇' : it.emoji} size={22} />
               <span style={{ fontSize:'9px', fontWeight:800, letterSpacing:'0.04em' }}>{it.label}</span>
             </button>

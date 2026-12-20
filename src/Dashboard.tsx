@@ -3477,7 +3477,7 @@ export default function Dashboard(props: DashboardProps) {
 
   function tabStyle(t: MainTab): React.CSSProperties {
     const active = tabActiva === t;
-    const accent = t === "restaurantes" ? "var(--color-red)" : t === "mandaditos" ? "var(--color-blue)" : "var(--color-green)";
+    const accent = "var(--color-green)"; /* navegación general: siempre verde Changuito */
     return {
       flex: 1,
       padding: "10px 4px",

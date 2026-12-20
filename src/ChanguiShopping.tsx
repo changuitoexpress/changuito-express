@@ -164,7 +164,7 @@ export default function ChanguiShopping(props: Props) {
             const activa = catActiva === cat.id;
             return (
               <button key={cat.id} onClick={function(){ setCatActiva(cat.id); }}
-                style={{ display:'flex', alignItems:'center', gap:'5px', padding:'6px 14px', borderRadius:'20px', border:activa?'none':'1px solid var(--border-subtle)', background:activa?'var(--color-red)':'transparent', color:activa?'white':'var(--text-muted)', fontSize:'12px', fontWeight:activa?800:500, cursor:'pointer', whiteSpace:'nowrap' }}>
+                style={{ display:'flex', alignItems:'center', gap:'5px', padding:'6px 14px', borderRadius:'20px', border:activa?'none':'1px solid var(--border-subtle)', background:activa?'var(--color-green)':'transparent', color:activa?'white':'var(--text-muted)', fontSize:'12px', fontWeight:activa?800:500, cursor:'pointer', whiteSpace:'nowrap' }}>
                 <Icono e={cat.emoji} size={14} style={{ marginRight: '5px', verticalAlign: '-2px' }} />{cat.label}
               </button>
             );
@@ -236,7 +236,7 @@ export default function ChanguiShopping(props: Props) {
           const activo = it.key === 'shopping';
           return (
             <button key={it.key} onClick={it.onClick}
-              style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:'2px', padding:'6px 2px', background:'transparent', border:'none', cursor:'pointer', color: activo ? 'var(--color-red)' : 'var(--text-muted)' }}>
+              style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:'2px', padding:'6px 2px', background:'transparent', border:'none', cursor:'pointer', color: activo ? 'var(--color-green)' : 'var(--text-muted)' }}>
               <Icono e={it.key === 'bazar' ? '🏘' : it.key === 'directorio' ? '📇' : it.emoji} size={22} />
               <span style={{ fontSize:'9px', fontWeight:800, letterSpacing:'0.04em' }}>{it.label}</span>
             </button>

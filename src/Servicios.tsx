@@ -102,7 +102,7 @@ export default function Servicios(props: ServiciosProps) {
             const activa = catActiva === cat;
             return (
               <button key={cat} onClick={function(){ setCatActiva(cat); }}
-                style={{ padding:'6px 14px', borderRadius:'20px', border:activa?'none':'1px solid var(--border-subtle)', background:activa?'var(--color-blue)':'transparent', color:activa?'white':'var(--text-muted)', fontSize:'11px', fontWeight:activa?800:500, cursor:'pointer', whiteSpace:'nowrap' }}>
+                style={{ padding:'6px 14px', borderRadius:'20px', border:activa?'none':'1px solid var(--border-subtle)', background:activa?'var(--color-green)':'transparent', color:activa?'white':'var(--text-muted)', fontSize:'11px', fontWeight:activa?800:500, cursor:'pointer', whiteSpace:'nowrap' }}>
                 {cat === 'Todos' ? cat : <><Icono e={EMOJI_SERV[cat] ?? '🔧'} size={14} style={{ marginRight: '5px', verticalAlign: '-2px' }} />{cat}</>}
               </button>
             );
@@ -227,7 +227,7 @@ export default function Servicios(props: ServiciosProps) {
         ] as const).map(function(it) {
           const activo = it.key === 'directorio';
           return (
-            <button key={it.key} onClick={it.onClick} style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:'2px', padding:'6px 2px', background:'transparent', border:'none', cursor:'pointer', color:activo?'var(--color-yellow)':'var(--text-muted)' }}>
+            <button key={it.key} onClick={it.onClick} style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:'2px', padding:'6px 2px', background:'transparent', border:'none', cursor:'pointer', color:activo?'var(--color-green)':'var(--text-muted)' }}>
               <Icono e={it.key === 'bazar' ? '🏘' : it.key === 'directorio' ? '📇' : it.emoji} size={22} />
               <span style={{ fontSize:'9px', fontWeight:800, letterSpacing:'0.04em' }}>{it.label}</span>
             </button>
