@@ -7,6 +7,7 @@ import { scrollToSectionHeading } from "../sectionScroll";
 import type { Merchant, CartItem } from "../Dashboard";
 import { tienePrecioConfirmado, PRECIO_POR_CONFIRMAR } from "../priceGuard";
 import SmartImg from "./SmartImg";
+import { negocioAbierto } from "../horarioNegocio";
 
 interface Product {
   id: string;
@@ -35,19 +36,7 @@ function money(value: number) {
 }
 
 function isClosed(merchant: Merchant | undefined) {
-  if (!merchant) return true;
-  if (merchant.horario_apertura && merchant.horario_cierre) {
-    const opening = merchant.horario_apertura.split(":").map(Number);
-    const closing = merchant.horario_cierre.split(":").map(Number);
-    const start = opening[0] * 60 + opening[1];
-    const end = closing[0] * 60 + closing[1];
-    const now = new Date();
-    const minute = now.getHours() * 60 + now.getMinutes();
-    if (Number.isFinite(start) && Number.isFinite(end)) {
-      return start <= end ? !(minute >= start && minute < end) : !(minute >= start || minute < end);
-    }
-  }
-  return !merchant.is_open;
+  return !negocioAbierto(merchant);
 }
 
 export default function SuperCatalog(props: Props) {

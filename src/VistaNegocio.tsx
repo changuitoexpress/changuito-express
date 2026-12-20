@@ -24,6 +24,7 @@ import type { Merchant, CartItem } from "./Dashboard";
 import { tienePrecioConfirmado, esItemBloqueado, itemsBloqueados, PRECIO_POR_CONFIRMAR } from "./priceGuard";
 import SalsaPicker from "./components/SalsaPicker";
 import SmartImg from "./components/SmartImg";
+import { estadoHorario, type TurnoSemanal } from "./horarioNegocio";
 import { esProductoOculto, salsasPorUnidad, salsasFaltantes, resumenSalsas, lineaSalsasWhatsApp, recortarSalsas, SALSAS_WINGS_ARMY } from "./productOptions";
 import { getMerchantBrand, cargarFuenteMarca, tintaDeMarca, contraste } from "./merchantBrand";
 
@@ -174,59 +175,13 @@ function formatWhatsApp(params: {
 }
 
 // ─── Horario: letrero de abierto/cerrado ───────────────────────────────────────
-interface TurnoSemanal { dia: number; apertura: string; cierre: string; }
-const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
-
-function aMinutos(hora: string | null | undefined): number | null {
-  if (!hora) return null;
-  const partes = String(hora).split(":").map(Number);
-  if (!Number.isFinite(partes[0]) || !Number.isFinite(partes[1])) return null;
-  return partes[0] * 60 + partes[1];
-}
-function horaCorta(hora: string): string {
-  const partes = String(hora).split(":");
-  return Number(partes[0]) + ":" + (partes[1] ?? "00");
-}
-function dentro(minuto: number, ini: number, fin: number): boolean {
-  return fin > ini ? minuto >= ini && minuto < fin : minuto >= ini || minuto < fin;
-}
-
+// Mismo cálculo que la lista de negocios (src/horarioNegocio.ts).
 export function calcularEstadoHorario(
   m: Merchant,
   semanal: TurnoSemanal[] | null,
   ahora: Date,
 ): { abierto: boolean; detalle: string } {
-  const minuto = ahora.getHours() * 60 + ahora.getMinutes();
-  const hoy = ahora.getDay();
-  if (semanal && semanal.length > 0) {
-    const turno = function (dia: number) {
-      return semanal.find(function (t) { return Number(t.dia) === dia; }) ?? null;
-    };
-    const tHoy = turno(hoy);
-    const tAyer = turno((hoy + 6) % 7);
-    if (tAyer) {
-      const a = aMinutos(tAyer.apertura); const c = aMinutos(tAyer.cierre);
-      if (a !== null && c !== null && c <= a && minuto < c) return { abierto: true, detalle: "cierra a las " + horaCorta(tAyer.cierre) };
-    }
-    if (tHoy) {
-      const a = aMinutos(tHoy.apertura); const c = aMinutos(tHoy.cierre);
-      if (a !== null && c !== null) {
-        if (minuto >= a && (c <= a || minuto < c)) return { abierto: true, detalle: "cierra a las " + horaCorta(tHoy.cierre) };
-        if (minuto < a) return { abierto: false, detalle: "abre hoy a las " + horaCorta(tHoy.apertura) };
-      }
-    }
-    for (let i = 1; i <= 7; i++) {
-      const t = turno((hoy + i) % 7);
-      if (t) return { abierto: false, detalle: "abre " + (i === 1 ? "mañana" : "el " + DIAS[(hoy + i) % 7]) + " a las " + horaCorta(t.apertura) };
-    }
-    return { abierto: false, detalle: "" };
-  }
-  const a = aMinutos(m.horario_apertura); const c = aMinutos(m.horario_cierre);
-  if (a !== null && c !== null && m.horario_apertura && m.horario_cierre) {
-    if (dentro(minuto, a, c)) return { abierto: true, detalle: "cierra a las " + horaCorta(m.horario_cierre) };
-    return { abierto: false, detalle: "abre " + (minuto < a ? "hoy" : "mañana") + " a las " + horaCorta(m.horario_apertura) };
-  }
-  return m.is_open ? { abierto: true, detalle: "" } : { abierto: false, detalle: "por ahora" };
+  return estadoHorario({ ...m, horario_semanal: semanal && semanal.length > 0 ? semanal : (m as any).horario_semanal ?? null }, ahora);
 }
 
 // ─── Skeleton ─────────────────────────────────────────────────────────────────

@@ -61,6 +61,7 @@ import ChanguitoAI from "./ChanguiAssistant";
 import Monedero from "./Monedero";
 import { getFreeShippingProgress, getShippingCharge } from "./freeShippingProgress";
 import SmartImg from "./components/SmartImg";
+import { negocioAbierto, type TurnoSemanal } from "./horarioNegocio";
 import SalsaPicker from "./components/SalsaPicker";
 import { esProductoOculto, salsasPorUnidad, salsasFaltantes, resumenSalsas, lineaSalsasWhatsApp, recortarSalsas, SALSAS_WINGS_ARMY } from "./productOptions";
 import { tienePrecioConfirmado, esItemBloqueado, itemsBloqueados, PRECIO_POR_CONFIRMAR } from "./priceGuard";
@@ -80,6 +81,7 @@ export interface Merchant {
   commission: number | null;
   horario_apertura: string | null;
   horario_cierre: string | null;
+  horario_semanal?: TurnoSemanal[] | null;
 }
 
 export interface CartItem {
@@ -415,15 +417,6 @@ const SECCIONES_PEDIDOS_ESCRITOS = [
   ...SECCIONES_MAND,
 ];
 
-function esAbierto(horarioApertura: string, horarioCierre: string): boolean {
-  const ahora = new Date();
-  const horaActual = ahora.getHours() * 60 + ahora.getMinutes();
-  const partsAp = horarioApertura.split(":").map(Number);
-  const partsCi = horarioCierre.split(":").map(Number);
-  const apertura = partsAp[0] * 60 + partsAp[1];
-  const cierre = partsCi[0] * 60 + partsCi[1];
-  return horaActual >= apertura && horaActual < cierre;
-}
 
 // ─── Botones acceso rápido ─────────────────────────────────────────────────────
 const botonesMandaditos = [
@@ -597,10 +590,7 @@ function Skeleton() {
 // ─── Tarjeta Negocio ──────────────────────────────────────────────────────────
 function TarjetaNegocio(props: { merchant: Merchant; onClick: () => void }) {
   const m = props.merchant;
-  const isClosed =
-    m.horario_apertura && m.horario_cierre
-      ? !esAbierto(m.horario_apertura, m.horario_cierre)
-      : !m.is_open;
+  const isClosed = !negocioAbierto(m);
   return (
     <div
       onClick={props.onClick}
@@ -903,9 +893,7 @@ function ModalMandadito(props: {
   onTextoChange: (texto: string) => void;
   onAgregar: (texto: string) => void;
 }) {
-  const cerrado = props.merchant.horario_apertura && props.merchant.horario_cierre
-    ? !esAbierto(props.merchant.horario_apertura, props.merchant.horario_cierre)
-    : !props.merchant.is_open;
+  const cerrado = !negocioAbierto(props.merchant);
   return (
     <div
       style={{
@@ -3248,7 +3236,7 @@ export default function Dashboard(props: DashboardProps) {
       const { data, error: err } = await supabase
         .from("merchants")
         .select(
-          "id,name,category,rating,delivery_time,image_url,is_open,phone_number,commission,horario_apertura,horario_cierre",
+          "id,name,category,rating,delivery_time,image_url,is_open,phone_number,commission,horario_apertura,horario_cierre,horario_semanal",
         )
         .order("is_open", { ascending: false })
         .order("name", { ascending: true });
