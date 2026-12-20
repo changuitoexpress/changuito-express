@@ -1,5 +1,6 @@
 /* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Icono } from "./Icono";
 import { ArrowLeft, ImagePlus, LoaderCircle, Send, X } from "lucide-react";
 import { supabase } from "../App";
 import type { AppSession, Theme } from "../App";
@@ -229,7 +230,7 @@ export default function PedidoChat(props: Props) {
         {loading && <p style={{ textAlign: "center", color: "var(--text-muted)", fontSize: 13 }}>Cargando conversación…</p>}
         {!loading && messages.length === 0 && !error && (
           <div style={{ margin: "auto", textAlign: "center", color: "var(--text-muted)", padding: 24 }}>
-            <p style={{ fontSize: 30, margin: "0 0 8px" }}>💬</p>
+            <p style={{ margin: "0 0 8px", color: "var(--color-green)" }}><Icono e="💬" size={30} /></p>
             <p style={{ fontSize: 14, fontWeight: 800, color: "var(--text-primary)", margin: "0 0 4px" }}>Conversa sobre este pedido</p>
             <p style={{ fontSize: 12, margin: 0 }}>Puedes enviar mensajes y fotos directamente.</p>
           </div>

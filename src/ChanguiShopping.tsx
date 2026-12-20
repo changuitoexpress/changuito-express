@@ -1,5 +1,6 @@
 /* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
 import React, { useState, useEffect, useCallback } from 'react';
+import { Icono } from "./components/Icono";
 import { ArrowLeft, Search, X, ShoppingBag, Star, Clock, Package, WifiOff, RefreshCw, ChevronLeft, ChevronRight, Truck } from 'lucide-react';
 import { supabase, ThemeToggle } from './App';
 import type { AppSession, Theme } from './App';
@@ -53,7 +54,7 @@ export function ProductImageCarousel(props: { urls: string[]; alt: string }) {
   const actual = Math.min(index, Math.max(urls.length - 1, 0));
   if (urls.length === 0) {
     return (
-      <div data-testid="product-image-empty" style={{ width:'100%', aspectRatio:'1 / 1', maxHeight:'260px', borderRadius:'18px', background:'#F5F5F5', marginBottom:'16px', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'64px' }}>🐒</div>
+      <div data-testid="product-image-empty" style={{ width:'100%', aspectRatio:'1 / 1', maxHeight:'260px', borderRadius:'18px', background:'#F5F5F5', marginBottom:'16px', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'64px', color:'var(--color-green)' }}><Icono e="🐒" size={64} strokeWidth={1.6} /></div>
     );
   }
   const btn = { position:'absolute' as const, top:'50%', transform:'translateY(-50%)', width:'38px', height:'38px', borderRadius:'50%', border:'none', background:'rgba(0,0,0,0.58)', color:'white', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' };
@@ -143,8 +144,8 @@ export default function ChanguiShopping(props: Props) {
               <ArrowLeft style={{ width:'18px', height:'18px', color:'var(--text-primary)' }} />
             </button>
             <div>
-              <p style={{ fontSize:'10px', color:'var(--color-red)', fontWeight:900, textTransform:'uppercase', letterSpacing:'0.15em', margin:0 }}>🐉 Red Dragon · Envíos desde China</p>
-              <h1 style={{ fontSize:'18px', fontWeight:900, color:'var(--text-primary)', margin:0 }}>ChanguiShopping 🛍️</h1>
+              <p style={{ fontSize:'10px', color:'var(--color-red)', fontWeight:900, textTransform:'uppercase', letterSpacing:'0.15em', margin:0 }}><Icono e="🐉" size={11} style={{ marginRight: '6px', verticalAlign: '-2px' }} />Red Dragon · Envíos desde China</p>
+              <h1 style={{ fontSize:'18px', fontWeight:900, color:'var(--text-primary)', margin:0 }}>ChanguiShopping <Icono e="🛍" size={18} style={{ verticalAlign: '-3px', color: 'var(--color-green)' }} /></h1>
             </div>
           </div>
           <ThemeToggle theme={props.theme} onToggle={props.onThemeToggle} />
@@ -164,7 +165,7 @@ export default function ChanguiShopping(props: Props) {
             return (
               <button key={cat.id} onClick={function(){ setCatActiva(cat.id); }}
                 style={{ display:'flex', alignItems:'center', gap:'5px', padding:'6px 14px', borderRadius:'20px', border:activa?'none':'1px solid var(--border-subtle)', background:activa?'var(--color-red)':'transparent', color:activa?'white':'var(--text-muted)', fontSize:'12px', fontWeight:activa?800:500, cursor:'pointer', whiteSpace:'nowrap' }}>
-                {cat.emoji} {cat.label}
+                <Icono e={cat.emoji} size={14} style={{ marginRight: '5px', verticalAlign: '-2px' }} />{cat.label}
               </button>
             );
           })}
@@ -176,7 +177,7 @@ export default function ChanguiShopping(props: Props) {
         {/* Banner */}
         <div style={{ borderRadius:'18px', background:'linear-gradient(135deg,#7f1d1d,#dc2626)', padding:'18px 20px', marginBottom:'20px', position:'relative', overflow:'hidden' }}>
           <div style={{ position:'absolute', right:'-10px', top:'-10px', width:'80px', height:'80px', borderRadius:'50%', background:'rgba(255,255,255,0.1)' }} />
-          <p style={{ fontSize:'10px', fontWeight:900, color:'rgba(255,255,255,0.6)', textTransform:'uppercase', letterSpacing:'0.2em', margin:'0 0 4px 0' }}>🐉 Proveedor directo</p>
+          <p style={{ fontSize:'10px', fontWeight:900, color:'rgba(255,255,255,0.6)', textTransform:'uppercase', letterSpacing:'0.2em', margin:'0 0 4px 0' }}><Icono e="🐉" size={11} style={{ marginRight: '6px', verticalAlign: '-2px' }} />Proveedor directo</p>
           <h2 style={{ fontSize:'18px', fontWeight:900, color:'white', margin:'0 0 4px 0' }}>Precios de fábrica</h2>
           <p style={{ fontSize:'12px', color:'rgba(255,255,255,0.7)', margin:0 }}>Sin intermediarios · Envío directo desde China</p>
         </div>
@@ -198,7 +199,7 @@ export default function ChanguiShopping(props: Props) {
         {/* Destacados */}
         {!loading && destacados.length > 0 && (
           <div style={{ marginBottom:'20px' }}>
-            <p style={{ fontSize:'13px', fontWeight:800, color:'var(--text-primary)', margin:'0 0 12px 0' }}>⭐ Más vendidos</p>
+            <p style={{ fontSize:'13px', fontWeight:800, color:'var(--text-primary)', margin:'0 0 12px 0' }}><Icono e="⭐" size={14} style={{ color: 'var(--color-yellow)', marginRight: '6px', verticalAlign: '-2px' }} />Más vendidos</p>
             <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'12px' }}>
               {destacados.map(function(p){ return <TarjetaProducto key={p.id} producto={p} card={card} onClick={function(){ abrirDetalle(p); }} descuento={descuento(p)} />; })}
             </div>
@@ -217,7 +218,7 @@ export default function ChanguiShopping(props: Props) {
 
         {!loading && filtrados.length === 0 && (
           <div style={{ textAlign:'center', padding:'60px 24px' }}>
-            <p style={{ fontSize:'40px', marginBottom:'12px' }}>🔍</p>
+            <p style={{ marginBottom:'12px', color:'var(--text-muted)' }}><Icono e="🔍" size={40} strokeWidth={1.8} /></p>
             <p style={{ color:'var(--text-muted)' }}>Sin productos en esta categoría</p>
           </div>
         )}
@@ -236,7 +237,7 @@ export default function ChanguiShopping(props: Props) {
           return (
             <button key={it.key} onClick={it.onClick}
               style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:'2px', padding:'6px 2px', background:'transparent', border:'none', cursor:'pointer', color: activo ? 'var(--color-red)' : 'var(--text-muted)' }}>
-              <span style={{ fontSize:'18px', lineHeight:1 }}>{it.emoji}</span>
+              <Icono e={it.key === 'bazar' ? '🏘' : it.key === 'directorio' ? '📇' : it.emoji} size={22} />
               <span style={{ fontSize:'9px', fontWeight:800, letterSpacing:'0.04em' }}>{it.label}</span>
             </button>
           );
@@ -275,10 +276,10 @@ export default function ChanguiShopping(props: Props) {
 
             <button onClick={function(){ abrirWhatsApp(detalle); }}
               style={{ width:'100%', background:'#25D366', color:'white', fontWeight:900, fontSize:'14px', padding:'16px', borderRadius:'16px', border:'none', cursor:'pointer', boxShadow:'0 8px 24px rgba(37,211,102,0.35)' }}>
-              💬 Ordenar por WhatsApp
+              <Icono e="💬" size={16} style={{ marginRight: '6px', verticalAlign: '-2px' }} />Ordenar por WhatsApp
             </button>
             <p style={{ textAlign:'center', fontSize:'11px', color:'var(--text-muted)', marginTop:'10px' }}>
-              🐉 Proveedor: {detalle.proveedor} · Pago contra entrega disponible
+              <Icono e="🐉" size={12} style={{ marginRight: '6px', verticalAlign: '-2px' }} />Proveedor: {detalle.proveedor} · Pago contra entrega disponible
             </p>
           </div>
         </div>
@@ -294,7 +295,7 @@ function TarjetaProducto(props: { producto: Producto; card: string; onClick: () 
       <div style={{ height:'150px', background:'linear-gradient(135deg,#7f1d1d,#dc2626)', position:'relative', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'40px', overflow:'hidden' }}>
         {p.fotos && p.fotos.length > 0
           ? <img src={p.fotos[0]} alt={p.nombre} style={{ width:'100%', height:'100%', objectFit:'cover' }} />
-          : '🛍️'
+          : <span style={{ color: 'rgba(255,255,255,.85)' }}><Icono e="🛍" size={40} strokeWidth={1.8} /></span>
         }
         {props.descuento && (
           <div style={{ position:'absolute', top:'8px', left:'8px', padding:'3px 8px', borderRadius:'8px', background:'#ef4444', color:'white', fontSize:'10px', fontWeight:900 }}>
@@ -303,7 +304,7 @@ function TarjetaProducto(props: { producto: Producto; card: string; onClick: () 
         )}
         {p.es_destacado && (
           <div style={{ position:'absolute', top:'8px', right:'8px', padding:'3px 8px', borderRadius:'8px', background:'var(--color-yellow)', color:'#020617', fontSize:'10px', fontWeight:900 }}>
-            ⭐
+            <Icono e="⭐" size={12} />
           </div>
         )}
       </div>

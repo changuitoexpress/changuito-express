@@ -1,5 +1,6 @@
 /* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
 import React, { useEffect, useState } from "react";
+import { Icono } from "./Icono";
 import { X } from "lucide-react";
 import { SALSAS_WINGS_ARMY } from "../productOptions";
 
@@ -65,8 +66,8 @@ export default function SalsaPicker(props: Props) {
                 onClick={function () { setElegidas(function (prev) { return prev.length >= props.cantidad ? prev : [...prev, salsa]; }); }}
                 style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 16px", borderRadius: "16px", border: veces > 0 ? "2px solid " + accent : "1px solid var(--border-subtle)", background: "var(--bg-base)", color: "var(--text-primary)", fontSize: "15px", fontWeight: 800, cursor: completo ? "default" : "pointer", opacity: completo && veces === 0 ? 0.5 : 1 }}
               >
-                <span>🌶️ {salsa}</span>
-                <span style={{ fontSize: "12px", fontWeight: 800, color: "var(--text-muted)" }}>{veces > 0 ? (props.cantidad > 1 ? "×" + veces : "✓") : "$0"}</span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}><Icono e="🌶" size={18} style={{ color: "var(--color-red)" }} />{salsa}</span>
+                <span style={{ fontSize: "12px", fontWeight: 800, color: "var(--text-muted)" }}>{veces > 0 ? (props.cantidad > 1 ? "×" + veces : <Icono e="✓" size={16} style={{ color: accent }} />) : "$0"}</span>
               </button>
             );
           })}

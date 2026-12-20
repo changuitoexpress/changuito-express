@@ -1,5 +1,6 @@
 /* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
 import React, { useState, useEffect, useCallback } from 'react';
+import { Icono } from "./components/Icono";
 import { ArrowLeft, Search, X, Star, Phone, MessageCircle, WifiOff, RefreshCw, Smartphone } from 'lucide-react';
 import { supabase, ThemeToggle } from './App';
 import type { AppSession, Theme } from './App';
@@ -82,7 +83,7 @@ export default function Servicios(props: ServiciosProps) {
             </button>
             <div>
               <p style={{ fontSize:'10px', color:'var(--text-muted)', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.1em', margin:0 }}>Proveedores de confianza</p>
-              <h1 style={{ fontSize:'18px', fontWeight:900, color:'var(--text-primary)', margin:0 }}>📞 Directorio Telefónico</h1>
+              <h1 style={{ fontSize:'18px', fontWeight:900, color:'var(--text-primary)', margin:0 }}><Icono e="📇" size={18} style={{ color: 'var(--color-green)', marginRight: '6px', verticalAlign: '-3px' }} />Directorio Telefónico</h1>
             </div>
           </div>
           <ThemeToggle theme={props.theme} onToggle={props.onThemeToggle} />
@@ -102,7 +103,7 @@ export default function Servicios(props: ServiciosProps) {
             return (
               <button key={cat} onClick={function(){ setCatActiva(cat); }}
                 style={{ padding:'6px 14px', borderRadius:'20px', border:activa?'none':'1px solid var(--border-subtle)', background:activa?'var(--color-blue)':'transparent', color:activa?'white':'var(--text-muted)', fontSize:'11px', fontWeight:activa?800:500, cursor:'pointer', whiteSpace:'nowrap' }}>
-                {cat === 'Todos' ? cat : (EMOJI_SERV[cat] ?? '🔧') + ' ' + cat}
+                {cat === 'Todos' ? cat : <><Icono e={EMOJI_SERV[cat] ?? '🔧'} size={14} style={{ marginRight: '5px', verticalAlign: '-2px' }} />{cat}</>}
               </button>
             );
           })}
@@ -134,13 +135,13 @@ export default function Servicios(props: ServiciosProps) {
             <div key={s.id} onClick={function(){ setDetalle(s); }}
               style={{ display:'flex', alignItems:'center', gap:'14px', padding:'14px 16px', borderRadius:'18px', background:card, border:'1px solid var(--border-subtle)', marginBottom:'10px', cursor:'pointer', boxShadow:'var(--shadow-card)' }}>
               <div style={{ width:'52px', height:'52px', borderRadius:'14px', background:'linear-gradient(135deg,#1e3a5f,#3b82f6)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'22px', flexShrink:0 }}>
-                {s.imagen_url ? <img src={s.imagen_url} style={{ width:'100%', height:'100%', objectFit:'cover', borderRadius:'14px' }} /> : (EMOJI_SERV[s.categoria] ?? '🔧')}
+                {s.imagen_url ? <img src={s.imagen_url} style={{ width:'100%', height:'100%', objectFit:'cover', borderRadius:'14px' }} /> : <span style={{ color: 'var(--color-green)' }}><Icono e={EMOJI_SERV[s.categoria] ?? '🔧'} size={24} /></span>}
               </div>
               <div style={{ flex:1, minWidth:0 }}>
                 <p style={{ fontSize:'14px', fontWeight:800, color:'var(--text-primary)', margin:'0 0 3px 0', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{s.nombre}</p>
                 <p style={{ fontSize:'11px', color:'var(--text-muted)', margin:'0 0 6px 0' }}>{s.categoria}</p>
                 <div style={{ display:'flex', alignItems:'center', gap:'10px' }}>
-                  <span style={{ fontSize:'11px', color:'var(--color-yellow)', fontWeight:700 }}>★ {s.calificacion.toFixed(1)}</span>
+                  <span style={{ fontSize:'11px', color:'var(--color-yellow)', fontWeight:700 }}><Icono e="★" size={11} style={{ marginRight: '2px', verticalAlign: '-1px' }} />{s.calificacion.toFixed(1)}</span>
                   {(s.precio_desde || s.precio_hasta) && (
                     <span style={{ fontSize:'11px', color:'var(--text-muted)' }}>
                       Desde ${s.precio_desde?.toLocaleString('es-MX') ?? '—'}
@@ -176,12 +177,12 @@ export default function Servicios(props: ServiciosProps) {
             <div style={{ width:'40px', height:'4px', borderRadius:'2px', background:'var(--border-medium)', margin:'0 auto 20px' }} />
             <div style={{ display:'flex', alignItems:'center', gap:'14px', marginBottom:'16px' }}>
               <div style={{ width:'60px', height:'60px', borderRadius:'16px', background:'linear-gradient(135deg,#1e3a5f,#3b82f6)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'26px', flexShrink:0 }}>
-                {EMOJI_SERV[detalle.categoria] ?? '🔧'}
+                <span style={{ color: 'var(--color-green)' }}><Icono e={EMOJI_SERV[detalle.categoria] ?? '🔧'} size={30} /></span>
               </div>
               <div>
                 <h2 style={{ fontSize:'18px', fontWeight:900, color:'var(--text-primary)', margin:'0 0 4px 0' }}>{detalle.nombre}</h2>
                 <div style={{ display:'flex', gap:'8px', alignItems:'center' }}>
-                  <span style={{ fontSize:'12px', color:'var(--color-yellow)', fontWeight:700 }}>★ {detalle.calificacion.toFixed(1)}</span>
+                  <span style={{ fontSize:'12px', color:'var(--color-yellow)', fontWeight:700 }}><Icono e="★" size={12} style={{ marginRight: '2px', verticalAlign: '-1px' }} />{detalle.calificacion.toFixed(1)}</span>
                   <span style={{ fontSize:'12px', color:'var(--text-muted)' }}>{detalle.categoria}</span>
                 </div>
               </div>
@@ -227,7 +228,7 @@ export default function Servicios(props: ServiciosProps) {
           const activo = it.key === 'directorio';
           return (
             <button key={it.key} onClick={it.onClick} style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:'2px', padding:'6px 2px', background:'transparent', border:'none', cursor:'pointer', color:activo?'var(--color-yellow)':'var(--text-muted)' }}>
-              <span style={{ fontSize:'18px', lineHeight:1 }}>{it.emoji}</span>
+              <Icono e={it.key === 'bazar' ? '🏘' : it.key === 'directorio' ? '📇' : it.emoji} size={22} />
               <span style={{ fontSize:'9px', fontWeight:800, letterSpacing:'0.04em' }}>{it.label}</span>
             </button>
           );

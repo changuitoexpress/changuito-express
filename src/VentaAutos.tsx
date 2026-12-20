@@ -1,5 +1,6 @@
 /* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { Icono } from "./components/Icono";
 import { ArrowLeft, Plus, Phone, RefreshCw, X, MapPin } from 'lucide-react';
 import { supabase, ThemeToggle } from './App';
 import type { AppSession, Theme } from './App';
@@ -157,7 +158,7 @@ export default function VentaAutos(props: Props) {
               <ArrowLeft style={{ width: '18px', height: '18px', color: 'var(--text-primary)' }} />
             </button>
             <div>
-              <p style={{ fontSize: '10px', color: 'var(--color-yellow)', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.15em', margin: 0 }}>🚗 Clasificados</p>
+              <p style={{ fontSize: '10px', color: 'var(--color-yellow)', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.15em', margin: 0 }}><Icono e="🚗" size={11} style={{ marginRight: "6px", verticalAlign: "-2px" }} />Clasificados</p>
               <h1 style={{ fontSize: '18px', fontWeight: 900, color: 'var(--text-primary)', margin: 0 }}>Venta de Autos</h1>
             </div>
           </div>
@@ -207,7 +208,7 @@ export default function VentaAutos(props: Props) {
         {/* Banner */}
         <div style={{ padding: '18px', borderRadius: '18px', background: 'linear-gradient(135deg,#1a1a2e,#7c3aed)', marginBottom: '20px', position: 'relative', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', right: '-16px', top: '-16px', width: '100px', height: '100px', borderRadius: '50%', background: 'rgba(255,255,255,0.08)' }} />
-          <p style={{ fontSize: '22px', margin: '0 0 4px 0' }}>🚗</p>
+          <p style={{ fontSize: '22px', margin: '0 0 4px 0' }}><Icono e="🚗" size={22} /></p>
           <p style={{ fontSize: '16px', fontWeight: 900, color: '#fff', margin: '0 0 4px 0' }}>Venta de Autos</p>
           <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.7)', margin: 0 }}>Lomas 1, 2, 3 & La Vista · {items.length} vehículos</p>
         </div>
@@ -228,7 +229,7 @@ export default function VentaAutos(props: Props) {
 
         {!loading && filtered.length === 0 && (
           <div style={{ textAlign: 'center', padding: '60px 24px' }}>
-            <p style={{ fontSize: '48px', margin: '0 0 12px 0' }}>🚗</p>
+            <p style={{ fontSize: '48px', margin: '0 0 12px 0' }}><Icono e="🚗" size={48} /></p>
             <p style={{ fontSize: '16px', fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 6px 0' }}>Sin autos publicados</p>
             <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>{search ? 'Intenta con otra búsqueda' : 'Sé el primero en publicar'}</p>
           </div>
@@ -241,7 +242,7 @@ export default function VentaAutos(props: Props) {
                 <img src={it.fotos[0]} alt={it.titulo} style={{ width: '100%', height: '180px', objectFit: 'cover' }} />
               ) : (
                 <div style={{ width: '100%', height: '120px', background: 'linear-gradient(135deg,#1a1a2e,#7c3aed)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '40px' }}>
-                  🚗
+                  <Icono e="🚗" size={40} />
                 </div>
               )}
               <div style={{ padding: '14px 16px' }}>
@@ -289,7 +290,7 @@ export default function VentaAutos(props: Props) {
           style={{ position: 'fixed', bottom: '24px', right: '16px', padding: '12px 18px', borderRadius: '18px', background: 'rgba(124,58,237,0.9)', border: 'none', display: 'flex', alignItems: 'center', gap: '8px', cursor: solicitando ? 'not-allowed' : 'pointer', boxShadow: '0 8px 24px rgba(124,58,237,0.3)', zIndex: 100 }}>
           {solicitando
             ? <span className="spinner" style={{ width: '16px', height: '16px', borderWidth: '2px', borderTopColor: '#fff', borderColor: 'rgba(255,255,255,0.3)' }} />
-            : <span style={{ fontSize: '14px', fontWeight: 800, color: '#fff' }}>🚗 Quiero publicar</span>}
+            : <span style={{ fontSize: '14px', fontWeight: 800, color: '#fff' }}><Icono e="🚗" size={16} style={{ marginRight: "6px", verticalAlign: "-2px" }} />Quiero publicar</span>}
         </button>
       )}
 
@@ -299,7 +300,7 @@ export default function VentaAutos(props: Props) {
           <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)' }} onClick={function() { setModal(false); }} />
           <div style={{ position: 'relative', width: '100%', maxWidth: '480px', margin: '0 auto', background: 'var(--bg-card)', borderRadius: '24px 24px 0 0', padding: '20px 20px 40px', zIndex: 301, maxHeight: '90vh', overflowY: 'auto' }}>
             <div style={{ width: '40px', height: '4px', borderRadius: '2px', background: 'var(--border-medium)', margin: '0 auto 20px' }} />
-            <h2 style={{ fontSize: '18px', fontWeight: 900, color: 'var(--text-primary)', margin: '0 0 20px 0' }}>🚗 Publicar vehículo</h2>
+            <h2 style={{ fontSize: '18px', fontWeight: 900, color: 'var(--text-primary)', margin: '0 0 20px 0' }}><Icono e="🚗" size={18} style={{ marginRight: "6px", verticalAlign: "-2px" }} />Publicar vehículo</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {[
                 { label: 'Título *', key: 'titulo', ph: 'Ej: Honda Civic 2018 Automático' },
@@ -319,7 +320,7 @@ export default function VentaAutos(props: Props) {
                 );
               })}
               <div>
-                <label style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', display: 'block', marginBottom: '5px' }}>⚙ Transmisión</label>
+                <label style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', display: 'block', marginBottom: '5px' }}><Icono e="⚙" size={12} style={{ marginRight: "6px", verticalAlign: "-2px" }} />Transmisión</label>
                 <select value={form.transmision} onChange={function(e){ setForm(function(prev){ return { ...prev, transmision: e.target.value }; }); }}
                   style={{ width: '100%', padding: '11px 13px', borderRadius: '12px', border: '1px solid var(--border-medium)', background: 'var(--bg-base)', color: 'var(--text-primary)', fontSize: '13px', outline: 'none', boxSizing: 'border-box', cursor: 'pointer' }}>
                   <option value="manual">Manual</option>
@@ -330,7 +331,7 @@ export default function VentaAutos(props: Props) {
 
               {/* ── Subir fotos ── */}
               <div>
-                <label style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', display: 'block', marginBottom: '5px' }}>📷 Fotos (máx. 5 imágenes)</label>
+                <label style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', display: 'block', marginBottom: '5px' }}><Icono e="📷" size={12} style={{ marginRight: "6px", verticalAlign: "-2px" }} />Fotos (máx. 5 imágenes)</label>
                 <input ref={fileInputRef} type="file" accept="image/*" multiple style={{ display: 'none' }}
                   onChange={function(e) {
                     const files = Array.from(e.target.files ?? []).slice(0, 5);
@@ -340,7 +341,7 @@ export default function VentaAutos(props: Props) {
                 <button type="button"
                   onClick={function() { if (fileInputRef.current) { fileInputRef.current.click(); } }}
                   style={{ width: '100%', padding: '11px 13px', borderRadius: '12px', border: '1.5px dashed var(--border-medium)', background: 'transparent', color: fotosFiles.length > 0 ? 'var(--color-yellow)' : 'var(--text-muted)', fontSize: '13px', fontWeight: 600, cursor: 'pointer', textAlign: 'left' }}>
-                  {fotosFiles.length > 0 ? '✅ ' + fotosFiles.length + ' foto(s) lista(s)' : '+ Seleccionar fotos'}
+                  {fotosFiles.length > 0 ? <><Icono e="✅" size={14} style={{ marginRight: "6px", verticalAlign: "-2px" }} />{fotosFiles.length + ' foto(s) lista(s)'}</> : '+ Seleccionar fotos'}
                 </button>
                 {fotosPreview.length > 0 && (
                   <div style={{ display: 'flex', gap: '8px', marginTop: '8px', overflowX: 'auto', scrollbarWidth: 'none' }}>
@@ -356,7 +357,7 @@ export default function VentaAutos(props: Props) {
             </div>
             <button onClick={publicar} disabled={guardando || !form.titulo.trim()}
               style={{ width: '100%', marginTop: '20px', background: !form.titulo.trim() ? 'var(--border-subtle)' : 'var(--color-yellow)', color: !form.titulo.trim() ? 'var(--text-muted)' : '#020617', fontWeight: 900, fontSize: '14px', padding: '15px', borderRadius: '14px', border: 'none', cursor: !form.titulo.trim() ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-              {guardando ? <span className="spinner" style={{ width: '16px', height: '16px', borderWidth: '2px' }} /> : '🚗 Publicar vehículo'}
+              {guardando ? <span className="spinner" style={{ width: '16px', height: '16px', borderWidth: '2px' }} /> : <><Icono e="🚗" size={16} style={{ marginRight: "6px", verticalAlign: "-2px" }} />Publicar vehículo</>}
             </button>
           </div>
         </div>

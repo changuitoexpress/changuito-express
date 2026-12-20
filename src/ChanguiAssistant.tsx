@@ -1,5 +1,6 @@
 /* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
 import React, { useEffect, useRef, useState } from "react";
+import { Icono } from "./components/Icono";
 import { Check, Mic, MicOff, Send, Trash2, X } from "lucide-react";
 import { supabase } from "./supabase";
 import type { AppSession, Theme } from "./App";
@@ -558,7 +559,7 @@ export default function ChanguiAssistant(props: Props) {
           }}
           aria-hidden="true"
         >
-          🐒
+          <Icono e="🐒" size={26} />
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <p
@@ -601,7 +602,7 @@ export default function ChanguiAssistant(props: Props) {
           }}
           aria-label={props.carritoGlobal.length + " productos en el carrito"}
         >
-          🛒 {props.carritoGlobal.length}
+          <Icono e="🛒" size={14} style={{ marginRight: "4px", verticalAlign: "-2px" }} />{props.carritoGlobal.length}
         </div>
         <button
           onClick={props.onCerrar}
@@ -659,7 +660,7 @@ export default function ChanguiAssistant(props: Props) {
                     flexShrink: 0,
                   }}
                 >
-                  🐒
+                  <Icono e="🐒" size={18} />
                 </div>
               )}
               <div

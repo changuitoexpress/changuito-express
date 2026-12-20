@@ -61,6 +61,7 @@ import ChanguitoAI from "./ChanguiAssistant";
 import Monedero from "./Monedero";
 import { getFreeShippingProgress, getShippingCharge } from "./freeShippingProgress";
 import SmartImg from "./components/SmartImg";
+import { Icono } from "./components/Icono";
 import { negocioAbierto, type TurnoSemanal } from "./horarioNegocio";
 import SalsaPicker from "./components/SalsaPicker";
 import { esProductoOculto, salsasPorUnidad, salsasFaltantes, resumenSalsas, lineaSalsasWhatsApp, recortarSalsas, SALSAS_WINGS_ARMY } from "./productOptions";
@@ -617,7 +618,7 @@ function TarjetaNegocio(props: { merchant: Merchant; onClick: () => void }) {
         }}
       >
         {m.image_url ? (
-          <SmartImg src={m.image_url} alt={m.name} fallback={<span style={{ fontSize: "32px", opacity: 0.4 }}>{getEmoji(m.category)}</span>} />
+          <SmartImg src={m.image_url} alt={m.name} fallback={<span style={{ color: "var(--color-green)", opacity: 0.55 }}><Icono e={getEmoji(m.category)} size={30} /></span>} />
         ) : (
           <div
             style={{
@@ -630,7 +631,7 @@ function TarjetaNegocio(props: { merchant: Merchant; onClick: () => void }) {
               opacity: 0.4,
             }}
           >
-            {getEmoji(m.category)}
+            <Icono e={getEmoji(m.category)} size={30} style={{ color: "var(--color-green)" }} />
           </div>
         )}
         <div
@@ -672,7 +673,7 @@ function TarjetaNegocio(props: { merchant: Merchant; onClick: () => void }) {
               fontWeight: 700,
             }}
           >
-            ★ {(m.rating ?? 4.5).toFixed(1)}
+            <Icono e="★" size={11} style={{ verticalAlign: "-1px", marginRight: "2px" }} />{(m.rating ?? 4.5).toFixed(1)}
           </span>
           <span style={{ fontSize: "9px", color: "var(--text-muted)" }}>
             · {m.delivery_time ?? "25-35 min"}
@@ -720,7 +721,7 @@ function SeccionH(props: {
           marginBottom: "4px",
         }}
       >
-        <span style={{ fontSize: "20px" }}>{props.emoji}</span>
+        <Icono e={props.emoji} size={20} style={{ color: "var(--color-green)" }} />
         <h2
           style={{
             fontSize: "15px",
@@ -777,22 +778,26 @@ function Banner() {
   const slides = [
     {
       bg: "linear-gradient(135deg,#facc15,#f59e0b)",
-      t: "⭐ Changuito Expréss App 🐵",
+      ic: "⭐",
+      t: "Changuito Expréss App",
       s: "Tu negocio aquí · 222-858-6650",
     },
     {
       bg: "linear-gradient(135deg,#ef4444,#b91c1c)",
-      t: "🚀 ¿Tienes un negocio?",
+      ic: "🚀",
+      t: "¿Tienes un negocio?",
       s: "Únete a Changuito Express",
     },
     {
       bg: "linear-gradient(135deg,#22c55e,#15803d)",
-      t: "📍 LOMAS 1 ● 2 ● 3 ● LA VISTA",
+      ic: "📍",
+      t: "LOMAS 1 ● 2 ● 3 ● LA VISTA",
       s: "Cobertura exclusiva limitada",
     },
     {
       bg: "linear-gradient(135deg,#3b82f6,#1d4ed8)",
-      t: "💎 Publica tus Productos",
+      ic: "💎",
+      t: "Publica tus Productos",
       s: "En el Bazar Vecinal Exclusivo",
     },
   ];
@@ -850,7 +855,7 @@ function Banner() {
           margin: "0 0 3px 0",
         }}
       >
-        {s.t}
+        <Icono e={s.ic} size={16} style={{ marginRight: "7px", verticalAlign: "-2px" }} />{s.t}
       </h3>
       <p
         style={{ fontSize: "12px", color: "rgba(255,255,255,0.75)", margin: 0 }}
@@ -965,7 +970,7 @@ function ModalMandadito(props: {
             }}
           >
             <span style={{ fontSize: "13px", fontWeight: 700, color: "var(--color-red)" }}>
-              🔴 Servicio cerrado — pedidos no disponibles en este momento
+              <Icono e="🔴" size={12} style={{ marginRight: "6px", verticalAlign: "0px" }} />Servicio cerrado — pedidos no disponibles en este momento
             </span>
           </div>
         )}
@@ -1595,12 +1600,8 @@ function ModalCheckout(props: {
                 "resumen",
               ].indexOf(paso);
               const done = i < pasoIdx;
-              const labels = [
-                "🛒 Carrito",
-                "📍 Dirección",
-                "💳 Pago",
-                "✅ Confirmar",
-              ];
+              const labels = ["Carrito", "Dirección", "Pago", "Confirmar"];
+              const iconos = ["🛒", "📍", "💳", "✅"];
               return (
                 <div
                   key={p}
@@ -1629,7 +1630,7 @@ function ModalCheckout(props: {
                       margin: 0,
                     }}
                   >
-                    {labels[i]}
+                    <Icono e={iconos[i]} size={12} style={{ marginRight: "4px", verticalAlign: "-2px" }} />{labels[i]}
                   </p>
                 </div>
               );
@@ -1685,11 +1686,11 @@ function ModalCheckout(props: {
                             margin: "0 0 2px 0",
                           }}
                         >
-                          {item.emoji ?? "🍽️"} {item.nombre}
+                          <Icono e={item.emoji ?? "🍽️"} size={14} style={{ color: "var(--color-green)", marginRight: "5px", verticalAlign: "-2px" }} />{item.nombre}
                         </p>
                         {salsasPorUnidad(item.id) > 0 && (
                           <p style={{ fontSize: "11px", fontWeight: 700, color: "var(--text-secondary)", margin: "0 0 2px 0" }}>
-                            🌶️ Salsa: {resumenSalsas(item.salsas) || "por elegir"}
+                            <Icono e="🌶" size={12} style={{ color: "var(--color-red)", marginRight: "4px", verticalAlign: "-2px" }} />Salsa: {resumenSalsas(item.salsas) || "por elegir"}
                           </p>
                         )}
                         <p
@@ -1855,13 +1856,13 @@ function ModalCheckout(props: {
                     color: "var(--text-muted)",
                   }}
                 >
-                  ⚠️ <strong style={{ color: "var(--color-yellow)" }}>Nota sobre Mandaditos:</strong> El total a pagar puede variar dependiendo del ticket final de compra en solicitudes de Mandaditos (pedidos escritos), ya que los precios exactos se verificarán al momento de la compra.
+                  <Icono e="⚠" size={14} style={{ color: "var(--color-yellow)", marginRight: "6px", verticalAlign: "-2px" }} /><strong style={{ color: "var(--color-yellow)" }}>Nota sobre Mandaditos:</strong> El total a pagar puede variar dependiendo del ticket final de compra en solicitudes de Mandaditos (pedidos escritos), ya que los precios exactos se verificarán al momento de la compra.
                 </p>
               </div>
             )}
             {sinSalsa.length > 0 && (
               <div role="alert" style={{ padding: "12px 14px", borderRadius: "14px", background: "var(--color-yellow-dim)", border: "1px solid var(--border-subtle)", marginBottom: "12px" }}>
-                <p style={{ margin: "0 0 8px 0", fontSize: "13px", fontWeight: 900, color: textPrim }}>🌶️ Elige la salsa (sin costo)</p>
+                <p style={{ margin: "0 0 8px 0", fontSize: "13px", fontWeight: 900, color: textPrim }}><Icono e="🌶" size={14} style={{ color: "var(--color-red)", marginRight: "6px", verticalAlign: "-2px" }} />Elige la salsa (sin costo)</p>
                 {sinSalsa.map(function (item) {
                   return (
                     <div key={item.id} style={{ marginBottom: "8px" }}>
@@ -1893,7 +1894,7 @@ function ModalCheckout(props: {
                 }}
               >
                 <p style={{ margin: "0 0 8px 0", fontSize: "12px", lineHeight: 1.5, color: textPrim }}>
-                  <strong>⚠️ {bloqueados.length === 1 ? "Un producto tiene" : bloqueados.length + " productos tienen"} precio por confirmar.</strong>{" "}
+                  <strong><Icono e="⚠" size={14} style={{ marginRight: "6px", verticalAlign: "-2px" }} />{bloqueados.length === 1 ? "Un producto tiene" : bloqueados.length + " productos tienen"} precio por confirmar.</strong>{" "}
                   No se pueden pedir todavía: {bloqueados.map(function (b) { return b.nombre; }).join(", ")}.
                 </p>
                 <button
@@ -2162,7 +2163,7 @@ function ModalCheckout(props: {
                       margin: "0 0 4px 0",
                     }}
                   >
-                    🏘️ Fraccionamiento / Clúster / Plaza
+                    <Icono e="🏘" size={13} style={{ marginRight: "6px", verticalAlign: "-2px" }} />Fraccionamiento / Clúster / Plaza
                   </p>
                   {fraccionamientoSel ? (
                     <div
@@ -2503,7 +2504,7 @@ function ModalCheckout(props: {
                       gap: "6px",
                     }}
                   >
-                    <span style={{ fontSize: "24px" }}>{f.emoji}</span>
+                    <Icono e={f.emoji} size={22} style={{ color: "var(--color-green)" }} />
                     <span
                       style={{
                         fontSize: "12px",
@@ -2599,7 +2600,7 @@ function ModalCheckout(props: {
                   textTransform: "uppercase",
                 }}
               >
-                📍 Entrega
+                <Icono e="📍" size={12} style={{ marginRight: "6px", verticalAlign: "-2px" }} />Entrega
               </p>
               {dirSeleccionada ? (
                 <p style={{ fontSize: "13px", color: textPrim, margin: 0 }}>
@@ -2631,14 +2632,10 @@ function ModalCheckout(props: {
                   textTransform: "uppercase",
                 }}
               >
-                💳 Pago
+                <Icono e="💳" size={12} style={{ marginRight: "6px", verticalAlign: "-2px" }} />Pago
               </p>
               <p style={{ fontSize: "13px", color: textPrim, margin: 0 }}>
-                {
-                  FORMAS_PAGO.find(function (f) {
-                    return f.id === formaPago;
-                  })?.emoji
-                }{" "}
+                <Icono e={FORMAS_PAGO.find(function (f) { return f.id === formaPago; })?.emoji} size={15} style={{ color: "var(--color-green)", marginRight: "6px", verticalAlign: "-3px" }} />
                 {
                   FORMAS_PAGO.find(function (f) {
                     return f.id === formaPago;
@@ -2670,7 +2667,7 @@ function ModalCheckout(props: {
                           margin: 0,
                         }}
                       >
-                        {item.emoji ?? "🍽️"} {item.nombre}
+                        <Icono e={item.emoji ?? "🍽️"} size={14} style={{ color: "var(--color-green)", marginRight: "5px", verticalAlign: "-2px" }} />{item.nombre}
                       </p>
                       <p
                         style={{
@@ -2731,7 +2728,7 @@ function ModalCheckout(props: {
                   />
                   <span>
                     <strong style={{ color: "var(--color-green)" }}>
-                      🎁 Tu envío gratis está disponible.
+                      <Icono e="🎁" size={14} style={{ marginRight: "6px", verticalAlign: "-2px" }} />Tu envío gratis está disponible.
                     </strong>{" "}
                     {aplicarEnvioGratis
                       ? "Se descuentan $" +
@@ -2824,7 +2821,7 @@ function ModalCheckout(props: {
                   }}
                 >
                   <span style={{ fontSize: "13px", color: "var(--color-green)" }}>
-                    🎁 Envío gratis aplicado
+                    <Icono e="🎁" size={13} style={{ marginRight: "6px", verticalAlign: "-2px" }} />Envío gratis aplicado
                   </span>
                   <span
                     style={{
@@ -3493,6 +3490,11 @@ export default function Dashboard(props: DashboardProps) {
       color: active ? "#ffffff" : "var(--text-secondary)",
       boxShadow: active ? "0 4px 12px rgba(15,50,40,0.18)" : "none",
       transition: "all 0.2s",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: "6px",
+      minHeight: "40px",
     };
   }
 
@@ -3531,7 +3533,7 @@ export default function Dashboard(props: DashboardProps) {
                   margin: "0 0 10px 0",
                 }}
               >
-                🛍️ Productos
+                <Icono e="🛍" size={13} style={{ color: "var(--color-green)", marginRight: "6px", verticalAlign: "-2px" }} />Productos
               </p>
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "8px" }}
@@ -3612,7 +3614,7 @@ export default function Dashboard(props: DashboardProps) {
                         }}
                       >
                         {yaEnCarrito
-                          ? "✓ " + yaEnCarrito.cantidad
+                          ? "En carrito: " + yaEnCarrito.cantidad
                           : "+ Agregar"}
                       </button>}
                     </div>
@@ -3635,7 +3637,7 @@ export default function Dashboard(props: DashboardProps) {
                   margin: "0 0 10px 0",
                 }}
               >
-                🏪 Negocios
+                <Icono e="🏪" size={13} style={{ color: "var(--color-green)", marginRight: "6px", verticalAlign: "-2px" }} />Negocios
               </p>
               <div
                 style={{
@@ -3663,7 +3665,7 @@ export default function Dashboard(props: DashboardProps) {
 
           {totalRes === 0 && (
             <div style={{ textAlign: "center", padding: "40px 0" }}>
-              <p style={{ fontSize: "32px", marginBottom: "8px" }}>🔍</p>
+              <p style={{ marginBottom: "8px", color: "var(--text-muted)" }}><Icono e="🔍" size={34} /></p>
               <p style={{ fontSize: "13px", color: "var(--text-muted)" }}>
                 Sin resultados para "{search}"
               </p>
@@ -3693,8 +3695,8 @@ export default function Dashboard(props: DashboardProps) {
       color: isDark ? "#E8E2D0" : "var(--text-primary)",
       flexShrink: 0,
     };
-    function estiloFichaCat(i: number): React.CSSProperties {
-      const c = ACENTOS_MARCA[i % ACENTOS_MARCA.length];
+    function estiloFichaCat(_i: number): React.CSSProperties {
+      const c = "#16A34A";
       return {
         width: "62px",
         height: "62px",
@@ -3707,6 +3709,7 @@ export default function Dashboard(props: DashboardProps) {
           : "radial-gradient(circle at 30% 25%, #ffffff, " + c + "26)",
         border: "1.5px solid " + c + (isDark ? "88" : "66"),
         boxShadow: "0 6px 14px " + c + (isDark ? "26" : "30"),
+        color: isDark ? "#4dff88" : "#15803D",
       };
     }
     const estiloFichaBot: React.CSSProperties = {
@@ -3716,6 +3719,7 @@ export default function Dashboard(props: DashboardProps) {
       display: "grid",
       placeItems: "center",
       fontSize: "28px",
+      color: "#3b2a06",
       background: "linear-gradient(135deg,#f6c445,#e0a526)",
       border: "2px solid " + (isDark ? "#f6d77a" : "#fff"),
       boxShadow: "0 0 0 2px #e0a526, 0 8px 18px rgba(224,165,38,.45)",
@@ -3789,7 +3793,7 @@ export default function Dashboard(props: DashboardProps) {
                   }}
                   style={estiloBotonCat}
                 >
-                  <span style={estiloFichaCat(i)}>{sec.emoji}</span>
+                  <span style={estiloFichaCat(i)}><Icono e={sec.emoji} size={27} /></span>
                   {sec.titulo.trim()}
                 </button>
               );
@@ -3800,7 +3804,7 @@ export default function Dashboard(props: DashboardProps) {
               }}
               style={estiloBotonChanguiBot}
             >
-              <span style={estiloFichaBot}>🐒</span>
+              <span style={estiloFichaBot}><Icono e="🐒" size={30} /></span>
               ChanguiBot
             </button>
           </div>
@@ -3873,7 +3877,7 @@ export default function Dashboard(props: DashboardProps) {
                   }}
                   style={estiloBotonCat}
                 >
-                  <span style={estiloFichaCat(i)}>{btn.emoji}</span>
+                  <span style={estiloFichaCat(i)}><Icono e={btn.emoji} size={27} /></span>
                   {btn.label}
                 </button>
               );
@@ -3884,7 +3888,7 @@ export default function Dashboard(props: DashboardProps) {
               }}
               style={estiloBotonChanguiBot}
             >
-              <span style={estiloFichaBot}>🐒</span>
+              <span style={estiloFichaBot}><Icono e="🐒" size={30} /></span>
               ChanguiBot
             </button>
           </div>
@@ -3966,7 +3970,7 @@ export default function Dashboard(props: DashboardProps) {
                 margin: "0 0 4px 0",
               }}
             >
-              🛵 Mandaditos
+              <Icono e="🛵" size={22} style={{ color: "var(--color-green)", marginRight: "8px", verticalAlign: "-4px" }} />Mandaditos
             </h2>
             <p
               style={{
@@ -3999,8 +4003,7 @@ export default function Dashboard(props: DashboardProps) {
                 margin: 0,
               }}
             >
-              ✍️{" "}
-              <strong style={{ color: "var(--text-primary)" }}>
+              <Icono e="✍" size={14} style={{ color: "var(--color-green)", marginRight: "6px", verticalAlign: "-2px" }} /><strong style={{ color: "var(--text-primary)" }}>
                 Cómo funciona:
               </strong>{" "}
               Toca el negocio, escribe tu pedido y se guarda en el carrito.
@@ -4044,7 +4047,7 @@ export default function Dashboard(props: DashboardProps) {
                       gap: "10px",
                     }}
                   >
-                    <span style={{ fontSize: "20px" }}>{sec.emoji}</span>
+                    <Icono e={sec.emoji} size={20} style={{ color: "var(--color-green)" }} />
                     <span
                       style={{
                         fontSize: "14px",
@@ -4127,7 +4130,7 @@ export default function Dashboard(props: DashboardProps) {
                 gap: "12px",
               }}
             >
-              <span style={{ fontSize: "24px" }}>🐒</span>
+              <span style={{ color: "var(--color-green)" }}><Icono e="🐒" size={26} /></span>
               <div style={{ textAlign: "left", flex: 1 }}>
                 <p
                   style={{
@@ -4416,11 +4419,12 @@ export default function Dashboard(props: DashboardProps) {
                 alignItems: "center",
                 justifyContent: "center",
                 fontSize: "16px",
+                color: "#3b2a06",
                 boxShadow: "0 3px 10px rgba(250,204,21,0.45)",
                 lineHeight: 1,
               }}
             >
-              🐒
+              <Icono e="🐒" size={20} />
             </button>
           )}
         </div>
@@ -4439,7 +4443,8 @@ export default function Dashboard(props: DashboardProps) {
               cambiarPestana("tiendita");
             }}
           >
-            🛒 Changui Súper
+            <Icono e="🛒" size={16} />
+            <span>Changui Súper</span>
           </button>
           <button
             style={tabStyle("restaurantes")}
@@ -4447,7 +4452,8 @@ export default function Dashboard(props: DashboardProps) {
               cambiarPestana("restaurantes");
             }}
           >
-            🍽️ Restaurantes
+            <Icono e="🍽️" size={16} />
+            <span>Restaurantes</span>
           </button>
           <button
             style={tabStyle("mandaditos")}
@@ -4455,7 +4461,8 @@ export default function Dashboard(props: DashboardProps) {
               cambiarPestana("mandaditos");
             }}
           >
-            🛵 Mandaditos
+            <Icono e="🛵" size={16} />
+            <span>Mandaditos</span>
           </button>
         </div>
       </div>
@@ -4638,7 +4645,7 @@ export default function Dashboard(props: DashboardProps) {
               {puedeRepartidor && (
                 <button onClick={function(){ setMenuAbierto(false); props.onIrRepas && props.onIrRepas(); }}
                   style={{ width:"100%", display:"flex", alignItems:"center", gap:"12px", padding:"12px", borderRadius:"12px", background:"rgba(34,197,94,0.12)", border:"1px solid rgba(34,197,94,0.3)", cursor:"pointer", color:"var(--color-green)", fontSize:"14px", fontWeight:900, textAlign:"left" }}>
-                  <span style={{ fontSize:"18px", flexShrink:0 }}>🛵</span>
+                  <Icono e="🛵" size={20} />
                   <span>Panel Repartidor</span>
                 </button>
               )}
@@ -5113,16 +5120,10 @@ export default function Dashboard(props: DashboardProps) {
                 background: "transparent",
                 border: "none",
                 cursor: "pointer",
-                color: activo ? "var(--color-yellow)" : "var(--text-muted)",
+                color: activo ? "var(--color-green)" : "var(--text-muted)",
               }}
             >
-              {it.key === "servicios" ? (
-                <Smartphone style={{ width: "18px", height: "18px" }} />
-              ) : (
-                <span style={{ fontSize: "18px", lineHeight: 1 }}>
-                  {it.emoji}
-                </span>
-              )}
+              <Icono e={it.key === "servicios" ? "📇" : it.emoji} size={22} />
               <span
                 style={{
                   fontSize: "9px",
@@ -5191,7 +5192,7 @@ export default function Dashboard(props: DashboardProps) {
               e.stopPropagation();
             }}
           >
-            <div style={{ fontSize: "48px", marginBottom: "12px" }}>🛒</div>
+            <div style={{ marginBottom: "12px", color: "var(--color-green)", display: "flex", justifyContent: "center" }}><Icono e="🛒" size={48} strokeWidth={1.8} /></div>
             <h2
               style={{
                 fontSize: "17px",

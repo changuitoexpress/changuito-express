@@ -1,5 +1,6 @@
 /* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
 import React, { useState, useEffect, useCallback } from 'react';
+import { Icono } from "./components/Icono";
 import { ArrowLeft, Plus, Search, X, Camera, Star, Tag, Package, Home, Car, Shirt, BookOpen, Smartphone, WifiOff, RefreshCw } from 'lucide-react';
 import { supabase, ThemeToggle } from './App';
 import type { AppSession, Theme } from './App';
@@ -100,7 +101,7 @@ export default function BazarVecinal(props: BazarProps) {
             </button>
             <div>
               <p style={{ fontSize:'10px', color:'var(--text-muted)', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.1em', margin:0 }}>Residentes Lomas</p>
-              <h1 style={{ fontSize:'18px', fontWeight:900, color:'var(--text-primary)', margin:0 }}>🛍️ Bazar Vecinal</h1>
+              <h1 style={{ fontSize:'18px', fontWeight:900, color:'var(--text-primary)', margin:0 }}><Icono e="🏘" size={18} style={{ color: 'var(--color-green)', marginRight: '6px', verticalAlign: '-3px' }} />Bazar Vecinal</h1>
             </div>
           </div>
           <div style={{ display:'flex', gap:'8px', alignItems:'center' }}>
@@ -167,7 +168,7 @@ export default function BazarVecinal(props: BazarProps) {
 
         {!loading && !error && filtrados.length === 0 && (
           <div style={{ textAlign:'center', padding:'60px 24px' }}>
-            <span style={{ fontSize:'48px', display:'block', marginBottom:'16px' }}>🛍️</span>
+            <span style={{ display:'flex', justifyContent:'center', marginBottom:'16px', color:'var(--color-green)' }}><Icono e="🏘" size={48} strokeWidth={1.8} /></span>
             <p style={{ fontSize:'16px', fontWeight:800, color:'var(--text-primary)', margin:'0 0 8px 0' }}>Sin publicaciones</p>
             <p style={{ fontSize:'13px', color:'var(--text-muted)', marginBottom:'20px' }}>Sé el primero en publicar algo</p>
             <button onClick={function(){ setModalPublicar(true); }} style={{ padding:'12px 24px', borderRadius:'14px', background:'var(--color-green)', color:'white', fontWeight:800, fontSize:'13px', border:'none', cursor:'pointer' }}>
@@ -188,7 +189,7 @@ export default function BazarVecinal(props: BazarProps) {
                     style={{ width:'100%', height:'140px', padding:0, border:0, background:'linear-gradient(135deg,#14532d,#15803d)', position:'relative', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'48px', overflow:'hidden', cursor:'pointer' }}>
                     {item.fotos && item.fotos.length > 0
                       ? <img src={item.fotos[0]} alt={item.titulo} style={{ width:'100%', height:'100%', objectFit:'cover' }} />
-                      : <span style={{ opacity:0.5 }}>{EMOJI_CAT[item.categoria] ?? '📦'}</span>
+                      : <span style={{ opacity:0.5, color:'var(--color-green)' }}><Icono e={EMOJI_CAT[item.categoria] ?? '📦'} size={34} /></span>
                     }
                     {item.es_gratis && (
                       <div style={{ position:'absolute', top:'8px', left:'8px', padding:'3px 8px', borderRadius:'8px', background:'var(--color-green)', color:'white', fontSize:'9px', fontWeight:900, textTransform:'uppercase' }}>GRATIS</div>
@@ -235,7 +236,7 @@ export default function BazarVecinal(props: BazarProps) {
             <div style={{ height:'220px', marginBottom:'16px', borderRadius:'16px', overflow:'hidden', background:'linear-gradient(135deg,#14532d,#15803d)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'64px' }}>
               {detalleItem.fotos && detalleItem.fotos.length > 0
                 ? <img src={detalleItem.fotos[0]} alt={detalleItem.titulo} style={{ width:'100%', height:'100%', objectFit:'contain' }} />
-                : <span style={{ opacity:0.6 }}>{EMOJI_CAT[detalleItem.categoria] ?? '📦'}</span>}
+                : <span style={{ opacity:0.6, color:'var(--color-green)' }}><Icono e={EMOJI_CAT[detalleItem.categoria] ?? '📦'} size={48} /></span>}
             </div>
             <p style={{ fontSize:'11px', color:'var(--text-muted)', fontWeight:700, textTransform:'uppercase', margin:'0 0 6px' }}>{detalleItem.categoria}</p>
             <h2 id="bazar-detalle-titulo" style={{ fontSize:'20px', fontWeight:900, margin:'0 0 8px' }}>{detalleItem.titulo}</h2>
@@ -270,7 +271,7 @@ export default function BazarVecinal(props: BazarProps) {
           const activo = it.key === 'bazar';
           return (
             <button key={it.key} onClick={it.onClick} style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:'2px', padding:'6px 2px', background:'transparent', border:'none', cursor:'pointer', color:activo?'var(--color-yellow)':'var(--text-muted)' }}>
-              <span style={{ fontSize:'18px', lineHeight:1 }}>{it.emoji}</span>
+              <Icono e={it.key === 'bazar' ? '🏘' : it.key === 'directorio' ? '📇' : it.emoji} size={22} />
               <span style={{ fontSize:'9px', fontWeight:800, letterSpacing:'0.04em' }}>{it.label}</span>
             </button>
           );
@@ -321,7 +322,7 @@ function ModalPublicar(props: {
       <div style={{ width:'100%', maxWidth:'480px', margin:'0 auto', background:'var(--bg-card)', borderRadius:'28px 28px 0 0', padding:'24px 20px 40px', maxHeight:'90vh', overflowY:'auto' }}
         onClick={function(e){ e.stopPropagation(); }}>
         <div style={{ width:'40px', height:'4px', borderRadius:'2px', background:'var(--border-medium)', margin:'0 auto 20px' }} />
-        <h2 style={{ fontSize:'18px', fontWeight:900, color:'var(--text-primary)', margin:'0 0 20px 0' }}>📢 Nueva Publicación</h2>
+        <h2 style={{ fontSize:'18px', fontWeight:900, color:'var(--text-primary)', margin:'0 0 20px 0' }}><Icono e="📢" size={18} style={{ color: 'var(--color-green)', marginRight: '6px', verticalAlign: '-2px' }} />Nueva Publicación</h2>
 
         <div style={{ display:'flex', flexDirection:'column', gap:'14px' }}>
           <div>
@@ -365,7 +366,7 @@ function ModalPublicar(props: {
         {error && <p style={{ fontSize:'12px', color:'var(--color-red)', margin:'12px 0 0 0' }}>{error}</p>}
 
         <button onClick={publicar} disabled={enviando} style={{ width:'100%', marginTop:'20px', background:enviando?'rgba(34,197,94,0.5)':'var(--color-green)', color:'white', fontWeight:900, fontSize:'14px', padding:'15px', borderRadius:'14px', border:'none', cursor:enviando?'not-allowed':'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:'8px' }}>
-          {enviando ? <span className="spinner" /> : '📢 Publicar en el Bazar'}
+          {enviando ? <span className="spinner" /> : <><Icono e="📢" size={16} style={{ marginRight: '6px', verticalAlign: '-3px' }} />Publicar en el Bazar</>}
         </button>
       </div>
     </div>

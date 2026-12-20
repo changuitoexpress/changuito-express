@@ -1,5 +1,6 @@
 /* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
 import React, { useState, useEffect, useRef } from 'react';
+import { Icono } from "./components/Icono";
 import { X, Send } from 'lucide-react';
 import { supabase } from './App';
 import type { AppSession, Theme } from './App';
@@ -505,7 +506,7 @@ export default function ChanguitoAI(props: Props) {
           background: 'linear-gradient(135deg,#F59E0B,#F97316)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           fontSize: '22px', boxShadow: '0 4px 12px rgba(245,158,11,0.4)', flexShrink: 0,
-        }}>🐒</div>
+        }}><Icono e="🐒" size={22} /></div>
         <div style={{ flex: 1 }}>
           <p style={{ fontSize: '15px', fontWeight: 900, color: 'var(--text-primary)', margin: 0 }}>ChanguiBot IA</p>
           <p style={{
@@ -513,7 +514,7 @@ export default function ChanguitoAI(props: Props) {
             letterSpacing: '0.1em', margin: 0,
             color: cargando ? '#F59E0B' : 'var(--text-muted)',
           }}>
-            {cargando ? '✨ Pensando...' : '● En línea'}
+            {cargando ? 'Pensando…' : '● En línea'}
           </p>
         </div>
         <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
@@ -522,7 +523,7 @@ export default function ChanguitoAI(props: Props) {
             background: 'rgba(245,158,11,0.12)', color: '#F59E0B',
             border: '1px solid rgba(245,158,11,0.25)',
           }}>
-            🛒 {props.carritoGlobal.length}
+            <Icono e="🛒" size={14} style={{ marginRight: "4px", verticalAlign: "-2px" }} />{props.carritoGlobal.length}
           </div>
           <button
             onClick={function() { props.onCerrar(); }}
@@ -556,7 +557,7 @@ export default function ChanguitoAI(props: Props) {
                   width: '28px', height: '28px', borderRadius: '50%',
                   background: '#F59E0B', display: 'flex', alignItems: 'center',
                   justifyContent: 'center', fontSize: '14px', flexShrink: 0,
-                }}>🐒</div>
+                }}><Icono e="🐒" size={15} /></div>
               )}
               <div style={{
                 maxWidth: '78%', padding: '11px 14px',
@@ -584,7 +585,7 @@ export default function ChanguitoAI(props: Props) {
               width: '28px', height: '28px', borderRadius: '50%',
               background: '#F59E0B', display: 'flex', alignItems: 'center',
               justifyContent: 'center', fontSize: '14px',
-            }}>🐒</div>
+            }}><Icono e="🐒" size={15} /></div>
             <div style={{
               padding: '12px 16px', borderRadius: '18px 18px 18px 4px',
               background: isDark ? 'rgba(245,158,11,0.15)' : 'rgba(245,158,11,0.08)',
@@ -645,7 +646,7 @@ export default function ChanguitoAI(props: Props) {
           fontSize: '9px', color: 'var(--text-muted)', textAlign: 'center',
           margin: '8px 0 0 0', letterSpacing: '0.08em', textTransform: 'uppercase',
         }}>
-          🐒 CHANGUIBOT IA · ASISTENTE INTELIGENTE
+          <Icono e="🐒" size={12} style={{ marginRight: "5px", verticalAlign: "-2px" }} />CHANGUIBOT IA · ASISTENTE INTELIGENTE
         </p>
       </div>
 

@@ -24,6 +24,7 @@ import type { Merchant, CartItem } from "./Dashboard";
 import { tienePrecioConfirmado, esItemBloqueado, itemsBloqueados, PRECIO_POR_CONFIRMAR } from "./priceGuard";
 import SalsaPicker from "./components/SalsaPicker";
 import SmartImg from "./components/SmartImg";
+import { Icono } from "./components/Icono";
 import { estadoHorario, type TurnoSemanal } from "./horarioNegocio";
 import { esProductoOculto, salsasPorUnidad, salsasFaltantes, resumenSalsas, lineaSalsasWhatsApp, recortarSalsas, SALSAS_WINGS_ARMY } from "./productOptions";
 import { getMerchantBrand, cargarFuenteMarca, tintaDeMarca, contraste } from "./merchantBrand";
@@ -744,9 +745,9 @@ export default function VistaNegocio(props: VistaNegocioProps) {
           }}
         >
           {fotos.length > 0 ? (
-            <SmartImg src={fotos[0]} alt={product.name} fallback={<span aria-hidden="true">{getEmoji(product.category)}</span>} />
+            <SmartImg src={fotos[0]} alt={product.name} fallback={<span aria-hidden="true" style={{ color: "var(--nb-tint)", opacity: .7 }}><Icono e={getEmoji(product.category)} size={30} /></span>} />
           ) : (
-            <span aria-hidden="true">{getEmoji(product.category)}</span>
+            <span aria-hidden="true" style={{ color: "var(--nb-tint)", opacity: .7 }}><Icono e={getEmoji(product.category)} size={30} /></span>
           )}
         </button>
         <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
@@ -770,7 +771,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
             )}
             {salsasPorUnidad(product.id) > 0 && (
               <p style={{ fontSize: "11px", fontWeight: 700, color: "var(--text-secondary)", margin: "4px 0 0" }}>
-                🌶️ {cantidad > 0 ? "Salsa: " + (resumenSalsas(carritoLocal.find(function (i) { return i.id === product.id; })?.salsas) || "por elegir") : "Incluye salsa a elegir"}
+                <Icono e="🌶" size={12} style={{ color: "var(--color-red)", marginRight: "4px", verticalAlign: "-2px" }} />{cantidad > 0 ? "Salsa: " + (resumenSalsas(carritoLocal.find(function (i) { return i.id === product.id; })?.salsas) || "por elegir") : "Incluye salsa a elegir"}
               </p>
             )}
           </button>
@@ -850,7 +851,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
           <ThemeToggle theme={theme} onToggle={props.onThemeToggle} />
         </div>
         <p style={{ position: "relative", margin: "22px 0 0", fontSize: "11px", fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", opacity: 0.85 }}>
-          {getEmoji(m.category)} {m.category}
+          <Icono e={getEmoji(m.category)} size={13} style={{ marginRight: "6px", verticalAlign: "-2px" }} />{m.category}
         </p>
       </header>
 
@@ -984,7 +985,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
         )}
         {!loading && !error && productosFiltrados.length === 0 && (
           <div style={{ textAlign: "center", padding: "48px 24px" }}>
-            <span style={{ fontSize: "40px", display: "block", marginBottom: "12px" }}>🍽️</span>
+            <span style={{ display: "flex", justifyContent: "center", marginBottom: "12px", color: "var(--nb-tint)" }}><Icono e="🍽" size={40} strokeWidth={1.8} /></span>
             <p style={{ fontSize: "14px", fontWeight: 700, color: "var(--text-secondary)" }}>Sin productos en esta categoría.</p>
           </div>
         )}
@@ -1079,7 +1080,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
 
             {bloqueadosCaja.length > 0 && (
               <div role="alert" style={{ padding:"14px", borderRadius:"16px", background:"rgba(239,68,68,0.08)", border:"1px solid rgba(239,68,68,0.35)" }}>
-                <p style={{ margin:"0 0 6px 0", fontSize:"14px", fontWeight:900, color:"var(--text-primary)" }}>⚠️ {bloqueadosCaja.length === 1 ? "Un producto tiene" : bloqueadosCaja.length + " productos tienen"} precio por confirmar</p>
+                <p style={{ margin:"0 0 6px 0", fontSize:"14px", fontWeight:900, color:"var(--text-primary)" }}><Icono e="⚠" size={14} style={{ marginRight: "6px", verticalAlign: "-2px" }} />{bloqueadosCaja.length === 1 ? "Un producto tiene" : bloqueadosCaja.length + " productos tienen"} precio por confirmar</p>
                 <p style={{ margin:"0 0 12px 0", fontSize:"12px", lineHeight:1.5, color:"var(--text-secondary)" }}>No se pueden pedir todavía: {bloqueadosCaja.map(function (b) { return b.nombre; }).join(", ")}. Quítalos para continuar con tu pedido.</p>
                 <button type="button" onClick={quitarBloqueados}
                   style={{ width:"100%", padding:"12px", borderRadius:"14px", border:"none", background:"#ef4444", color:"#ffffff", fontSize:"13px", fontWeight:900, cursor:"pointer" }}>
@@ -1089,7 +1090,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
             )}
             {bloqueadosCaja.length === 0 && sinSalsa.length > 0 && (
               <div role="alert" style={{ padding:"14px", borderRadius:"16px", background:"var(--color-yellow-dim)", border:"1px solid var(--border-subtle)" }}>
-                <p style={{ margin:"0 0 10px 0", fontSize:"14px", fontWeight:900, color:"var(--text-primary)" }}>🌶️ Elige la salsa (sin costo)</p>
+                <p style={{ margin:"0 0 10px 0", fontSize:"14px", fontWeight:900, color:"var(--text-primary)" }}><Icono e="🌶" size={14} style={{ color: "var(--color-red)", marginRight: "6px", verticalAlign: "-2px" }} />Elige la salsa (sin costo)</p>
                 {sinSalsa.map(function (item) {
                   return (
                     <div key={item.id} style={{ marginBottom:"10px" }}>
@@ -1204,7 +1205,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
 
                 {/* Fraccionamiento */}
                 <div style={{ marginBottom:"16px" }}>
-                  <p style={{ fontSize:"11px", fontWeight:700, color:"var(--text-muted)", margin:"0 0 6px 0", textTransform:"uppercase", letterSpacing:"0.06em" }}>🏘️ Zona de entrega</p>
+                  <p style={{ fontSize:"11px", fontWeight:700, color:"var(--text-muted)", margin:"0 0 6px 0", textTransform:"uppercase", letterSpacing:"0.06em" }}><Icono e="🏘" size={13} style={{ marginRight: "6px", verticalAlign: "-2px" }} />Zona de entrega</p>
                   {fraccionamientoSel ? (
                     <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"10px 14px", borderRadius:"12px", border:"2px solid var(--color-yellow)", background:"var(--color-yellow-dim)" }}>
                       <span style={{ fontSize:"13px", fontWeight:800, color:"var(--text-primary)" }}>{fraccionamientoSel.nombre}</span>
@@ -1266,7 +1267,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
                     return (
                       <div key={fp.id} role="button" aria-disabled={pagoOnlineBloqueado} tabIndex={pagoOnlineBloqueado ? -1 : 0} onClick={function(){ if (!pagoOnlineBloqueado) setFormaPago(fp.id); }}
                         style={{ display:"flex", alignItems:"center", gap:"12px", padding:"14px 16px", borderRadius:"14px", border: sel ? "2px solid var(--color-yellow)" : "1px solid var(--border-subtle)", background: sel ? "var(--color-yellow-dim)" : "var(--bg-card)", cursor:pagoOnlineBloqueado?"not-allowed":"pointer", opacity:pagoOnlineBloqueado?0.48:1 }}>
-                        <span style={{ fontSize:"20px" }}>{fp.emoji}</span>
+                        <Icono e={fp.emoji} size={20} style={{ color: "var(--nb-tint)" }} />
                         <span style={{ fontSize:"14px", fontWeight:800, color:"var(--text-primary)", flex:1 }}>{fp.id === 'en_linea' ? 'Mercado Pago' : fp.label}</span>
                         {sel && <Check style={{ width:"16px", height:"16px", color:"var(--nb-tint)" }} />}
                       </div>
@@ -1301,15 +1302,15 @@ export default function VistaNegocio(props: VistaNegocioProps) {
                     return Object.entries(grupos).map(function([neg, items]) {
                       return (
                         <div key={neg}>
-                          {negociosCount > 1 && <p style={{ fontSize:"10px", fontWeight:900, textTransform:"uppercase", letterSpacing:"0.08em", color:"var(--nb-tint)", margin:"0 0 5px 0" }}>🍽️ {neg}</p>}
+                          {negociosCount > 1 && <p style={{ fontSize:"10px", fontWeight:900, textTransform:"uppercase", letterSpacing:"0.08em", color:"var(--nb-tint)", margin:"0 0 5px 0" }}><Icono e="🍽" size={12} style={{ marginRight: "6px", verticalAlign: "-2px" }} />{neg}</p>}
                           {items.map(function(item) {
                             return (
                               <div key={item.id} style={{ display:"flex", alignItems:"center", gap:"10px", marginBottom:"6px" }}>
-                                <span style={{ fontSize:"20px" }}>{item.emoji ?? '🍽️'}</span>
+                                <Icono e={item.emoji ?? '🍽️'} size={18} style={{ color: "var(--nb-tint)" }} />
                                 <div style={{ flex:1 }}>
                                   <p style={{ fontSize:"13px", fontWeight:700, color:"var(--text-primary)", margin:"0 0 1px 0" }}>{item.nombre}</p>
                                   <p style={{ fontSize:"11px", color:"var(--text-muted)", margin:0 }}>x{item.cantidad} · {item.tipo === 'mandadito' ? 'Se cotiza' : '$' + Number(item.precio).toFixed(2)}</p>
-                                  {salsasPorUnidad(item.id) > 0 && <p style={{ fontSize:"11px", fontWeight:700, color:"var(--text-secondary)", margin:"2px 0 0" }}>🌶️ Salsa: {resumenSalsas(item.salsas) || 'por elegir'}</p>}
+                                  {salsasPorUnidad(item.id) > 0 && <p style={{ fontSize:"11px", fontWeight:700, color:"var(--text-secondary)", margin:"2px 0 0" }}><Icono e="🌶" size={12} style={{ color: "var(--color-red)", marginRight: "4px", verticalAlign: "-2px" }} />Salsa: {resumenSalsas(item.salsas) || 'por elegir'}</p>}
                                 </div>
                                 <span style={{ fontSize:"13px", fontWeight:800, color:"var(--nb-tint)" }}>${(item.precio*item.cantidad).toFixed(2)}</span>
                               </div>
@@ -1333,7 +1334,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
                     </div>
                   )}
                   <div style={{ display:"flex", gap:"8px", alignItems:"center" }}>
-                    <span style={{ fontSize:"13px" }}>{FORMAS_PAGO_VN.find(function(f){ return f.id === formaPago; })?.emoji ?? '💵'}</span>
+                    <Icono e={FORMAS_PAGO_VN.find(function(f){ return f.id === formaPago; })?.emoji ?? '💵'} size={14} style={{ color: "var(--nb-tint)" }} />
                     <span style={{ fontSize:"12px", color:"var(--text-primary)" }}>{FORMAS_PAGO_VN.find(function(f){ return f.id === formaPago; })?.label ?? formaPago}</span>
                   </div>
                 </div>
@@ -1458,7 +1459,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
             style={{ background:"var(--bg-card)", borderRadius:"24px", padding:"28px 24px", maxWidth:"340px", width:"100%", textAlign:"center", boxShadow:"0 24px 64px rgba(0,0,0,0.5)" }}
             onClick={function(e){ e.stopPropagation(); }}
           >
-            <div style={{ fontSize:"48px", marginBottom:"12px" }}>🛒</div>
+            <div style={{ marginBottom:"12px", color:"var(--nb-tint)", display:"flex", justifyContent:"center" }}><Icono e="🛒" size={48} strokeWidth={1.8} /></div>
             <h2 style={{ fontSize:"17px", fontWeight:900, color:"var(--text-primary)", margin:"0 0 10px 0", lineHeight:1.25 }}>Límite alcanzado</h2>
             <p style={{ fontSize:"13px", color:"var(--text-muted)", margin:"0 0 20px 0", lineHeight:1.55 }}>
               Máximo <strong style={{ color:"var(--text-primary)" }}>4 negocios</strong> por pedido para garantizar la frescura y velocidad de tus repartidores.

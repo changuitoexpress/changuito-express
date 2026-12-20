@@ -1,5 +1,6 @@
 /* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
 import React, { useEffect, useRef, useState } from "react";
+import { Icono } from "./Icono";
 import { Plus, X, RefreshCw, ChevronLeft, ChevronRight } from "lucide-react";
 import { supabase } from "../supabase";
 import { parseImageUrls, ProductImageCarousel } from "../ChanguiShopping";
@@ -269,7 +270,7 @@ export default function SuperCatalog(props: Props) {
     return <article key={product.id} className="ce-card-press" style={{ ...(ancho ? { width: ancho } : {}), background: "var(--bg-card)", borderRadius: "20px", overflow: "hidden", border: "1px solid var(--border-subtle)", boxShadow: "var(--shadow-soft)", display: "flex", flexDirection: "column" }}>
       <button aria-label={"Ver " + product.name} onClick={function () { setDetail(product); }} style={{ width: "100%", textAlign: "left", color: "var(--text-primary)" }}>
         <div style={{ aspectRatio: "1 / 1", background: fondoFoto, display: "grid", placeItems: "center", fontSize: "46px", padding: photos.length > 0 ? "8px" : 0 }}>
-          {photos.length > 0 ? <SmartImg src={photos[0]} alt={product.name} fit="contain" fallback={<span aria-label="Sin fotografía" style={{ fontSize: "40px" }}>🛒</span>} /> : <span aria-label="Sin fotografía" style={{ fontSize: "40px", opacity: .5 }}>🛒</span>}
+          {photos.length > 0 ? <SmartImg src={photos[0]} alt={product.name} fit="contain" fallback={<span aria-label="Sin fotografía" role="img" style={{ color: "var(--color-green)", opacity: .5 }}><Icono e="🛒" size={40} strokeWidth={1.8} /></span>} /> : <span aria-label="Sin fotografía" role="img" style={{ color: "var(--color-green)", opacity: .5 }}><Icono e="🛒" size={40} strokeWidth={1.8} /></span>}
         </div>
         <h3 style={{ padding: "12px 12px 0", fontSize: "14px", lineHeight: 1.35, fontWeight: 700, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", minHeight: "calc(14px * 1.35 * 2 + 12px)" }}>{product.name}</h3>
         {closed && <p style={{ padding: "4px 12px 0", fontSize: "11px", color: "var(--text-secondary)" }}>Cerrado por ahora</p>}
@@ -310,7 +311,7 @@ export default function SuperCatalog(props: Props) {
             const closed = isClosed(props.merchants.find(function (merchant) { return merchant.id === product.merchant_id; }));
             return <article key={product.id} aria-roledescription="diapositiva" aria-label={(index + 1) + " de " + destacados.length + ": " + product.name} className="ce-card-press" style={{ width: "calc(100% - 52px)", maxWidth: "360px", display: "grid", gridTemplateColumns: "128px 1fr", borderRadius: "22px", overflow: "hidden", background: "var(--bg-card)", border: "1px solid var(--border-subtle)", boxShadow: "var(--shadow-soft)" }}>
               <button aria-label={"Ver " + product.name} onClick={function () { setDetail(product); }} style={{ height: "152px", background: fondoFoto, padding: "10px" }}>
-                <SmartImg src={parseImageUrls(product.image_url)[0]} alt={product.name} fit="contain" eager={index < 2} fallback={<span style={{ fontSize: "34px" }}>🛒</span>} />
+                <SmartImg src={parseImageUrls(product.image_url)[0]} alt={product.name} fit="contain" eager={index < 2} fallback={<span style={{ color: "var(--color-green)", opacity: .5 }}><Icono e="🛒" size={34} strokeWidth={1.8} /></span>} />
               </button>
               <div style={{ padding: "14px 14px 14px 12px", display: "flex", flexDirection: "column", minWidth: 0 }}>
                 <span style={{ fontSize: "10px", fontWeight: 800, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--text-muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{product.category?.trim() || "Otros"}</span>

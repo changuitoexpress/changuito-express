@@ -1,5 +1,6 @@
 /* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
 import React, { useState, useEffect } from 'react';
+import { Icono } from "./components/Icono";
 import { Wallet } from 'lucide-react';
 import { supabase } from './App';
 import type { AppSession, Theme } from './App';
@@ -127,7 +128,7 @@ export default function Monedero(props: Props) {
           borderRadius:'12px',
         }}>
           <p style={{ fontSize:'10px', fontWeight:700, color:'var(--text-muted)', margin:'0 0 4px 0', textTransform:'uppercase', letterSpacing:'0.05em' }}>
-            💰 Cashback
+            <Icono e="💰" size={12} style={{ color: "#F59E0B", marginRight: "4px", verticalAlign: "-2px" }} />Cashback
           </p>
           <p style={{ fontSize:'20px', fontWeight:900, color:'#F59E0B', margin:0, lineHeight:1 }}>
             ${(monedero.saldo_cashback ?? 0).toFixed(2)}
@@ -141,7 +142,7 @@ export default function Monedero(props: Props) {
           borderRadius:'12px',
         }}>
           <p style={{ fontSize:'10px', fontWeight:700, color:'var(--text-muted)', margin:'0 0 4px 0', textTransform:'uppercase', letterSpacing:'0.05em' }}>
-            🚚 Envío gratis
+            <Icono e="🚚" size={12} style={{ color: "#22C55E", marginRight: "4px", verticalAlign: "-2px" }} />Envío gratis
           </p>
           <p style={{ fontSize:'14px', fontWeight:800, color:'#22C55E', margin:'0 0 2px 0', lineHeight:1.2 }}>
             {envioGratis === null ? 'No disponible' : envioGratis.available ? '¡Disponible!' : envioGratis.remainingOrders + ' pedido' + (envioGratis.remainingOrders === 1 ? '' : 's')}
@@ -172,7 +173,7 @@ export default function Monedero(props: Props) {
       </div>
 
       <p style={{ fontSize:'11px', color:'var(--text-muted)', margin:0, lineHeight:1.4 }}>
-        🎁 Cada 10 pedidos entregados = envío gratis · 💎 Compras seleccionadas = 5-10% cashback
+        <Icono e="🎁" size={12} style={{ color: "var(--color-green)", marginRight: "4px", verticalAlign: "-2px" }} />Cada 10 pedidos entregados = envío gratis · <Icono e="💎" size={12} style={{ color: "var(--color-blue)", marginRight: "4px", verticalAlign: "-2px" }} />Compras seleccionadas = 5-10% cashback
       </p>
     </div>
   );
