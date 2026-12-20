@@ -60,6 +60,8 @@ import VistaNegocio from "./VistaNegocio";
 import ChanguitoAI from "./ChanguiAssistant";
 import Monedero from "./Monedero";
 import { getFreeShippingProgress, getShippingCharge } from "./freeShippingProgress";
+import SalsaPicker from "./components/SalsaPicker";
+import { esProductoOculto, salsasPorUnidad, salsasFaltantes, resumenSalsas, lineaSalsasWhatsApp, recortarSalsas, SALSAS_WINGS_ARMY } from "./productOptions";
 import { tienePrecioConfirmado, esItemBloqueado, itemsBloqueados, PRECIO_POR_CONFIRMAR } from "./priceGuard";
 import SuperCatalog from "./components/SuperCatalog";
 import { scrollToSectionHeading } from "./sectionScroll";
@@ -89,6 +91,8 @@ export interface CartItem {
   phone_number: string;
   tipo: "producto" | "mandadito";
   emoji?: string;
+  /** Opción sin costo elegida (p. ej. salsas de Wings Army), una por salsa incluida. */
+  salsas?: string[];
 }
 
 interface Direccion {
@@ -1055,6 +1059,7 @@ function ModalCheckout(props: {
   onPedidoOk: () => void;
   onRemoveItem: (id: string) => void;
   onUpdateCantidad: (id: string, delta: number) => void;
+  onAgregarSalsa?: (id: string, salsa: string) => void;
 }) {
   const [draft] = useState<CheckoutDraft | null>(function () {
     return getCheckoutDraft(props.clienteId, props.carrito);
@@ -1143,7 +1148,8 @@ function ModalCheckout(props: {
   }, [props.clienteId]);
 
   const bloqueados = itemsBloqueados(props.carrito);
-  const hayBloqueados = bloqueados.length > 0;
+  const sinSalsa = props.carrito.filter(function (i) { return salsasFaltantes(i) > 0; });
+  const hayBloqueados = bloqueados.length > 0 || sinSalsa.length > 0;
   useEffect(
     function () {
       if (hayBloqueados && paso !== "carrito") setPaso("carrito");
@@ -1268,6 +1274,11 @@ function ModalCheckout(props: {
   }
 
   async function confirmarPedido() {
+    if (props.carrito.some(function (i) { return salsasFaltantes(i) > 0; })) {
+      setPaso("carrito");
+      setError("Elige la salsa de tus alitas antes de confirmar.");
+      return;
+    }
     if (itemsBloqueados(props.carrito).length > 0) {
       setPaso("carrito");
       setError("Tu carrito tiene productos con precio por confirmar. Quítalos para continuar.");
@@ -1486,6 +1497,7 @@ function ModalCheckout(props: {
               " = $" +
               (item.precio * item.cantidad).toFixed(2) +
               "\n";
+            msg += lineaSalsasWhatsApp(item);
           }
         });
         msg += linea + "\n";
@@ -1691,6 +1703,11 @@ function ModalCheckout(props: {
                         >
                           {item.emoji ?? "🍽️"} {item.nombre}
                         </p>
+                        {salsasPorUnidad(item.id) > 0 && (
+                          <p style={{ fontSize: "11px", fontWeight: 700, color: "var(--text-secondary)", margin: "0 0 2px 0" }}>
+                            🌶️ Salsa: {resumenSalsas(item.salsas) || "por elegir"}
+                          </p>
+                        )}
                         <p
                           style={{
                             fontSize: "11px",
@@ -1741,6 +1758,8 @@ function ModalCheckout(props: {
                             {item.cantidad}
                           </span>
                           <button
+                            disabled={salsasPorUnidad(item.id) > 0}
+                            title={salsasPorUnidad(item.id) > 0 ? "Para agregar otra, elige su salsa desde el menú del negocio" : undefined}
                             onClick={function () {
                               props.onUpdateCantidad(item.id, 1);
                             }}
@@ -1752,7 +1771,8 @@ function ModalCheckout(props: {
                               background: bgBase,
                               color: textPrim,
                               fontSize: "16px",
-                              cursor: "pointer",
+                              cursor: salsasPorUnidad(item.id) > 0 ? "not-allowed" : "pointer",
+                              opacity: salsasPorUnidad(item.id) > 0 ? 0.35 : 1,
                               display: "flex",
                               alignItems: "center",
                               justifyContent: "center",
@@ -1855,7 +1875,29 @@ function ModalCheckout(props: {
                 </p>
               </div>
             )}
-            {hayBloqueados && (
+            {sinSalsa.length > 0 && (
+              <div role="alert" style={{ padding: "12px 14px", borderRadius: "14px", background: "var(--color-yellow-dim)", border: "1px solid var(--border-subtle)", marginBottom: "12px" }}>
+                <p style={{ margin: "0 0 8px 0", fontSize: "13px", fontWeight: 900, color: textPrim }}>🌶️ Elige la salsa (sin costo)</p>
+                {sinSalsa.map(function (item) {
+                  return (
+                    <div key={item.id} style={{ marginBottom: "8px" }}>
+                      <p style={{ margin: "0 0 6px", fontSize: "12px", color: textMuted }}>{item.nombre} · faltan {salsasFaltantes(item)}</p>
+                      <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                        {SALSAS_WINGS_ARMY.map(function (salsa) {
+                          return (
+                            <button key={salsa} type="button" onClick={function () { props.onAgregarSalsa?.(item.id, salsa); setError(""); }}
+                              style={{ padding: "8px 12px", borderRadius: "12px", border: "none", background: "var(--color-yellow)", color: "#020617", fontSize: "12px", fontWeight: 800, cursor: "pointer" }}>
+                              {salsa}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {bloqueados.length > 0 && (
               <div
                 role="alert"
                 style={{
@@ -2951,6 +2993,7 @@ export default function Dashboard(props: DashboardProps) {
   const [tabActiva, setTabActiva] = useState<MainTab>("tiendita");
   const [search, setSearch] = useState<string>("");
   const [productosBusqueda, setProductosBusqueda] = useState<any[]>([]);
+  const [salsaBusqueda, setSalsaBusqueda] = useState<any | null>(null);
   const [selectedMerchant, setSelectedMerchant] = useState<Merchant | null>(
     null,
   );
@@ -3277,7 +3320,7 @@ export default function Dashboard(props: DashboardProps) {
             .ilike("name", "%" + term + "%")
             .eq("is_available", true)
             .limit(30);
-          setProductosBusqueda(data ?? []);
+          setProductosBusqueda((data ?? []).filter(function (p: any) { return !esProductoOculto(p.id); }));
         } catch (_) {
           setProductosBusqueda([]);
         }
@@ -3394,8 +3437,13 @@ export default function Dashboard(props: DashboardProps) {
     return true;
   }
 
-  function agregarProductoBusqueda(producto: any) {
+  function agregarProductoBusqueda(producto: any, salsas?: string[]) {
     if (!tienePrecioConfirmado(producto?.price)) return;
+    const porUnidad = salsasPorUnidad(producto.id);
+    if (porUnidad > 0 && (!salsas || salsas.length < porUnidad)) {
+      setSalsaBusqueda(producto);
+      return;
+    }
     const mer = producto.merchants as any;
     const existente = props.carritoGlobal.find(function (i) {
       return i.id === producto.id;
@@ -3404,7 +3452,9 @@ export default function Dashboard(props: DashboardProps) {
       props.onUpdateCarritoGlobal(
         props.carritoGlobal.map(function (i) {
           if (i.id !== producto.id) return i;
-          return { ...i, cantidad: i.cantidad + 1 };
+          return salsas
+            ? { ...i, cantidad: i.cantidad + 1, salsas: [...(i.salsas ?? []), ...salsas] }
+            : { ...i, cantidad: i.cantidad + 1 };
         }),
       );
     } else {
@@ -3417,6 +3467,7 @@ export default function Dashboard(props: DashboardProps) {
         negocio_id: mer?.id ?? producto.merchant_id ?? "",
         phone_number: mer?.phone_number ?? PHONE_OPERATIVO,
         tipo: "producto",
+        ...(salsas ? { salsas: salsas.slice() } : {}),
       };
       props.onUpdateCarritoGlobal([...props.carritoGlobal, item]);
     }
@@ -4837,6 +4888,19 @@ export default function Dashboard(props: DashboardProps) {
         {renderContenido()}
       </div>
 
+      {salsaBusqueda && (
+        <SalsaPicker
+          productName={salsaBusqueda.name}
+          cantidad={salsasPorUnidad(salsaBusqueda.id)}
+          onClose={function () { setSalsaBusqueda(null); }}
+          onConfirm={function (salsas) {
+            const producto = salsaBusqueda;
+            setSalsaBusqueda(null);
+            agregarProductoBusqueda(producto, salsas);
+          }}
+        />
+      )}
+
       {/* FAB carrito flotante */}
       {totalItems > 0 && !modalCheckout && (
         <button
@@ -4952,7 +5016,19 @@ export default function Dashboard(props: DashboardProps) {
             props.onUpdateCarritoGlobal(
               props.carritoGlobal.map(function (i) {
                 if (i.id !== id) return i;
-                return { ...i, cantidad: Math.max(1, i.cantidad + delta) };
+                const cantidad = Math.max(1, i.cantidad + delta);
+                // Las salsas se eligen por unidad: subir solo se hace desde el selector.
+                if (salsasPorUnidad(i.id) > 0) {
+                  return delta < 0 ? { ...i, cantidad, salsas: recortarSalsas(i, cantidad) } : i;
+                }
+                return { ...i, cantidad };
+              }),
+            );
+          }}
+          onAgregarSalsa={function (id, salsa) {
+            props.onUpdateCarritoGlobal(
+              props.carritoGlobal.map(function (i) {
+                return i.id === id && salsasFaltantes(i) > 0 ? { ...i, salsas: [...(i.salsas ?? []), salsa] } : i;
               }),
             );
           }}

@@ -64,6 +64,7 @@ import {
 import ChanguitoLoader from "./components/ChanguitoLoader";
 import { normalizeSupabaseUrl } from "./supabaseUrl";
 import { filtrarCarritoSeguro } from "./priceGuard";
+import { lineaSalsasWhatsApp } from "./productOptions";
 
 // ─── Supabase ─────────────────────────────────────────────────────────────────
 const SUPABASE_URL: string = normalizeSupabaseUrl(import.meta.env.VITE_SUPABASE_URL);
@@ -1165,9 +1166,15 @@ export default function App() {
           let mensaje = "Pedido pagado en Mercado Pago";
           if (typeof result.total === "number") mensaje += " · $" + result.total.toFixed(2) + " MXN";
           mensaje += "\n";
+          let carritoPagado: any[] = [];
+          try { carritoPagado = JSON.parse(localStorage.getItem("changuito-cart") || "[]"); } catch {}
           items.forEach(function (item: any) {
             mensaje += "• " + String(item.nombre ?? "Producto").slice(0, 100) +
               " x" + Math.max(1, Number(item.cantidad) || 1) + "\n";
+            const enCarrito = Array.isArray(carritoPagado)
+              ? carritoPagado.find(function (c: any) { return c && String(c.id) === String(item.producto_id ?? item.id ?? ""); })
+              : null;
+            if (enCarrito) mensaje += lineaSalsasWhatsApp(enCarrito);
           });
           const whatsappUrl =
             "https://wa.me/522223339999?text=" + encodeURIComponent(mensaje);

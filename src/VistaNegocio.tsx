@@ -22,6 +22,8 @@ import { parseImageUrls, ProductImageCarousel } from "./ChanguiShopping";
 import type { Theme } from "./App";
 import type { Merchant, CartItem } from "./Dashboard";
 import { tienePrecioConfirmado, esItemBloqueado, itemsBloqueados, PRECIO_POR_CONFIRMAR } from "./priceGuard";
+import SalsaPicker from "./components/SalsaPicker";
+import { esProductoOculto, salsasPorUnidad, salsasFaltantes, resumenSalsas, lineaSalsasWhatsApp, recortarSalsas, SALSAS_WINGS_ARMY } from "./productOptions";
 import { getMerchantBrand, cargarFuenteMarca, tintaDeMarca, contraste } from "./merchantBrand";
 
 // ─── Tipos ────────────────────────────────────────────────────────────────────
@@ -344,6 +346,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
   const [fracSearch, setFracSearch] = useState('');
   const [costoEnvioModal, setCostoEnvioModal] = useState(COSTO_ENVIO);
   const [modalLimite, setModalLimite] = useState(false);
+  const [salsaPara, setSalsaPara] = useState<Product | null>(null);
 
   // Sincronizar carritoLocal con carritoGlobal al montar
   useEffect(function () {
@@ -414,7 +417,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
         .order("is_available", { ascending: false })
         .order("name", { ascending: true });
       if (err) throw err;
-      setProducts(data ?? []);
+      setProducts((data ?? []).filter(function (p: Product) { return !esProductoOculto(p.id); }));
     } catch (e: any) {
       setError(e.message ?? "No se pudo cargar el menú.");
     } finally {
@@ -463,7 +466,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
     props.onUpdateCarritoGlobal([...otrosNegocios, ...nuevoLocal]);
   }
 
-  function agregar(product: Product) {
+  function agregar(product: Product, salsas?: string[]) {
     if (!tienePrecioConfirmado(product.price) || !product.is_available || isClosed) return;
     if (props.carritoGlobal) {
       const negociosActuales = new Set(props.carritoGlobal.map(function(i) { return i.negocio_id; }));
@@ -472,12 +475,18 @@ export default function VistaNegocio(props: VistaNegocioProps) {
         return;
       }
     }
+    // Productos con salsa incluida: primero se elige la salsa (sin costo).
+    if (salsasPorUnidad(product.id) > 0 && (!salsas || salsas.length < salsasPorUnidad(product.id))) {
+      setSalsaPara(product);
+      return;
+    }
     setCarritoLocal(function(prev) {
       const existe = prev.find(function(i) { return i.id === product.id; });
       let nuevo: CartItem[];
       if (existe) {
         nuevo = prev.map(function(i) {
-          return i.id === product.id ? { ...i, cantidad: i.cantidad + 1 } : i;
+          if (i.id !== product.id) return i;
+          return salsas ? { ...i, cantidad: i.cantidad + 1, salsas: [...(i.salsas ?? []), ...salsas] } : { ...i, cantidad: i.cantidad + 1 };
         });
       } else {
         const item: CartItem = {
@@ -490,6 +499,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
           phone_number: phoneNegocio,
           tipo: 'producto',
           emoji: getEmoji(product.category),
+          ...(salsas ? { salsas: salsas.slice() } : {}),
         };
         nuevo = [...prev, item];
       }
@@ -504,7 +514,12 @@ export default function VistaNegocio(props: VistaNegocioProps) {
   function quitar(productId: string) {
     setCarritoLocal(function(prev) {
       const nuevo = prev
-        .map(function(i) { return i.id === productId ? { ...i, cantidad: i.cantidad - 1 } : i; })
+        .map(function(i) {
+          if (i.id !== productId) return i;
+          return salsasPorUnidad(i.id) > 0
+            ? { ...i, cantidad: i.cantidad - 1, salsas: recortarSalsas(i, i.cantidad - 1) }
+            : { ...i, cantidad: i.cantidad - 1 };
+        })
         .filter(function(i) { return i.cantidad > 0; });
       if (props.onUpdateCarritoGlobal && props.carritoGlobal) {
         const otros = props.carritoGlobal.filter(function(i) { return i.negocio_id !== m.id; });
@@ -525,6 +540,15 @@ export default function VistaNegocio(props: VistaNegocioProps) {
   const totalConEnvio = subtotalGlobal + costoEnvioActual;
 
   const bloqueadosCaja = itemsBloqueados(carritoParaMostrar);
+  const sinSalsa = carritoParaMostrar.filter(function (i) { return salsasFaltantes(i) > 0; });
+  function elegirSalsaFaltante(itemId: string, salsa: string) {
+    function conSalsa(i: CartItem): CartItem {
+      return i.id === itemId && salsasFaltantes(i) > 0 ? { ...i, salsas: [...(i.salsas ?? []), salsa] } : i;
+    }
+    setCarritoLocal(function (prev) { return prev.map(conSalsa); });
+    if (props.onUpdateCarritoGlobal && props.carritoGlobal) props.onUpdateCarritoGlobal(props.carritoGlobal.map(conSalsa));
+    setErrorPedido('');
+  }
   function quitarBloqueados() {
     const ids = new Set(bloqueadosCaja.map(function (b) { return b.id; }));
     const nuevoLocal = carritoLocal.filter(function (i) { return !ids.has(i.id); });
@@ -540,6 +564,10 @@ export default function VistaNegocio(props: VistaNegocioProps) {
     const carritoActual = props.carritoGlobal && props.carritoGlobal.length > 0
       ? props.carritoGlobal
       : carritoLocal;
+    if (carritoActual.some(function (i) { return salsasFaltantes(i) > 0; })) {
+      setErrorPedido('Elige la salsa de tus alitas antes de confirmar.');
+      return;
+    }
     if (itemsBloqueados(carritoActual).length > 0) {
       setErrorPedido('Tu carrito tiene productos con precio por confirmar. Quítalos para continuar.');
       return;
@@ -657,6 +685,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
             msg += '   📝 ' + item.nombre + '\n';
           } else {
             msg += '   • ' + item.nombre + ' x' + item.cantidad + ' = $' + (item.precio * item.cantidad).toFixed(2) + '\n';
+            msg += lineaSalsasWhatsApp(item);
           }
         });
         msg += linea + '\n';
@@ -781,6 +810,11 @@ export default function VistaNegocio(props: VistaNegocioProps) {
             {product.description && (
               <p style={{ fontSize: "11px", color: "var(--text-muted)", margin: 0, lineHeight: 1.4, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
                 {product.description}
+              </p>
+            )}
+            {salsasPorUnidad(product.id) > 0 && (
+              <p style={{ fontSize: "11px", fontWeight: 700, color: "var(--text-secondary)", margin: "4px 0 0" }}>
+                🌶️ {cantidad > 0 ? "Salsa: " + (resumenSalsas(carritoLocal.find(function (i) { return i.id === product.id; })?.salsas) || "por elegir") : "Incluye salsa a elegir"}
               </p>
             )}
           </button>
@@ -1092,7 +1126,25 @@ export default function VistaNegocio(props: VistaNegocioProps) {
                 </button>
               </div>
             )}
-            {bloqueadosCaja.length === 0 && <>
+            {bloqueadosCaja.length === 0 && sinSalsa.length > 0 && (
+              <div role="alert" style={{ padding:"14px", borderRadius:"16px", background:"var(--color-yellow-dim)", border:"1px solid var(--border-subtle)" }}>
+                <p style={{ margin:"0 0 10px 0", fontSize:"14px", fontWeight:900, color:"var(--text-primary)" }}>🌶️ Elige la salsa (sin costo)</p>
+                {sinSalsa.map(function (item) {
+                  return (
+                    <div key={item.id} style={{ marginBottom:"10px" }}>
+                      <p style={{ margin:"0 0 6px", fontSize:"12px", color:"var(--text-secondary)" }}>{item.nombre} · faltan {salsasFaltantes(item)}</p>
+                      <div style={{ display:"flex", gap:"6px", flexWrap:"wrap" }}>
+                        {SALSAS_WINGS_ARMY.map(function (salsa) {
+                          return <button type="button" key={salsa} onClick={function () { elegirSalsaFaltante(item.id, salsa); }}
+                            style={{ padding:"8px 12px", borderRadius:"12px", border:"none", background:"var(--nb-p)", color:"var(--nb-pi)", fontSize:"12px", fontWeight:800, cursor:"pointer" }}>{salsa}</button>;
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {bloqueadosCaja.length === 0 && sinSalsa.length === 0 && <>
             {/* Step indicators */}
             <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:"6px", marginBottom:"20px" }}>
               {(['direccion','pago','resumen'] as const).map(function(s, i) {
@@ -1296,6 +1348,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
                                 <div style={{ flex:1 }}>
                                   <p style={{ fontSize:"13px", fontWeight:700, color:"var(--text-primary)", margin:"0 0 1px 0" }}>{item.nombre}</p>
                                   <p style={{ fontSize:"11px", color:"var(--text-muted)", margin:0 }}>x{item.cantidad} · {item.tipo === 'mandadito' ? 'Se cotiza' : '$' + Number(item.precio).toFixed(2)}</p>
+                                  {salsasPorUnidad(item.id) > 0 && <p style={{ fontSize:"11px", fontWeight:700, color:"var(--text-secondary)", margin:"2px 0 0" }}>🌶️ Salsa: {resumenSalsas(item.salsas) || 'por elegir'}</p>}
                                 </div>
                                 <span style={{ fontSize:"13px", fontWeight:800, color:"var(--nb-tint)" }}>${(item.precio*item.cantidad).toFixed(2)}</span>
                               </div>
@@ -1412,6 +1465,21 @@ export default function VistaNegocio(props: VistaNegocioProps) {
             </button>
           </div>
         </div>
+      )}
+
+      {salsaPara && (
+        <SalsaPicker
+          productName={salsaPara.name}
+          cantidad={salsasPorUnidad(salsaPara.id)}
+          accent="var(--nb-p)"
+          accentInk="var(--nb-pi)"
+          onClose={function () { setSalsaPara(null); }}
+          onConfirm={function (salsas) {
+            const producto = salsaPara;
+            setSalsaPara(null);
+            agregar(producto, salsas);
+          }}
+        />
       )}
 
       {/* Modal límite 4 negocios */}
