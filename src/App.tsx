@@ -1034,7 +1034,7 @@ export default function App() {
   const [booting, setBooting] = useState<boolean>(true);
   const [pantalla, setPantalla] = useState<Pantalla>("dashboard");
   const [mpNotice, setMpNotice] = useState<{
-    status: "checking" | "pending" | "approved" | "rejected" | "error";
+    status: "checking" | "pending" | "approved" | "test_approved" | "rejected" | "error";
     checkoutId: string;
     orderCount?: number;
     total?: number;
@@ -1192,6 +1192,22 @@ export default function App() {
           intervalo = null;
           return;
         }
+        if (result?.status === "test_approved") {
+          // Modo prueba: el pago de prueba se aprobó, pero no se genera pedido real.
+          setMpNotice({
+            status: "test_approved",
+            checkoutId: checkoutId,
+            total: Number(result.total) || 0,
+          });
+          try {
+            const cleanUrl = new URL(window.location.href);
+            cleanUrl.searchParams.delete("mp_checkout");
+            window.history.replaceState(window.history.state, "", cleanUrl.toString());
+          } catch {}
+          if (intervalo !== null) window.clearInterval(intervalo);
+          intervalo = null;
+          return;
+        }
         if (result?.status === "rejected" || result?.status === "expired" || result?.status === "failed") {
           setMpNotice({
             status: "rejected",
@@ -1298,6 +1314,8 @@ export default function App() {
               <strong style={{ display: "block", fontSize: "14px", marginBottom: "4px" }}>
                 {mpNotice.status === "approved"
                   ? "Pago confirmado"
+                  : mpNotice.status === "test_approved"
+                    ? "Pago de prueba aprobado"
                   : mpNotice.status === "rejected"
                     ? "El pago no se completó"
                     : mpNotice.status === "error"
@@ -1308,6 +1326,8 @@ export default function App() {
                 {mpNotice.status === "approved"
                   ? "Tu pedido" + (mpNotice.orderCount === 1 ? " ya está registrado." : " ya están registrados.") +
                     (mpNotice.total ? " Total: $" + mpNotice.total.toFixed(2) + " MXN." : "")
+                  : mpNotice.status === "test_approved"
+                    ? "Mercado Pago está en modo prueba: no se cobró dinero real ni se generó un pedido. Tu carrito sigue intacto."
                   : mpNotice.status === "rejected"
                     ? "Puedes volver al checkout para elegir otro medio de pago."
                     : mpNotice.status === "error"

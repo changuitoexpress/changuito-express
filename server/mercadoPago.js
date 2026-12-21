@@ -31,6 +31,36 @@ function getSupabaseConfig() {
   };
 }
 
+// Modo de cobro. Solo MERCADOPAGO_MODE=production activa cobros reales; cualquier
+// otro valor (o ninguno) deja la app en modo prueba (sandbox).
+export function paymentMode() {
+  return String(process.env.MERCADOPAGO_MODE ?? "").trim().toLowerCase() === "production"
+    ? "production"
+    : "test";
+}
+
+const MP_HOST_PATTERN = /(^|\.)mercadopago\.com(\.[a-z]{2})?$/;
+
+// El enlace debe ser HTTPS de Mercado Pago y corresponder al modo: sandbox en
+// prueba, enlace normal en producción.
+export function isTrustedCheckoutUrl(value, mode) {
+  let parsed;
+  try {
+    parsed = new URL(String(value));
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== "https:" || !MP_HOST_PATTERN.test(parsed.hostname)) return false;
+  const esSandbox = parsed.hostname.startsWith("sandbox.");
+  return mode === "production" ? !esSandbox : esSandbox;
+}
+
+// Solo un pago real (live_mode) recibido con la app en modo producción puede
+// confirmar un pedido. Un pago de prueba jamás confirma un pedido real.
+export function isRealPayment(payment) {
+  return paymentMode() === "production" && payment?.live_mode === true;
+}
+
 function getAccessToken() {
   const token = process.env.MERCADOPAGO_ACCESS_TOKEN;
   if (!token) throw new Error("El pago en línea aún no está configurado.");
@@ -498,11 +528,13 @@ async function createPreference(req, res) {
     });
   }
   const preference = await preferenceResponse.json();
-  const checkoutUrl = preference?.sandbox_init_point;
+  const mode = paymentMode();
+  const checkoutUrl =
+    mode === "production" ? preference?.init_point : preference?.sandbox_init_point;
   if (
     !preference?.id ||
     typeof checkoutUrl !== "string" ||
-    !checkoutUrl.startsWith("https://sandbox.")
+    !isTrustedCheckoutUrl(checkoutUrl, mode)
   ) {
     await setCheckoutStatus(checkout.id, "failed").catch(function () {});
     return sendJson(res, 502, { error: "Mercado Pago no devolvió un enlace seguro de pago." });
@@ -529,6 +561,7 @@ async function createPreference(req, res) {
     init_point: checkoutUrl,
     total,
     currency: "MXN",
+    mode,
   });
 }
 
@@ -576,6 +609,7 @@ function isValidWebhookSignature(req, paymentId) {
 }
 
 async function finalizeApprovedPayment(checkout, payment) {
+  if (!isRealPayment(payment)) return false;
   if (
     !checkout ||
     !payment ||
@@ -665,6 +699,13 @@ async function paymentStatus(req, res) {
       });
     }
     const payment = await searchAndVerifyPayment(checkout);
+    if (payment?.status === "approved" && !isRealPayment(payment)) {
+      // Pago de prueba aprobado: no genera pedido ni cobro real.
+      return sendJson(res, 200, {
+        status: "test_approved",
+        total: Number(checkout.total),
+      });
+    }
     if (payment?.status === "approved") {
       const finalized = await finalizeApprovedPayment(checkout, payment);
       if (!finalized) {
@@ -731,6 +772,10 @@ async function paymentWebhook(req, res) {
     if (!UUID_PATTERN.test(checkoutId)) return sendJson(res, 200, { received: true });
     const checkout = await getCheckout(checkoutId);
     if (!checkout) return sendJson(res, 200, { received: true });
+    if (payment.status === "approved" && !isRealPayment(payment)) {
+      console.info("Mercado Pago test payment ignored", paymentMode());
+      return sendJson(res, 200, { received: true, test: true });
+    }
     if (payment.status === "approved") {
       const finalized = await finalizeApprovedPayment(checkout, payment);
       if (!finalized) {
