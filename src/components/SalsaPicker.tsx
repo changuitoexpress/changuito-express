@@ -34,13 +34,15 @@ export default function SalsaPicker(props: Props) {
 
   return (
     <div
-      style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.72)", zIndex: 600, display: "flex", alignItems: "flex-end" }}
+      className="ce-velo"
+      style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.62)", zIndex: 600, display: "flex", alignItems: "flex-end" }}
       onClick={props.onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="salsa-picker-title"
+        className="ce-hoja"
         style={{ width: "100%", maxWidth: "480px", margin: "0 auto", background: "var(--bg-card)", borderRadius: "28px 28px 0 0", padding: "22px 20px 32px", position: "relative" }}
         onClick={function (e) { e.stopPropagation(); }}
       >
@@ -55,13 +57,14 @@ export default function SalsaPicker(props: Props) {
         <p style={{ margin: "0 0 16px", fontSize: "12px", color: "var(--text-secondary)" }}>
           Incluida sin costo.{props.cantidad > 1 ? " Puedes repetir la misma. Llevas " + elegidas.length + " de " + props.cantidad + "." : ""}
         </p>
-        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+        <div className="ce-cascada" style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
           {SALSAS_WINGS_ARMY.map(function (salsa) {
             const veces = elegidas.filter(function (s) { return s === salsa; }).length;
             return (
               <button
                 type="button"
                 key={salsa}
+                className="ce-press"
                 disabled={completo}
                 onClick={function () { setElegidas(function (prev) { return prev.length >= props.cantidad ? prev : [...prev, salsa]; }); }}
                 style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 16px", borderRadius: "16px", border: veces > 0 ? "2px solid " + accent : "1px solid var(--border-subtle)", background: "var(--bg-base)", color: "var(--text-primary)", fontSize: "15px", fontWeight: 800, cursor: completo ? "default" : "pointer", opacity: completo && veces === 0 ? 0.5 : 1 }}

@@ -2,9 +2,10 @@
 // Juego de íconos Changuito: SVG vectorial, línea redondeada, mismo trazo (2px a
 // 24px), esquinas suaves y color heredado (currentColor) para tomar el verde de
 // Changuito o el color de marca de cada negocio. Los propios (carrito, moto de
-// reparto, casitas, changuito, taco, elote…) se dibujan aquí; el resto parte de
+// reparto, casitas, taco, elote…) se dibujan aquí; el resto parte de
 // la geometría abierta de Lucide (ISC) con el mismo trazo.
 import React from "react";
+import { CARA_SRC } from "../brandAssets";
 import {
   Apple, Banknote, Beef, Beer, BookOpen, BookUser, Bug, Cake, CakeSlice, Calendar, Camera, Car,
   Check, Cherry, Coffee, CookingPot, CreditCard, CupSoda, Dog, Drumstick, EggFried,
@@ -49,8 +50,10 @@ export function IcCemita(p: IconProps) {
 export function IcCasitas(p: IconProps) {
   return <Svg {...p}><path d="M2.5 20.5V11l5-4 5 4v9.5" /><path d="M12.5 20.5v-7.3l4.5-3.7 4.5 3.7v7.3" /><path d="M1.5 20.5h21" /><path d="M6 20.5v-4h3v4" /><path d="M15.5 20.5v-3h3v3" /></Svg>;
 }
+// El Changuito nunca se dibuja en código: es un recorte del logotipo oficial.
 export function IcChanguito(p: IconProps) {
-  return <Svg {...p}><circle cx="12" cy="11.5" r="6.5" /><circle cx="4.2" cy="11" r="2.2" /><circle cx="19.8" cy="11" r="2.2" /><path d="M8.6 14.2c0-1.9 1.5-2.9 3.4-2.1 1.9-.8 3.4.2 3.4 2.1 0 1.9-1.5 3.3-3.4 3.3s-3.4-1.4-3.4-3.3Z" /><path d="M10 9.3h.01M14 9.3h.01" strokeWidth={2.6} /><path d="M11 15.2c.6.4 1.4.4 2 0" /></Svg>;
+  const size = p.size ?? 20;
+  return <img src={CARA_SRC} alt={p["aria-label"] ?? ""} width={size} height={size} className={p.className} style={{ flexShrink: 0, display: "inline-block", verticalAlign: "middle", borderRadius: "50%", ...p.style }} />;
 }
 export function IcTaco(p: IconProps) {
   return <Svg {...p}><path d="M2.8 17.5a9.2 9.2 0 0 1 18.4 0Z" /><path d="M5.6 12.6c.9-.8 1.8-.8 2.7 0s1.8.8 2.7 0 1.8-.8 2.7 0 1.8.8 2.7 0 1.4-.5 2 .1" /><path d="M2.8 17.5h18.4" /></Svg>;
