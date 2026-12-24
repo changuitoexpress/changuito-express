@@ -1618,17 +1618,22 @@ function ModalCheckout(props: {
                       key={item.id}
                       style={{
                         display: "flex",
+                        flexWrap: "wrap",
                         alignItems: "center",
-                        gap: "10px",
-                        padding: "13px 0",
-                        borderBottom: `1px solid ${border}`,
+                        gap: "12px 10px",
+                        padding: "15px 14px 14px 16px",
+                        marginBottom: "12px",
+                        borderRadius: "24px",
+                        border: `1px solid ${border}`,
+                        boxShadow: "var(--shadow-soft)",
                       }}
                     >
-                      <div style={{ flex: 1 }}>
+                      <div style={{ flex: "1 1 calc(100% - 46px)", minWidth: 0 }}>
                         <p
                           style={{
-                            fontSize: "15px",
-                            fontWeight: 750,
+                            fontSize: "17px",
+                            lineHeight: 1.25,
+                            fontWeight: 800,
                             color: textPrim,
                             margin: "0 0 2px 0",
                           }}
@@ -1655,7 +1660,11 @@ function ModalCheckout(props: {
                           style={{
                             display: "flex",
                             alignItems: "center",
-                            gap: "6px",
+                            gap: "8px",
+                            order: 2,
+                            padding: "4px",
+                            borderRadius: "999px",
+                            background: "var(--color-green-dim)",
                           }}
                         >
                           <button
@@ -1663,13 +1672,13 @@ function ModalCheckout(props: {
                               props.onUpdateCantidad(item.id, -1);
                             }}
                             style={{
-                              width: "34px",
-                              height: "34px",
+                              width: "40px",
+                              height: "40px",
                               borderRadius: "50%",
                               border: `1px solid ${border}`,
-                              background: bgBase,
+                              background: "var(--bg-card)",
                               color: textPrim,
-                              fontSize: "16px",
+                              fontSize: "20px",
                               cursor: "pointer",
                               display: "flex",
                               alignItems: "center",
@@ -1680,10 +1689,10 @@ function ModalCheckout(props: {
                           </button>
                           <span
                             style={{
-                              fontSize: "13px",
-                              fontWeight: 700,
+                              fontSize: "17px",
+                              fontWeight: 850,
                               color: textPrim,
-                              minWidth: "16px",
+                              minWidth: "24px",
                               textAlign: "center",
                             }}
                           >
@@ -1696,13 +1705,13 @@ function ModalCheckout(props: {
                               props.onUpdateCantidad(item.id, 1);
                             }}
                             style={{
-                              width: "34px",
-                              height: "34px",
+                              width: "40px",
+                              height: "40px",
                               borderRadius: "50%",
                               border: `1px solid ${border}`,
-                              background: bgBase,
+                              background: "var(--bg-card)",
                               color: textPrim,
-                              fontSize: "16px",
+                              fontSize: "20px",
                               cursor: salsasPorUnidad(item.id) > 0 ? "not-allowed" : "pointer",
                               opacity: salsasPorUnidad(item.id) > 0 ? 0.35 : 1,
                               display: "flex",
@@ -1716,8 +1725,11 @@ function ModalCheckout(props: {
                       )}
                       <span
                         style={{
-                          fontSize: "13px",
-                          fontWeight: 800,
+                          fontSize: "20px",
+                          fontWeight: 900,
+                          order: 3,
+                          marginLeft: "auto",
+                          fontVariantNumeric: "tabular-nums",
                           color: "var(--color-yellow)",
                           minWidth: "50px",
                           textAlign: "right",
@@ -1734,8 +1746,10 @@ function ModalCheckout(props: {
                           props.onRemoveItem(item.id);
                         }}
                         style={{
-                          width: "32px",
-                          height: "32px",
+                          order: 1,
+                          alignSelf: "flex-start",
+                          width: "36px",
+                          height: "36px",
                           borderRadius: "50%",
                           border: "none",
                           background: "rgba(239,68,68,0.1)",
@@ -1761,19 +1775,20 @@ function ModalCheckout(props: {
                 style={{
                   display: "flex",
                   justifyContent: "space-between",
-                  padding: "10px 0",
+                  alignItems: "center",
+                  padding: "6px 4px",
                   marginBottom: "14px",
-                  borderTop: `1px solid ${border}`,
                 }}
               >
                 <span
-                  style={{ fontSize: "14px", fontWeight: 700, color: textPrim }}
+                  style={{ fontSize: "18px", fontWeight: 850, color: textPrim }}
                 >
                   Subtotal
                 </span>
                 <span
                   style={{
-                    fontSize: "22px",
+                    fontSize: "30px",
+                    lineHeight: 1,
                     fontWeight: 900,
                     color: "var(--color-yellow)",
                   }}
@@ -2366,8 +2381,8 @@ function ModalCheckout(props: {
                   setPaso("carrito");
                 }}
                 style={{
-                  flex: "0 0 104px",
-                  padding: "17px 8px",
+                  flex: "0 0 88px",
+                  padding: "17px 4px",
                   borderRadius: "20px",
                   border: `1px solid ${border}`,
                   background: "transparent",
@@ -2481,8 +2496,8 @@ function ModalCheckout(props: {
                   setPaso("direccion");
                 }}
                 style={{
-                  flex: "0 0 104px",
-                  padding: "17px 8px",
+                  flex: "0 0 88px",
+                  padding: "17px 4px",
                   borderRadius: "20px",
                   border: `1px solid ${border}`,
                   background: "transparent",
@@ -2870,8 +2885,8 @@ function ModalCheckout(props: {
                   setPaso("pago");
                 }}
                 style={{
-                  flex: "0 0 104px",
-                  padding: "17px 8px",
+                  flex: "0 0 88px",
+                  padding: "17px 4px",
                   borderRadius: "20px",
                   border: `1px solid ${border}`,
                   background: "transparent",

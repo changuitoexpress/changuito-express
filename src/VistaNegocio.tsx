@@ -689,7 +689,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
     ? [brand.primary, brand.accent, brand.accent2, brand.heroInk]
     : ["var(--color-green)", "var(--color-yellow)", "var(--color-red)", "var(--color-blue)"];
   const varsMarca: Record<string, string> = {
-    "--nb-tint": tinta,
+    "--nb-tint": brand.custom || isDark ? tinta : "#92500A",
     "--nb-pi": brand.primaryInk,
     "--nb-p": brand.primary,
   };
@@ -748,8 +748,9 @@ export default function VistaNegocio(props: VistaNegocioProps) {
             height: "104px",
             borderRadius: "20px",
             flexShrink: 0,
-            background: brand.custom ? "color-mix(in srgb, " + brand.primary + " 10%, #F5F5F5)" : "#F5F5F5",
-            border: "1px solid var(--border-subtle)",
+            background: fotos.length > 0 ? "#F5F5F5" : heroFondo,
+            border: "none",
+            boxShadow: "inset 0 0 0 1px rgba(0,0,0,.06)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -761,7 +762,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
           {fotos.length > 0 ? (
             <SmartImg src={fotos[0]} alt={product.name} fallback={<span aria-hidden="true" style={{ color: "var(--nb-tint)", opacity: .7 }}><Icono e={getEmoji(product.category)} size={30} /></span>} />
           ) : (
-            <span aria-hidden="true" style={{ color: "var(--nb-tint)", opacity: .7 }}><Icono e={getEmoji(product.category)} size={30} /></span>
+            <span aria-hidden="true" style={{ width: "68px", height: "68px", borderRadius: "50%", display: "grid", placeItems: "center", color: brand.heroInk, background: "color-mix(in srgb, " + brand.heroInk + " 16%, transparent)" }}><Icono e={getEmoji(product.category)} size={36} /></span>
           )}
         </button>
         <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
@@ -1193,7 +1194,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
 
                 {/* New address form */}
                 {(formaNueva || direcciones.length === 0) && (
-                  <div style={{ marginBottom:"12px" }}>
+                  <div style={{ marginBottom:"16px", padding:"18px 16px", borderRadius:"24px", border:"1px solid var(--border-subtle)", background: isDark ? "rgba(255,255,255,0.03)" : "color-mix(in srgb, var(--nb-p) 6%, #ffffff)" }}>
                     {direcciones.length > 0 && (
                       <button onClick={function(){ setFormaNueva(false); setDirSel(direcciones[0]); }}
                         style={{ display:"flex", alignItems:"center", gap:"6px", marginBottom:"12px", background:"none", border:"none", cursor:"pointer", color:"var(--nb-tint)", fontSize:"12px", fontWeight:700, padding:0 }}>
