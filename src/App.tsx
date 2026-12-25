@@ -66,6 +66,7 @@ import { LOGO_SRC, LOGO_SRCSET } from "./brandAssets";
 import { normalizeSupabaseUrl } from "./supabaseUrl";
 import { filtrarCarritoSeguro } from "./priceGuard";
 import { lineaSalsasWhatsApp } from "./productOptions";
+import { useVueloAlCarrito } from "./vueloCarrito";
 
 // ─── Supabase ─────────────────────────────────────────────────────────────────
 const SUPABASE_URL: string = normalizeSupabaseUrl(import.meta.env.VITE_SUPABASE_URL);
@@ -1244,6 +1245,8 @@ export default function App() {
       if (intervalo !== null) window.clearInterval(intervalo);
     };
   }, [session?.user.id]);
+
+  useVueloAlCarrito(carritoGlobal);
 
   if (booting) {
     return <ChanguitoLoader />;

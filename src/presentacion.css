@@ -1,0 +1,89 @@
+/* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
+/* Rediseño: movimiento con personalidad. Solo presentación (transform y opacity). */
+@font-face {
+  font-family: "Lilita One";
+  src: url("/fonts/lilita-one.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  --ce-verde: #16A34A;
+  --ce-hondo: #14784A;
+  --ce-loma: #1B8A57;
+  --ce-loma-2: #0F6640;
+  --ce-crema: #FFF6E1;
+  --ce-camino: #14231B;
+  --ce-sol: #F6C52E;
+  --ce-display: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --ce-cta: #15803D;
+  --ce-cta-tinta: #ffffff;
+}
+[data-theme="dark"] {
+  --ce-hondo: #0B3B25;
+  --ce-loma: #0F4B30;
+  --ce-loma-2: #082B1B;
+  --ce-camino: #050807;
+  --ce-cta: #4dff88;
+  --ce-cta-tinta: #04140b;
+}
+.ce-display { font-family: var(--ce-display); font-weight: 400 !important; letter-spacing: -.005em !important; line-height: 1.05; }
+
+.ce-buscador::placeholder { font-size: 14px; color: var(--text-muted); opacity: 1; }
+
+/* ── Entradas ── */
+@keyframes ce-sube { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes ce-lado { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes ce-pantalla { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes ce-velo { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ce-hoja { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes ce-paso { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: none; } }
+@keyframes ce-brota { 0% { transform: scale(.4); } 60% { transform: scale(1.18); } 100% { transform: none; } }
+
+.ce-pantalla { animation: ce-pantalla .32s var(--ease-out) backwards; }
+.ce-velo { animation: ce-velo .2s ease backwards; }
+.ce-hoja { animation: ce-hoja .36s cubic-bezier(.2,.9,.25,1) backwards; }
+.ce-paso { animation: ce-paso .28s var(--ease-out) backwards; }
+.ce-brota { animation: ce-brota .34s var(--ease-out); }
+.ce-cascada > * { animation: ce-sube .42s var(--ease-out) backwards; }
+.ce-cascada.ce-de-lado > * { animation-name: ce-lado; }
+.ce-cascada > *:nth-child(2) { animation-delay: 45ms; }
+.ce-cascada > *:nth-child(3) { animation-delay: 90ms; }
+.ce-cascada > *:nth-child(4) { animation-delay: 135ms; }
+.ce-cascada > *:nth-child(5) { animation-delay: 180ms; }
+.ce-cascada > *:nth-child(6) { animation-delay: 225ms; }
+.ce-cascada > *:nth-child(n+7) { animation-delay: 260ms; }
+.ce-espera > * { opacity: 0; }
+
+/* ── El logotipo oficial en movimiento: siempre la imagen completa ── */
+@keyframes ce-avanza {
+  0% { transform: translateX(var(--ce-desde, -130%)) rotate(-5deg); }
+  62% { transform: translateX(5%) rotate(2.5deg); }
+  82% { transform: translateX(-1.5%) rotate(-1.2deg); }
+  100% { transform: none; }
+}
+@keyframes ce-mece { 0%, 100% { transform: none; } 30% { transform: translateY(-2.2%) rotate(-1.1deg); } 65% { transform: translateY(-.6%) rotate(.9deg); } }
+@keyframes ce-sombra { 0%, 100% { transform: none; opacity: 1; } 30% { transform: scaleX(.92); opacity: .75; } }
+.ce-chango { position: relative; display: block; flex-shrink: 0; pointer-events: none; animation: ce-avanza .85s cubic-bezier(.22,.8,.3,1) backwards; }
+.ce-chango img { position: relative; display: block; width: 100%; height: 100%; max-width: none; object-fit: contain; transform-origin: 50% 92%; animation: ce-mece 2.4s ease-in-out .85s 4; }
+.ce-chango::before { content: ""; position: absolute; left: 8%; right: 8%; bottom: 0; height: 11%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.42), transparent); animation: ce-sombra 2.4s ease-in-out .85s 4; }
+.ce-chango.ce-sin-fin img, .ce-chango.ce-sin-fin::before { animation-iteration-count: infinite; }
+.ce-chango.ce-quieto { animation: none; }
+
+/* ── Escena de la portada: sol, lomas y camino ── */
+.ce-escena { position: relative; overflow: hidden; background: var(--ce-hondo); color: var(--ce-crema); isolation: isolate; }
+.ce-escena > .ce-sol { position: absolute; z-index: -3; border-radius: 50%; background: var(--ce-loma); width: 300px; height: 300px; right: -70px; bottom: -40px; }
+.ce-escena > .ce-lomas { position: absolute; z-index: -2; left: -10%; right: -10%; bottom: 20px; height: 62px; background:
+  radial-gradient(60% 100% at 22% 100%, var(--ce-loma-2) 99%, transparent),
+  radial-gradient(52% 78% at 78% 100%, var(--ce-loma-2) 99%, transparent); }
+.ce-escena > .ce-via { position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: 30px; background: var(--ce-camino); border-top: 3px solid var(--ce-crema); overflow: hidden; }
+.ce-via::after { content: ""; position: absolute; top: 11px; left: 0; width: calc(100% + 72px); height: 4px; background: repeating-linear-gradient(90deg, var(--ce-sol) 0 34px, transparent 34px 72px); animation: ce-camino .42s linear 3; }
+.ce-via.ce-sin-fin::after { animation-iteration-count: infinite; }
+@keyframes ce-camino { from { transform: none; } to { transform: translateX(-72px); } }
+
+/* ── Esqueletos brillantes en toda la app ── */
+.skeleton { background: linear-gradient(100deg, var(--shimmer-a) 30%, var(--shimmer-b) 50%, var(--shimmer-a) 70%); background-size: 250% 100%; animation: ce-shimmer 1.3s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ce-pantalla, .ce-velo, .ce-hoja, .ce-paso, .ce-brota, .ce-cascada > *, .ce-chango, .ce-chango img, .ce-chango::before, .ce-via::after, .skeleton, .fade-in { animation: none !important; }
+  .ce-espera > * { opacity: 1; }
+}

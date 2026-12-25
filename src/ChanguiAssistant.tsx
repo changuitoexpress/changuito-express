@@ -559,7 +559,7 @@ export default function ChanguiAssistant(props: Props) {
           }}
           aria-hidden="true"
         >
-          <Icono e="🐒" size={26} />
+          <Icono e="🐒" size={42} />
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <p

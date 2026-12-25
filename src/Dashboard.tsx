@@ -64,6 +64,8 @@ import SmartImg from "./components/SmartImg";
 import { Icono } from "./components/Icono";
 import { negocioAbierto, type TurnoSemanal } from "./horarioNegocio";
 import SalsaPicker from "./components/SalsaPicker";
+import PedidoConfirmado from "./components/PedidoConfirmado";
+import { Changuito, Portada, useAparicion } from "./components/Changuito";
 import { esProductoOculto, salsasPorUnidad, salsasFaltantes, resumenSalsas, lineaSalsasWhatsApp, recortarSalsas, SALSAS_WINGS_ARMY } from "./productOptions";
 import { tienePrecioConfirmado, esItemBloqueado, itemsBloqueados, PRECIO_POR_CONFIRMAR } from "./priceGuard";
 import SuperCatalog from "./components/SuperCatalog";
@@ -563,16 +565,15 @@ function Skeleton() {
   return (
     <div
       style={{
-        minWidth: "160px",
-        width: "160px",
-        borderRadius: "18px",
+        width: "176px",
+        borderRadius: "24px",
         overflow: "hidden",
         background: "var(--bg-card)",
         border: "1px solid var(--border-subtle)",
         flexShrink: 0,
       }}
     >
-      <div className="skeleton" style={{ height: "90px" }} />
+      <div className="skeleton" style={{ height: "116px", borderRadius: 0 }} />
       <div
         style={{
           padding: "10px",
@@ -597,9 +598,8 @@ function TarjetaNegocio(props: { merchant: Merchant; onClick: () => void }) {
       onClick={props.onClick}
       className="ce-card-press"
       style={{
-        minWidth: "160px",
-        width: "160px",
-        borderRadius: "20px",
+        width: "min(176px, 100%)",
+        borderRadius: "24px",
         boxShadow: "var(--shadow-soft)",
         overflow: "hidden",
         background: "var(--bg-card)",
@@ -611,7 +611,7 @@ function TarjetaNegocio(props: { merchant: Merchant; onClick: () => void }) {
     >
       <div
         style={{
-          height: "90px",
+          height: "116px",
           background: buildGrad(m.category),
           position: "relative",
           overflow: "hidden",
@@ -637,24 +637,23 @@ function TarjetaNegocio(props: { merchant: Merchant; onClick: () => void }) {
         <div
           style={{
             position: "absolute",
-            top: "6px",
-            right: "6px",
-            padding: "2px 7px",
-            borderRadius: "12px",
-            background: isClosed ? "rgba(0,0,0,0.6)" : "rgba(34,197,94,0.85)",
-            fontSize: "8px",
-            fontWeight: 900,
+            top: "8px",
+            right: "8px",
+            padding: "5px 10px",
+            borderRadius: "999px",
+            background: isClosed ? "rgba(0,0,0,0.72)" : "#15803D",
+            fontSize: "11px",
+            fontWeight: 800,
             color: "white",
-            textTransform: "uppercase",
           }}
         >
           {isClosed ? "Cerrado" : "● Abierto"}
         </div>
       </div>
-      <div style={{ padding: "10px 10px 12px" }}>
+      <div style={{ padding: "12px 14px 14px" }}>
         <p
           style={{
-            fontSize: "12px",
+            fontSize: "15px",
             fontWeight: 800,
             color: "var(--text-primary)",
             margin: "0 0 3px 0",
@@ -668,14 +667,14 @@ function TarjetaNegocio(props: { merchant: Merchant; onClick: () => void }) {
         <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
           <span
             style={{
-              fontSize: "10px",
-              color: "var(--color-yellow)",
+              fontSize: "13px",
+              color: "var(--text-secondary)",
               fontWeight: 700,
             }}
           >
-            <Icono e="★" size={11} style={{ verticalAlign: "-1px", marginRight: "2px" }} />{(m.rating ?? 4.5).toFixed(1)}
+            <Icono e="★" size={11} style={{ verticalAlign: "-1px", marginRight: "3px", color: "var(--color-yellow)" }} />{(m.rating ?? 4.5).toFixed(1)}
           </span>
-          <span style={{ fontSize: "9px", color: "var(--text-muted)" }}>
+          <span style={{ fontSize: "13px", color: "var(--text-muted)" }}>
             · {m.delivery_time ?? "25-35 min"}
           </span>
         </div>
@@ -706,11 +705,13 @@ function SeccionH(props: {
   customId?: string;
   forceVisible?: boolean;
 }) {
+  const [seccionRef, entrada] = useAparicion<HTMLDivElement>();
   if (!props.loading && props.merchants.length === 0 && !props.forceVisible) return null;
   return (
     <div
+      ref={seccionRef}
       id={props.customId ?? tituloAId(props.titulo)}
-      style={{ marginBottom: "8px" }}
+      style={{ marginBottom: "22px" }}
     >
       <div
         style={{
@@ -718,14 +719,14 @@ function SeccionH(props: {
           alignItems: "center",
           gap: "8px",
           padding: "0 16px",
-          marginBottom: "4px",
+          marginBottom: "10px",
         }}
       >
-        <Icono e={props.emoji} size={20} style={{ color: "var(--color-green)" }} />
+        <Icono e={props.emoji} size={24} style={{ color: "var(--color-green)" }} />
         <h2
+          className="ce-display"
           style={{
-            fontSize: "15px",
-            fontWeight: 800,
+            fontSize: "23px",
             color: "var(--text-primary)",
             margin: 0,
           }}
@@ -733,7 +734,7 @@ function SeccionH(props: {
           {props.titulo}
         </h2>
         {!props.loading && (
-          <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>
+          <span style={{ fontSize: "14px", color: "var(--text-muted)" }}>
             ({props.merchants.length})
           </span>
         )}
@@ -742,11 +743,13 @@ function SeccionH(props: {
         <p style={{ padding: "12px 16px", fontSize: "13px", color: "var(--text-secondary)" }}>Todavía no hay negocios disponibles en esta categoría.</p>
       )}
       <div
+        className={entrada}
         style={{
           overflowX: "auto",
           paddingLeft: "16px",
           paddingRight: "16px",
-          paddingBottom: "4px",
+          paddingTop: "4px",
+          paddingBottom: "14px",
           display: "flex",
           gap: "12px",
           scrollbarWidth: "none",
@@ -777,25 +780,29 @@ function Banner() {
   const [slide, setSlide] = useState(0);
   const slides = [
     {
-      bg: "linear-gradient(135deg,#facc15,#f59e0b)",
+      bg: "linear-gradient(135deg,#F9CF45,#F6B71E)",
+      tinta: "#2B2106",
       ic: "⭐",
       t: "Changuito Expréss App",
       s: "Tu negocio aquí · 222-858-6650",
     },
     {
-      bg: "linear-gradient(135deg,#ef4444,#b91c1c)",
+      bg: "linear-gradient(135deg,#E23B37,#B01F24)",
+      tinta: "#ffffff",
       ic: "🚀",
       t: "¿Tienes un negocio?",
       s: "Únete a Changuito Express",
     },
     {
-      bg: "linear-gradient(135deg,#22c55e,#15803d)",
+      bg: "linear-gradient(135deg,#17914B,#0F6B3A)",
+      tinta: "#ffffff",
       ic: "📍",
       t: "LOMAS 1 ● 2 ● 3 ● LA VISTA",
       s: "Cobertura exclusiva limitada",
     },
     {
-      bg: "linear-gradient(135deg,#3b82f6,#1d4ed8)",
+      bg: "linear-gradient(135deg,#2F6FE4,#1C46B8)",
+      tinta: "#ffffff",
       ic: "💎",
       t: "Publica tus Productos",
       s: "En el Bazar Vecinal Exclusivo",
@@ -813,78 +820,19 @@ function Banner() {
   }, []);
   const s = slides[slide];
   return (
-    <div
-      style={{
-        margin: "0 16px 8px",
-        borderRadius: "18px",
-        background: s.bg,
-        padding: "14px 18px",
-        position: "relative",
-        overflow: "hidden",
-        cursor: "pointer",
-      }}
-    >
-      <div
-        style={{
-          position: "absolute",
-          right: "-8px",
-          top: "-8px",
-          width: "80px",
-          height: "80px",
-          borderRadius: "50%",
-          background: "rgba(255,255,255,0.12)",
-        }}
-      />
-      <p
-        style={{
-          fontSize: "9px",
-          fontWeight: 900,
-          color: "rgba(255,255,255,0.7)",
-          textTransform: "uppercase",
-          letterSpacing: "0.2em",
-          margin: "0 0 4px 0",
-        }}
-      >
-        Publicidad
-      </p>
-      <h3
-        style={{
-          fontSize: "16px",
-          fontWeight: 900,
-          color: "white",
-          margin: "0 0 3px 0",
-        }}
-      >
-        <Icono e={s.ic} size={16} style={{ marginRight: "7px", verticalAlign: "-2px" }} />{s.t}
-      </h3>
-      <p
-        style={{ fontSize: "12px", color: "rgba(255,255,255,0.75)", margin: 0 }}
-      >
-        {s.s}
-      </p>
-      <div
-        style={{
-          position: "absolute",
-          bottom: "10px",
-          right: "14px",
-          display: "flex",
-          gap: "4px",
-        }}
-      >
-        {slides.map(function (_, i) {
-          return (
-            <span
-              key={i}
-              style={{
-                width: i === slide ? "14px" : "5px",
-                height: "5px",
-                borderRadius: "3px",
-                background: i === slide ? "white" : "rgba(255,255,255,0.35)",
-                transition: "width 0.3s",
-              }}
-            />
-          );
-        })}
+    <div style={{ padding: "4px 16px 0", marginBottom: "18px", background: "linear-gradient(var(--ce-hondo) 62%, transparent 62%)" }}>
+      <div style={{ position: "relative", minHeight: "156px", borderRadius: "28px", overflow: "hidden", background: s.bg, boxShadow: "var(--shadow-lift)" }}>
+        <div key={slide} className="ce-paso" style={{ position: "relative", zIndex: 1, width: "62%", padding: "20px 0 38px 20px", color: s.tinta }}>
+          <p style={{ fontSize: "12px", fontWeight: 700, margin: "0 0 6px 0", opacity: 0.9 }}>Publicidad</p>
+          <h3 className="ce-display" style={{ fontSize: "24px", margin: "0 0 6px 0" }}>{s.t}</h3>
+          <p style={{ fontSize: "13.5px", lineHeight: 1.4, margin: 0 }}>{s.s.replace(/-/g, "\u2011")}</p>
+        </div>
+        <Changuito size={148} style={{ position: "absolute", right: "-6px", bottom: "4px" }} />
+        <div aria-hidden="true" style={{ position: "absolute", bottom: "16px", left: "20px", display: "flex", gap: "5px" }}>
+          {slides.map(function (_, i) {
+            return <span key={i} style={{ width: i === slide ? "20px" : "7px", height: "7px", borderRadius: "7px", background: s.tinta, opacity: i === slide ? 1 : 0.35 }} />;
+          })}
+        </div>
       </div>
     </div>
   );
@@ -901,6 +849,7 @@ function ModalMandadito(props: {
   const cerrado = !negocioAbierto(props.merchant);
   return (
     <div
+      className="ce-velo"
       style={{
         position: "fixed",
         inset: 0,
@@ -915,6 +864,7 @@ function ModalMandadito(props: {
         role="dialog"
         aria-modal="true"
         aria-labelledby="written-order-title"
+        className="ce-hoja"
         onKeyDown={function (event) { if (event.key === "Escape") props.onClose(); }}
         style={{
           width: "100%",
@@ -940,9 +890,9 @@ function ModalMandadito(props: {
         <button type="button" aria-label="Cerrar pedido por escrito" onClick={props.onClose} style={{ display: "block", marginLeft: "auto", padding: "8px", color: "var(--text-primary)" }}><X size={20} /></button>
         <h2
           id="written-order-title"
+          className="ce-display"
           style={{
-            fontSize: "18px",
-            fontWeight: 900,
+            fontSize: "30px",
             color: "var(--text-primary)",
             margin: "0 0 4px 0",
           }}
@@ -951,8 +901,8 @@ function ModalMandadito(props: {
         </h2>
         <p
           style={{
-            fontSize: "12px",
-            color: "var(--text-muted)",
+            fontSize: "15px",
+            color: "var(--text-secondary)",
             margin: "0 0 16px 0",
           }}
         >
@@ -994,10 +944,10 @@ function ModalMandadito(props: {
             boxSizing: "border-box",
             background: "var(--bg-base)",
             border: "1px solid var(--border-subtle)",
-            borderRadius: "14px",
-            padding: "14px",
+            borderRadius: "20px",
+            padding: "16px",
             color: "var(--text-primary)",
-            fontSize: "14px",
+            fontSize: "16px",
             outline: "none",
             resize: "none",
             fontFamily: "system-ui,sans-serif",
@@ -1017,15 +967,13 @@ function ModalMandadito(props: {
               width: "100%",
               background:
                 props.texto.trim() === ""
-                  ? "rgba(250,204,21,0.4)"
-                  : "var(--color-yellow)",
-              color: "#020617",
+                  ? "color-mix(in srgb, var(--ce-cta) 40%, transparent)"
+                  : "var(--ce-cta)",
+              color: "var(--ce-cta-tinta)",
               fontWeight: 900,
-              fontSize: "13px",
-              textTransform: "uppercase",
-              letterSpacing: "0.1em",
-              padding: "14px",
-              borderRadius: "14px",
+              fontSize: "17px",
+              padding: "17px",
+              borderRadius: "20px",
               border: "none",
               cursor: props.texto.trim() === "" ? "not-allowed" : "pointer",
             }}
@@ -1524,10 +1472,11 @@ function ModalCheckout(props: {
 
   return (
     <div
+      className="ce-velo"
       style={{
         position: "fixed",
         inset: 0,
-        background: "rgba(0,0,0,0.75)",
+        background: "rgba(8,24,16,0.62)",
         zIndex: 500,
         display: "flex",
         alignItems: "flex-end",
@@ -1535,7 +1484,9 @@ function ModalCheckout(props: {
       onClick={props.onClose}
     >
       <div
+        className="ce-hoja"
         style={{
+          ...({ "--color-yellow": "var(--ce-cta)", "--color-yellow-dim": "color-mix(in srgb, var(--ce-verde) 12%, transparent)" } as React.CSSProperties),
           width: "100%",
           maxWidth: "480px",
           margin: "0 auto",
@@ -1608,8 +1559,8 @@ function ModalCheckout(props: {
                   style={{
                     flex: 1,
                     textAlign: "center",
-                    padding: "7px 2px",
-                    borderRadius: "12px",
+                    padding: "9px 2px",
+                    borderRadius: "14px",
                     background: activo
                       ? "var(--color-yellow-dim)"
                       : done
@@ -1620,8 +1571,8 @@ function ModalCheckout(props: {
                 >
                   <p
                     style={{
-                      fontSize: "9px",
-                      fontWeight: 700,
+                      fontSize: "11px",
+                      fontWeight: 800,
                       color: activo
                         ? "var(--color-yellow)"
                         : done
@@ -1630,7 +1581,7 @@ function ModalCheckout(props: {
                       margin: 0,
                     }}
                   >
-                    <Icono e={iconos[i]} size={12} style={{ marginRight: "4px", verticalAlign: "-2px" }} />{labels[i]}
+                    <Icono e={iconos[i]} size={18} style={{ display: "block", margin: "0 auto 4px" }} />{labels[i]}
                   </p>
                 </div>
               );
@@ -1640,11 +1591,12 @@ function ModalCheckout(props: {
 
         {/* ── PASO 0: CARRITO ── */}
         {paso === "carrito" && (
-          <div>
+          <div className="ce-paso">
             <h3
+              className="ce-display"
               style={{
-                fontSize: "17px",
-                fontWeight: 900,
+                fontSize: "29px",
+                paddingRight: "36px",
                 color: textPrim,
                 margin: "0 0 14px 0",
               }}
@@ -1653,16 +1605,11 @@ function ModalCheckout(props: {
             </h3>
 
             {props.carrito.length === 0 ? (
-              <p
-                style={{
-                  fontSize: "13px",
-                  color: textMuted,
-                  textAlign: "center",
-                  padding: "30px 0",
-                }}
-              >
-                Tu carrito está vacío
-              </p>
+              <div style={{ textAlign: "center", padding: "4px 0 22px" }}>
+                <span style={{ display: "flex", justifyContent: "center", marginBottom: "10px" }}><Changuito size={190} /></span>
+                <p style={{ fontSize: "17px", fontWeight: 800, color: textPrim, margin: "0 0 4px" }}>Tu carrito está vacío</p>
+                <p style={{ fontSize: "14px", color: "var(--text-secondary)", margin: 0 }}>Agrega algo y lo llevamos a tu puerta.</p>
+              </div>
             ) : (
               <div style={{ marginBottom: "14px" }}>
                 {props.carrito.map(function (item) {
@@ -1671,31 +1618,36 @@ function ModalCheckout(props: {
                       key={item.id}
                       style={{
                         display: "flex",
+                        flexWrap: "wrap",
                         alignItems: "center",
-                        gap: "10px",
-                        padding: "10px 0",
-                        borderBottom: `1px solid ${border}`,
+                        gap: "12px 10px",
+                        padding: "15px 14px 14px 16px",
+                        marginBottom: "12px",
+                        borderRadius: "24px",
+                        border: `1px solid ${border}`,
+                        boxShadow: "var(--shadow-soft)",
                       }}
                     >
-                      <div style={{ flex: 1 }}>
+                      <div style={{ flex: "1 1 calc(100% - 46px)", minWidth: 0 }}>
                         <p
                           style={{
-                            fontSize: "13px",
-                            fontWeight: 700,
+                            fontSize: "17px",
+                            lineHeight: 1.25,
+                            fontWeight: 800,
                             color: textPrim,
                             margin: "0 0 2px 0",
                           }}
                         >
-                          <Icono e={item.emoji ?? "🍽️"} size={14} style={{ color: "var(--color-green)", marginRight: "5px", verticalAlign: "-2px" }} />{item.nombre}
+                          <Icono e={item.emoji ?? "🛍️"} size={14} style={{ color: "var(--color-green)", marginRight: "5px", verticalAlign: "-2px" }} />{item.nombre}
                         </p>
                         {salsasPorUnidad(item.id) > 0 && (
-                          <p style={{ fontSize: "11px", fontWeight: 700, color: "var(--text-secondary)", margin: "0 0 2px 0" }}>
+                          <p style={{ fontSize: "13px", fontWeight: 700, color: "var(--text-secondary)", margin: "0 0 2px 0" }}>
                             <Icono e="🌶" size={12} style={{ color: "var(--color-red)", marginRight: "4px", verticalAlign: "-2px" }} />Salsa: {resumenSalsas(item.salsas) || "por elegir"}
                           </p>
                         )}
                         <p
                           style={{
-                            fontSize: "11px",
+                            fontSize: "13px",
                             color: textMuted,
                             margin: 0,
                           }}
@@ -1708,7 +1660,11 @@ function ModalCheckout(props: {
                           style={{
                             display: "flex",
                             alignItems: "center",
-                            gap: "6px",
+                            gap: "8px",
+                            order: 2,
+                            padding: "4px",
+                            borderRadius: "999px",
+                            background: "var(--color-green-dim)",
                           }}
                         >
                           <button
@@ -1716,13 +1672,13 @@ function ModalCheckout(props: {
                               props.onUpdateCantidad(item.id, -1);
                             }}
                             style={{
-                              width: "26px",
-                              height: "26px",
-                              borderRadius: "8px",
+                              width: "40px",
+                              height: "40px",
+                              borderRadius: "50%",
                               border: `1px solid ${border}`,
-                              background: bgBase,
+                              background: "var(--bg-card)",
                               color: textPrim,
-                              fontSize: "16px",
+                              fontSize: "20px",
                               cursor: "pointer",
                               display: "flex",
                               alignItems: "center",
@@ -1733,10 +1689,10 @@ function ModalCheckout(props: {
                           </button>
                           <span
                             style={{
-                              fontSize: "13px",
-                              fontWeight: 700,
+                              fontSize: "17px",
+                              fontWeight: 850,
                               color: textPrim,
-                              minWidth: "16px",
+                              minWidth: "24px",
                               textAlign: "center",
                             }}
                           >
@@ -1749,13 +1705,13 @@ function ModalCheckout(props: {
                               props.onUpdateCantidad(item.id, 1);
                             }}
                             style={{
-                              width: "26px",
-                              height: "26px",
-                              borderRadius: "8px",
+                              width: "40px",
+                              height: "40px",
+                              borderRadius: "50%",
                               border: `1px solid ${border}`,
-                              background: bgBase,
+                              background: "var(--bg-card)",
                               color: textPrim,
-                              fontSize: "16px",
+                              fontSize: "20px",
                               cursor: salsasPorUnidad(item.id) > 0 ? "not-allowed" : "pointer",
                               opacity: salsasPorUnidad(item.id) > 0 ? 0.35 : 1,
                               display: "flex",
@@ -1769,8 +1725,11 @@ function ModalCheckout(props: {
                       )}
                       <span
                         style={{
-                          fontSize: "13px",
-                          fontWeight: 800,
+                          fontSize: "20px",
+                          fontWeight: 900,
+                          order: 3,
+                          marginLeft: "auto",
+                          fontVariantNumeric: "tabular-nums",
                           color: "var(--color-yellow)",
                           minWidth: "50px",
                           textAlign: "right",
@@ -1787,9 +1746,11 @@ function ModalCheckout(props: {
                           props.onRemoveItem(item.id);
                         }}
                         style={{
-                          width: "26px",
-                          height: "26px",
-                          borderRadius: "8px",
+                          order: 1,
+                          alignSelf: "flex-start",
+                          width: "36px",
+                          height: "36px",
+                          borderRadius: "50%",
                           border: "none",
                           background: "rgba(239,68,68,0.1)",
                           color: "#ef4444",
@@ -1814,19 +1775,20 @@ function ModalCheckout(props: {
                 style={{
                   display: "flex",
                   justifyContent: "space-between",
-                  padding: "10px 0",
+                  alignItems: "center",
+                  padding: "6px 4px",
                   marginBottom: "14px",
-                  borderTop: `1px solid ${border}`,
                 }}
               >
                 <span
-                  style={{ fontSize: "14px", fontWeight: 700, color: textPrim }}
+                  style={{ fontSize: "18px", fontWeight: 850, color: textPrim }}
                 >
                   Subtotal
                 </span>
                 <span
                   style={{
-                    fontSize: "16px",
+                    fontSize: "30px",
+                    lineHeight: 1,
                     fontWeight: 900,
                     color: "var(--color-yellow)",
                   }}
@@ -1856,7 +1818,7 @@ function ModalCheckout(props: {
                     color: "var(--text-muted)",
                   }}
                 >
-                  <Icono e="⚠" size={14} style={{ color: "var(--color-yellow)", marginRight: "6px", verticalAlign: "-2px" }} /><strong style={{ color: "var(--color-yellow)" }}>Nota sobre Mandaditos:</strong> El total a pagar puede variar dependiendo del ticket final de compra en solicitudes de Mandaditos (pedidos escritos), ya que los precios exactos se verificarán al momento de la compra.
+                  <Icono e="⚠" size={14} style={{ color: "#D97706", marginRight: "6px", verticalAlign: "-2px" }} /><strong style={{ color: "#B45309" }}>Nota sobre Mandaditos:</strong> El total a pagar puede variar dependiendo del ticket final de compra en solicitudes de Mandaditos (pedidos escritos), ya que los precios exactos se verificarán al momento de la compra.
                 </p>
               </div>
             )}
@@ -1871,7 +1833,7 @@ function ModalCheckout(props: {
                         {SALSAS_WINGS_ARMY.map(function (salsa) {
                           return (
                             <button key={salsa} type="button" onClick={function () { props.onAgregarSalsa?.(item.id, salsa); setError(""); }}
-                              style={{ padding: "8px 12px", borderRadius: "12px", border: "none", background: "var(--color-yellow)", color: "#020617", fontSize: "12px", fontWeight: 800, cursor: "pointer" }}>
+                              style={{ padding: "8px 12px", borderRadius: "12px", border: "none", background: "var(--color-yellow)", color: "var(--ce-cta-tinta)", fontSize: "12px", fontWeight: 800, cursor: "pointer" }}>
                               {salsa}
                             </button>
                           );
@@ -1929,13 +1891,13 @@ function ModalCheckout(props: {
                 width: "100%",
                 background:
                   props.carrito.length === 0 || hayBloqueados
-                    ? "rgba(245,158,11,0.3)"
+                    ? "color-mix(in srgb, var(--ce-cta) 35%, transparent)"
                     : "var(--color-yellow)",
-                color: "#020617",
+                color: "var(--ce-cta-tinta)",
                 fontWeight: 900,
-                fontSize: "14px",
-                padding: "15px",
-                borderRadius: "16px",
+                fontSize: "17px",
+                padding: "17px",
+                borderRadius: "20px",
                 border: "none",
                 cursor: props.carrito.length === 0 || hayBloqueados ? "not-allowed" : "pointer",
               }}
@@ -1947,11 +1909,12 @@ function ModalCheckout(props: {
 
         {/* ── PASO 1: DIRECCIÓN ── */}
         {paso === "direccion" && (
-          <div>
+          <div className="ce-paso">
             <h3
+              className="ce-display"
               style={{
-                fontSize: "17px",
-                fontWeight: 900,
+                fontSize: "29px",
+                paddingRight: "36px",
                 color: textPrim,
                 margin: "0 0 14px 0",
               }}
@@ -2418,9 +2381,9 @@ function ModalCheckout(props: {
                   setPaso("carrito");
                 }}
                 style={{
-                  flex: 1,
-                  padding: "14px",
-                  borderRadius: "14px",
+                  flex: "0 0 88px",
+                  padding: "17px 4px",
+                  borderRadius: "20px",
                   border: `1px solid ${border}`,
                   background: "transparent",
                   color: textMuted,
@@ -2440,11 +2403,11 @@ function ModalCheckout(props: {
                 style={{
                   flex: 2,
                   background: "var(--color-yellow)",
-                  color: "#020617",
+                  color: "var(--ce-cta-tinta)",
                   fontWeight: 900,
-                  fontSize: "14px",
-                  padding: "15px",
-                  borderRadius: "16px",
+                  fontSize: "16px",
+                  padding: "17px",
+                  borderRadius: "20px",
                   border: "none",
                   cursor: "pointer",
                 }}
@@ -2457,11 +2420,12 @@ function ModalCheckout(props: {
 
         {/* ── PASO 2: FORMA DE PAGO ── */}
         {paso === "pago" && (
-          <div>
+          <div className="ce-paso">
             <h3
+              className="ce-display"
               style={{
-                fontSize: "17px",
-                fontWeight: 900,
+                fontSize: "29px",
+                paddingRight: "36px",
                 color: textPrim,
                 margin: "0 0 14px 0",
               }}
@@ -2492,8 +2456,8 @@ function ModalCheckout(props: {
                       setFormaPago(f.id);
                     }}
                     style={{
-                      padding: "16px 12px",
-                      borderRadius: "16px",
+                      padding: "20px 12px",
+                      borderRadius: "24px",
                       border: `2px solid ${sel ? "var(--color-yellow)" : border}`,
                       background: sel ? "var(--color-yellow-dim)" : bgBase,
                       cursor: pagoOnlineBloqueado ? "not-allowed" : "pointer",
@@ -2504,11 +2468,11 @@ function ModalCheckout(props: {
                       gap: "6px",
                     }}
                   >
-                    <Icono e={f.emoji} size={22} style={{ color: "var(--color-green)" }} />
+                    <Icono e={f.emoji} size={30} style={{ color: "var(--color-green)" }} />
                     <span
                       style={{
-                        fontSize: "12px",
-                        fontWeight: 700,
+                        fontSize: "15px",
+                        fontWeight: 750,
                         color: sel ? "var(--color-yellow)" : textPrim,
                       }}
                     >
@@ -2532,9 +2496,9 @@ function ModalCheckout(props: {
                   setPaso("direccion");
                 }}
                 style={{
-                  flex: 1,
-                  padding: "14px",
-                  borderRadius: "14px",
+                  flex: "0 0 88px",
+                  padding: "17px 4px",
+                  borderRadius: "20px",
                   border: `1px solid ${border}`,
                   background: "transparent",
                   color: textMuted,
@@ -2552,11 +2516,11 @@ function ModalCheckout(props: {
                 style={{
                   flex: 2,
                   background: "var(--color-yellow)",
-                  color: "#020617",
+                  color: "var(--ce-cta-tinta)",
                   fontWeight: 900,
-                  fontSize: "14px",
-                  padding: "14px",
-                  borderRadius: "14px",
+                  fontSize: "16px",
+                  padding: "17px",
+                  borderRadius: "20px",
                   border: "none",
                   cursor: "pointer",
                 }}
@@ -2569,11 +2533,12 @@ function ModalCheckout(props: {
 
         {/* ── PASO 3: RESUMEN ── */}
         {paso === "resumen" && (
-          <div>
+          <div className="ce-paso">
             <h3
+              className="ce-display"
               style={{
-                fontSize: "17px",
-                fontWeight: 900,
+                fontSize: "29px",
+                paddingRight: "36px",
                 color: textPrim,
                 margin: "0 0 14px 0",
               }}
@@ -2584,9 +2549,9 @@ function ModalCheckout(props: {
             {/* Dirección */}
             <div
               style={{
-                padding: "12px 14px",
-                borderRadius: "14px",
-                background: bgBase,
+                padding: "15px 18px",
+                borderRadius: "20px",
+                background: "var(--ce-photo-bg)",
                 border: `1px solid ${border}`,
                 marginBottom: "10px",
               }}
@@ -2603,11 +2568,11 @@ function ModalCheckout(props: {
                 <Icono e="📍" size={12} style={{ marginRight: "6px", verticalAlign: "-2px" }} />Entrega
               </p>
               {dirSeleccionada ? (
-                <p style={{ fontSize: "13px", color: textPrim, margin: 0 }}>
+                <p style={{ fontSize: "15px", color: textPrim, margin: 0 }}>
                   {dirSeleccionada.calle} {dirSeleccionada.numero_casa}
                 </p>
               ) : (
-                <p style={{ fontSize: "13px", color: textPrim, margin: 0 }}>
+                <p style={{ fontSize: "15px", color: textPrim, margin: 0 }}>
                   {calle} {numero}
                 </p>
               )}
@@ -2616,9 +2581,9 @@ function ModalCheckout(props: {
             {/* Pago */}
             <div
               style={{
-                padding: "12px 14px",
-                borderRadius: "14px",
-                background: bgBase,
+                padding: "15px 18px",
+                borderRadius: "20px",
+                background: "var(--ce-photo-bg)",
                 border: `1px solid ${border}`,
                 marginBottom: "14px",
               }}
@@ -2634,7 +2599,7 @@ function ModalCheckout(props: {
               >
                 <Icono e="💳" size={12} style={{ marginRight: "6px", verticalAlign: "-2px" }} />Pago
               </p>
-              <p style={{ fontSize: "13px", color: textPrim, margin: 0 }}>
+              <p style={{ fontSize: "15px", color: textPrim, margin: 0 }}>
                 <Icono e={FORMAS_PAGO.find(function (f) { return f.id === formaPago; })?.emoji} size={15} style={{ color: "var(--color-green)", marginRight: "6px", verticalAlign: "-3px" }} />
                 {
                   FORMAS_PAGO.find(function (f) {
@@ -2661,17 +2626,17 @@ function ModalCheckout(props: {
                     <div>
                       <p
                         style={{
-                          fontSize: "12px",
+                          fontSize: "15px",
                           fontWeight: 700,
                           color: textPrim,
                           margin: 0,
                         }}
                       >
-                        <Icono e={item.emoji ?? "🍽️"} size={14} style={{ color: "var(--color-green)", marginRight: "5px", verticalAlign: "-2px" }} />{item.nombre}
+                        <Icono e={item.emoji ?? "🛍️"} size={14} style={{ color: "var(--color-green)", marginRight: "5px", verticalAlign: "-2px" }} />{item.nombre}
                       </p>
                       <p
                         style={{
-                          fontSize: "11px",
+                          fontSize: "13px",
                           color: textMuted,
                           margin: 0,
                         }}
@@ -2789,9 +2754,9 @@ function ModalCheckout(props: {
             {/* Total */}
             <div
               style={{
-                padding: "12px 14px",
-                borderRadius: "14px",
-                background: bgBase,
+                padding: "15px 18px",
+                borderRadius: "20px",
+                background: "var(--ce-photo-bg)",
                 border: `1px solid ${border}`,
                 marginBottom: "14px",
               }}
@@ -2803,11 +2768,11 @@ function ModalCheckout(props: {
                   marginBottom: "6px",
                 }}
               >
-                <span style={{ fontSize: "13px", color: textMuted }}>
+                <span style={{ fontSize: "15px", color: "var(--text-secondary)" }}>
                   Subtotal
                 </span>
                 <span
-                  style={{ fontSize: "13px", fontWeight: 700, color: textPrim }}
+                  style={{ fontSize: "15px", fontWeight: 700, color: textPrim, textAlign: "right" }}
                 >
                   ${subtotal.toFixed(2)}
                 </span>
@@ -2841,17 +2806,17 @@ function ModalCheckout(props: {
                   marginBottom: "8px",
                 }}
               >
-                <span style={{ fontSize: "13px", color: textMuted }}>
+                <span style={{ fontSize: "15px", color: "var(--text-secondary)" }}>
                   Costo de envío
                 </span>
                 <span
-                  style={{ fontSize: "13px", fontWeight: 700, color: textPrim }}
+                  style={{ fontSize: "15px", fontWeight: 700, color: textPrim, textAlign: "right" }}
                 >
                   ${totalEnvio.toFixed(2)}
                   {fraccionamientoSel && (
                     <span
                       style={{
-                        fontSize: "10px",
+                        fontSize: "12.5px",
                         color: "var(--text-muted)",
                         fontWeight: 600,
                       }}
@@ -2863,7 +2828,7 @@ function ModalCheckout(props: {
                   {negociosCount > 1 && (
                     <span
                       style={{
-                        fontSize: "10px",
+                        fontSize: "12.5px",
                         color: "var(--color-yellow)",
                         fontWeight: 700,
                       }}
@@ -2883,15 +2848,17 @@ function ModalCheckout(props: {
                 }}
               >
                 <span
-                  style={{ fontSize: "15px", fontWeight: 800, color: textPrim }}
+                  style={{ fontSize: "18px", fontWeight: 850, color: textPrim }}
                 >
                   Total{" "}
                   <span style={{ fontSize: "11px", fontWeight: 600, color: textMuted }}>con envío</span>
                 </span>
                 <span
                   style={{
-                    fontSize: "18px",
+                    fontSize: "28px",
+                    lineHeight: 1,
                     fontWeight: 900,
+                    fontVariantNumeric: "tabular-nums",
                     color: "var(--color-yellow)",
                   }}
                 >
@@ -2918,9 +2885,9 @@ function ModalCheckout(props: {
                   setPaso("pago");
                 }}
                 style={{
-                  flex: 1,
-                  padding: "14px",
-                  borderRadius: "14px",
+                  flex: "0 0 88px",
+                  padding: "17px 4px",
+                  borderRadius: "20px",
                   border: `1px solid ${border}`,
                   background: "transparent",
                   color: textMuted,
@@ -2935,13 +2902,14 @@ function ModalCheckout(props: {
                 onClick={confirmarPedido}
                 disabled={enviando}
                 style={{
-                  flex: 2,
+                  flex: 1,
+                  whiteSpace: "nowrap",
                   background: enviando ? "rgba(37,211,102,0.5)" : "#25D366",
                   color: "white",
                   fontWeight: 900,
-                  fontSize: "13px",
-                  padding: "14px",
-                  borderRadius: "14px",
+                  fontSize: "16px",
+                  padding: "17px 10px",
+                  borderRadius: "20px",
                   border: "none",
                   display: "flex",
                   alignItems: "center",
@@ -2976,6 +2944,7 @@ export default function Dashboard(props: DashboardProps) {
   const [search, setSearch] = useState<string>("");
   const [productosBusqueda, setProductosBusqueda] = useState<any[]>([]);
   const [salsaBusqueda, setSalsaBusqueda] = useState<any | null>(null);
+  const [pedidoListo, setPedidoListo] = useState(false);
   const [selectedMerchant, setSelectedMerchant] = useState<Merchant | null>(
     null,
   );
@@ -3477,15 +3446,15 @@ export default function Dashboard(props: DashboardProps) {
 
   function tabStyle(t: MainTab): React.CSSProperties {
     const active = tabActiva === t;
-    const accent = "var(--color-green)"; /* navegación general: siempre verde Changuito */
+    const accent = "var(--ce-verde)"; /* navegación general: siempre verde Changuito */
     return {
       flex: 1,
-      padding: "10px 4px",
+      padding: "10px 2px",
       border: "none",
-      borderRadius: "14px",
+      borderRadius: "16px",
       cursor: "pointer",
-      fontSize: "11px",
-      fontWeight: active ? 900 : 600,
+      fontSize: "12px",
+      fontWeight: active ? 850 : 650,
       background: active ? accent : "transparent",
       color: active ? "#ffffff" : "var(--text-secondary)",
       boxShadow: active ? "0 4px 12px rgba(15,50,40,0.18)" : "none",
@@ -3494,7 +3463,8 @@ export default function Dashboard(props: DashboardProps) {
       alignItems: "center",
       justifyContent: "center",
       gap: "6px",
-      minHeight: "40px",
+      minHeight: "44px",
+      whiteSpace: "nowrap",
     };
   }
 
@@ -3585,7 +3555,7 @@ export default function Dashboard(props: DashboardProps) {
                         style={{
                           fontSize: "15px",
                           fontWeight: 900,
-                          color: "var(--color-yellow)",
+                          color: "var(--ce-cta)",
                           margin: "0 8px 0 0",
                           flexShrink: 0,
                         }}
@@ -3603,9 +3573,9 @@ export default function Dashboard(props: DashboardProps) {
                           borderRadius: "10px",
                           border: "none",
                           background: yaEnCarrito
-                            ? "var(--color-green)"
-                            : "var(--color-yellow)",
-                          color: "#020617",
+                            ? "var(--color-green-dim)"
+                            : "var(--ce-cta)",
+                          color: yaEnCarrito ? "var(--ce-cta)" : "var(--ce-cta-tinta)",
                           fontSize: "12px",
                           fontWeight: 900,
                           cursor: "pointer",
@@ -3665,7 +3635,7 @@ export default function Dashboard(props: DashboardProps) {
 
           {totalRes === 0 && (
             <div style={{ textAlign: "center", padding: "40px 0" }}>
-              <p style={{ marginBottom: "8px", color: "var(--text-muted)" }}><Icono e="🔍" size={34} /></p>
+              <span style={{ display: "flex", justifyContent: "center", marginBottom: "10px" }}><Changuito size={160} /></span>
               <p style={{ fontSize: "13px", color: "var(--text-muted)" }}>
                 Sin resultados para "{search}"
               </p>
@@ -3764,9 +3734,7 @@ export default function Dashboard(props: DashboardProps) {
       }
     }
     const tituloBloqueStyle: React.CSSProperties = {
-      fontSize: "16px",
-      fontWeight: 800,
-      letterSpacing: "-0.02em",
+      fontSize: "24px",
       color: isDark ? "#E8E2D0" : "var(--text-primary)",
       margin: "8px 0 8px 0",
     };
@@ -3780,8 +3748,8 @@ export default function Dashboard(props: DashboardProps) {
     };
     const bloqueMandaditos = (
         <div data-section-access-nav style={{ ...estiloAccesosSticky, padding: "4px 16px 8px" }}>
-          <h3 style={tituloBloqueStyle}>Mandaditos</h3>
-          <p style={{ fontSize: "11px", color: "var(--text-secondary)", marginBottom: "12px" }}>Compras y restaurantes por escrito · sin menú, nos dices qué llevar</p>
+          <h3 className="ce-display" style={tituloBloqueStyle}>Mandaditos</h3>
+          <p style={{ fontSize: "13px", lineHeight: 1.4, color: "var(--text-secondary)", marginBottom: "12px" }}>Compras y restaurantes por escrito · sin menú, nos dices qué llevar</p>
           <div style={estiloScrollRow}>
             {SECCIONES_PEDIDOS_ESCRITOS.map(function (sec, i) {
               return (
@@ -3804,7 +3772,7 @@ export default function Dashboard(props: DashboardProps) {
               }}
               style={estiloBotonChanguiBot}
             >
-              <span style={estiloFichaBot}><Icono e="🐒" size={30} /></span>
+              <span style={estiloFichaBot}><Icono e="🐒" size={58} /></span>
               ChanguiBot
             </button>
           </div>
@@ -3812,7 +3780,7 @@ export default function Dashboard(props: DashboardProps) {
     );
     const bloqueRestaurantes = (
         <div data-section-access-nav style={{ ...estiloAccesosSticky, padding: "3px 16px 8px" }}>
-          <h3 style={tituloBloqueStyle}>Restaurantes</h3>
+          <h3 className="ce-display" style={tituloBloqueStyle}>Restaurantes</h3>
           <div style={estiloScrollRow}>
             {[
               {
@@ -3878,7 +3846,7 @@ export default function Dashboard(props: DashboardProps) {
                   style={estiloBotonCat}
                 >
                   <span style={estiloFichaCat(i)}><Icono e={btn.emoji} size={27} /></span>
-                  {btn.label}
+                  {btn.label.replace("/", " / ")}
                 </button>
               );
             })}
@@ -3888,7 +3856,7 @@ export default function Dashboard(props: DashboardProps) {
               }}
               style={estiloBotonChanguiBot}
             >
-              <span style={estiloFichaBot}><Icono e="🐒" size={30} /></span>
+              <span style={estiloFichaBot}><Icono e="🐒" size={58} /></span>
               ChanguiBot
             </button>
           </div>
@@ -3929,76 +3897,25 @@ export default function Dashboard(props: DashboardProps) {
       return (
         <div style={{ paddingBottom: "40px" }}>
           {/* Banner mandaditos */}
-          <div
-            style={{
-              margin: "16px",
-              padding: "20px",
-              borderRadius: "20px",
-              background: "linear-gradient(135deg,#f97316,#ea580c)",
-              position: "relative",
-              overflow: "hidden",
-            }}
-          >
-            <div
-              style={{
-                position: "absolute",
-                right: "-10px",
-                top: "-10px",
-                width: "80px",
-                height: "80px",
-                borderRadius: "50%",
-                background: "rgba(255,255,255,0.15)",
-              }}
-            />
-            <p
-              style={{
-                fontSize: "9px",
-                fontWeight: 900,
-                color: "rgba(255,255,255,0.6)",
-                textTransform: "uppercase",
-                letterSpacing: "0.2em",
-                margin: "0 0 4px 0",
-              }}
-            >
-              Servicio Express
-            </p>
-            <h2
-              style={{
-                fontSize: "22px",
-                fontWeight: 900,
-                color: "#fff",
-                margin: "0 0 4px 0",
-              }}
-            >
-              <Icono e="🛵" size={22} style={{ color: "var(--color-green)", marginRight: "8px", verticalAlign: "-4px" }} />Mandaditos
-            </h2>
-            <p
-              style={{
-                fontSize: "13px",
-                color: "rgba(255,255,255,0.85)",
-                margin: 0,
-              }}
-            >
-              Pedidos a domicilio de tus tiendas favoritas
-            </p>
+          <div style={{ marginBottom: "16px" }}>
+            <Portada etiqueta="Servicio Express" titulo="Mandaditos" texto="Pedidos a domicilio de tus tiendas favoritas" />
           </div>
 
           {/* Cómo funciona */}
           <div
             style={{
               margin: "0 16px 16px",
-              padding: "12px 16px",
-              borderRadius: "14px",
+              padding: "16px 18px",
+              borderRadius: "24px",
               background: isDark
                 ? "rgba(255,255,255,0.04)"
-                : "rgba(0,0,0,0.03)",
-              border: "1px solid var(--border-subtle)",
+                : "#FFF6E1",
             }}
           >
             <p
               style={{
-                fontSize: "12px",
-                color: "var(--text-muted)",
+                fontSize: "14px",
+                color: "var(--text-secondary)",
                 lineHeight: 1.5,
                 margin: 0,
               }}
@@ -4022,9 +3939,10 @@ export default function Dashboard(props: DashboardProps) {
               <div
                 key={sec.titulo}
                 id={tituloAId(sec.titulo)}
-                style={{ marginBottom: "8px", padding: "0 16px" }}
+                style={{ marginBottom: "10px", padding: "0 16px" }}
               >
                 <button
+                  className="ce-card-press"
                   onClick={function () {
                     setSeccionAbierta(abierta ? null : sec.titulo);
                   }}
@@ -4033,10 +3951,11 @@ export default function Dashboard(props: DashboardProps) {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
-                    padding: "14px 16px",
-                    borderRadius: "16px",
+                    padding: "14px 16px 14px 14px",
+                    borderRadius: "24px",
                     background: "var(--bg-card)",
                     border: "1px solid var(--border-subtle)",
+                    boxShadow: "var(--shadow-soft)",
                     cursor: "pointer",
                   }}
                 >
@@ -4047,11 +3966,12 @@ export default function Dashboard(props: DashboardProps) {
                       gap: "10px",
                     }}
                   >
-                    <Icono e={sec.emoji} size={20} style={{ color: "var(--color-green)" }} />
+                    <span aria-hidden="true" style={{ width: "44px", height: "44px", borderRadius: "50%", flexShrink: 0, display: "grid", placeItems: "center", background: "var(--color-green-dim)" }}><Icono e={sec.emoji} size={23} style={{ color: isDark ? "#4dff88" : "#15803D" }} /></span>
                     <span
                       style={{
-                        fontSize: "14px",
-                        fontWeight: 700,
+                        fontSize: "16px",
+                        fontWeight: 800,
+                        textAlign: "left",
                         color: "var(--text-primary)",
                       }}
                     >
@@ -4083,13 +4003,14 @@ export default function Dashboard(props: DashboardProps) {
                 </button>
                 {abierta && (
                   <div
+                    className="ce-cascada ce-de-lado"
                     style={{
-                      paddingTop: "8px",
+                      paddingTop: "12px",
                       overflowX: "auto",
                       display: "flex",
                       gap: "12px",
                       scrollbarWidth: "none",
-                      paddingBottom: "8px",
+                      paddingBottom: "14px",
                     }}
                   >
                     {lista.length === 0 && !loading && <p style={{ padding: "12px", fontSize: "13px", color: "var(--text-secondary)" }}>Todavía no hay negocios disponibles en esta categoría.</p>}
@@ -4130,12 +4051,12 @@ export default function Dashboard(props: DashboardProps) {
                 gap: "12px",
               }}
             >
-              <span style={{ color: "var(--color-green)" }}><Icono e="🐒" size={26} /></span>
+              <Icono e="🐒" size={48} />
               <div style={{ textAlign: "left", flex: 1 }}>
                 <p
                   style={{
-                    fontSize: "13px",
-                    fontWeight: 900,
+                    fontSize: "17px",
+                    fontWeight: 850,
                     color: "var(--text-primary)",
                     margin: "0 0 1px 0",
                   }}
@@ -4203,13 +4124,11 @@ export default function Dashboard(props: DashboardProps) {
           position: "sticky",
           top: 0,
           zIndex: 50,
-          background: "var(--bg-nav)",
-          backdropFilter: "blur(20px)",
-          borderBottom: "1px solid var(--border-subtle)",
-          padding: "14px 16px 12px",
+          background: "var(--ce-hondo)",
+          color: "var(--ce-crema)",
+          padding: "calc(14px + env(safe-area-inset-top, 0px)) 16px 12px",
         }}
       >
-        <div className="brand-stripe" aria-hidden="true" style={{ margin: "-14px -16px 14px" }} />
         <div
           style={{
             display: "flex",
@@ -4239,32 +4158,26 @@ export default function Dashboard(props: DashboardProps) {
               aria-controls="authenticated-navigation-menu"
               style={{
                 flexShrink: 0,
-                width: "40px",
-                height: "40px",
-                borderRadius: "12px",
-                background: isDark
-                  ? "rgba(255,255,255,0.06)"
-                  : "rgba(0,0,0,0.05)",
-                border: isDark
-                  ? "1px solid rgba(255,255,255,0.08)"
-                  : "1px solid rgba(0,0,0,0.08)",
+                width: "44px",
+                height: "44px",
+                borderRadius: "50%",
+                background: "rgba(255,255,255,0.14)",
+                border: "none",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 cursor: "pointer",
-                color: "var(--text-primary)",
+                color: "var(--ce-crema)",
               }}
             >
-              <Menu style={{ width: "20px", height: "20px" }} />
+              <Menu style={{ width: "22px", height: "22px" }} />
             </button>
             <div style={{ minWidth: 0, overflow: "hidden" }}>
               <p
                 style={{
-                  fontSize: "10px",
-                  color: "var(--text-muted)",
-                  fontWeight: 700,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.1em",
+                  fontSize: "13px",
+                  color: "var(--ce-crema)",
+                  fontWeight: 650,
                   margin: "0 0 1px 0",
                   overflow: "hidden",
                   textOverflow: "ellipsis",
@@ -4274,13 +4187,11 @@ export default function Dashboard(props: DashboardProps) {
                 ¡Hola, {username}! 👋
               </p>
               <h1
+                className="ce-display"
                 style={{
-                  fontSize: "19px",
-                  fontWeight: 900,
-                  color: "var(--text-primary)",
+                  fontSize: "25px",
+                  color: "var(--ce-crema)",
                   margin: 0,
-                  letterSpacing: "-0.03em",
-                  lineHeight: 1,
                 }}
               >
                 ¿Qué se te antoja?
@@ -4345,17 +4256,18 @@ export default function Dashboard(props: DashboardProps) {
           <Search
             style={{
               position: "absolute",
-              left: "13px",
+              left: "15px",
               top: "50%",
               transform: "translateY(-50%)",
-              width: "15px",
-              height: "15px",
+              width: "18px",
+              height: "18px",
               color: "var(--text-muted)",
               pointerEvents: "none",
             }}
           />
           <input
             type="text"
+            className="ce-buscador"
             placeholder={tabActiva === "tiendita" ? "Buscar productos de Changui Súper..." : "Buscar negocios o categorías..."}
             value={search}
             onChange={function (e) {
@@ -4364,16 +4276,12 @@ export default function Dashboard(props: DashboardProps) {
             style={{
               width: "100%",
               boxSizing: "border-box",
-              background: isDark
-                ? "rgba(255,255,255,0.05)"
-                : "rgba(0,0,0,0.04)",
-              border: isDark
-                ? "1px solid rgba(255,255,255,0.08)"
-                : "1px solid rgba(0,0,0,0.1)",
-              borderRadius: "14px",
-              padding: "11px 74px 11px 38px",
+              background: "var(--bg-card)",
+              border: "none",
+              borderRadius: "18px",
+              padding: search !== "" ? "14px 82px 14px 42px" : "14px 52px 14px 42px",
               color: "var(--text-primary)",
-              fontSize: "13px",
+              fontSize: "16px",
               outline: "none",
             }}
           />
@@ -4384,7 +4292,7 @@ export default function Dashboard(props: DashboardProps) {
               }}
               style={{
                 position: "absolute",
-                right: "46px",
+                right: "54px",
                 top: "50%",
                 transform: "translateY(-50%)",
                 background: "none",
@@ -4404,14 +4312,16 @@ export default function Dashboard(props: DashboardProps) {
                 setChanguiAbierto(true);
               }}
               title="ChanguiBot IA"
+              aria-label="ChanguiBot IA"
+              className="ce-boton-bot"
               style={{
                 position: "absolute",
                 right: "8px",
                 top: "50%",
                 transform: "translateY(-50%)",
-                width: "32px",
-                height: "32px",
-                borderRadius: "10px",
+                width: "38px",
+                height: "38px",
+                borderRadius: "50%",
                 border: "none",
                 cursor: "pointer",
                 background: "linear-gradient(135deg,#facc15,#f59e0b)",
@@ -4424,17 +4334,17 @@ export default function Dashboard(props: DashboardProps) {
                 lineHeight: 1,
               }}
             >
-              <Icono e="🐒" size={20} />
+              <Icono e="🐒" size={36} />
             </button>
           )}
         </div>
         <div
           style={{
             display: "flex",
-            background: isDark ? "rgba(0,0,0,0.4)" : "rgba(0,0,0,0.05)",
-            borderRadius: "16px",
+            background: isDark ? "rgba(0,0,0,0.45)" : "#FFF6E1",
+            borderRadius: "20px",
             padding: "4px",
-            gap: "4px",
+            gap: "2px",
           }}
         >
           <button
@@ -4881,8 +4791,8 @@ export default function Dashboard(props: DashboardProps) {
         </div>
       )}
 
-      <div style={{ paddingTop: "2px", paddingBottom: "90px" }}>
-        {renderContenido()}
+      <div style={{ marginTop: "-1px", paddingBottom: "90px" }}>
+        <div key={tabActiva} className="ce-pantalla">{renderContenido()}</div>
       </div>
 
       {salsaBusqueda && (
@@ -4901,6 +4811,9 @@ export default function Dashboard(props: DashboardProps) {
       {/* FAB carrito flotante */}
       {totalItems > 0 && !modalCheckout && (
         <button
+          data-carrito
+          aria-label={"Ver carrito, " + totalItems + (totalItems === 1 ? " producto" : " productos")}
+          className="ce-brota"
           onClick={function () {
             setModalCheckout(true);
           }}
@@ -4925,6 +4838,8 @@ export default function Dashboard(props: DashboardProps) {
             style={{ width: "24px", height: "24px", color: "#020617" }}
           />
           <span
+            key={totalItems}
+            className="ce-brota"
             style={{
               position: "absolute",
               top: "-4px",
@@ -5001,6 +4916,7 @@ export default function Dashboard(props: DashboardProps) {
           onPedidoOk={function () {
             props.onUpdateCarritoGlobal([]);
             setModalCheckout(false);
+            setPedidoListo(true);
           }}
           onRemoveItem={function (id) {
             props.onUpdateCarritoGlobal(
@@ -5031,6 +4947,8 @@ export default function Dashboard(props: DashboardProps) {
           }}
         />
       )}
+
+      {pedidoListo && <PedidoConfirmado onCerrar={function () { setPedidoListo(false); }} />}
 
       {/* Bottom Navigation Bar */}
       <div
@@ -5126,9 +5044,9 @@ export default function Dashboard(props: DashboardProps) {
               <Icono e={it.key === "servicios" ? "📇" : it.emoji} size={22} />
               <span
                 style={{
-                  fontSize: "9px",
-                  fontWeight: 800,
-                  letterSpacing: "0.04em",
+                  fontSize: "10.5px",
+                  fontWeight: 750,
+                  letterSpacing: "-0.01em",
                 }}
               >
                 {it.label}

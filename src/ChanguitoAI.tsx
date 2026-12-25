@@ -506,7 +506,7 @@ export default function ChanguitoAI(props: Props) {
           background: 'linear-gradient(135deg,#F59E0B,#F97316)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           fontSize: '22px', boxShadow: '0 4px 12px rgba(245,158,11,0.4)', flexShrink: 0,
-        }}><Icono e="🐒" size={22} /></div>
+        }}><Icono e="🐒" size={42} /></div>
         <div style={{ flex: 1 }}>
           <p style={{ fontSize: '15px', fontWeight: 900, color: 'var(--text-primary)', margin: 0 }}>ChanguiBot IA</p>
           <p style={{
@@ -557,7 +557,7 @@ export default function ChanguitoAI(props: Props) {
                   width: '28px', height: '28px', borderRadius: '50%',
                   background: '#F59E0B', display: 'flex', alignItems: 'center',
                   justifyContent: 'center', fontSize: '14px', flexShrink: 0,
-                }}><Icono e="🐒" size={15} /></div>
+                }}><Icono e="🐒" size={26} /></div>
               )}
               <div style={{
                 maxWidth: '78%', padding: '11px 14px',
@@ -585,7 +585,7 @@ export default function ChanguitoAI(props: Props) {
               width: '28px', height: '28px', borderRadius: '50%',
               background: '#F59E0B', display: 'flex', alignItems: 'center',
               justifyContent: 'center', fontSize: '14px',
-            }}><Icono e="🐒" size={15} /></div>
+            }}><Icono e="🐒" size={26} /></div>
             <div style={{
               padding: '12px 16px', borderRadius: '18px 18px 18px 4px',
               background: isDark ? 'rgba(245,158,11,0.15)' : 'rgba(245,158,11,0.08)',
