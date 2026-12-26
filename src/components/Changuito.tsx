@@ -4,8 +4,8 @@ import { LOGO_SRC, LOGO_SRCSET } from "../brandAssets";
 
 // El logotipo oficial, siempre como imagen completa. Nunca se dibuja en código:
 // solo avanza, se inclina y se mece junto con su sombra.
-export function Changuito(props: { size: number; sinFin?: boolean; quieto?: boolean; alt?: string; style?: React.CSSProperties }) {
-  const clase = "ce-chango" + (props.sinFin ? " ce-sin-fin" : "") + (props.quieto ? " ce-quieto" : "");
+export function Changuito(props: { size: number; sinFin?: boolean; quieto?: boolean; alt?: string; className?: string; style?: React.CSSProperties }) {
+  const clase = "ce-chango" + (props.className ? " " + props.className : "") + (props.sinFin ? " ce-sin-fin" : "") + (props.quieto ? " ce-quieto" : "");
   return (
     <span className={clase} style={{ width: props.size + "px", height: props.size + "px", ...props.style }}>
       <img src={LOGO_SRC} srcSet={LOGO_SRCSET} sizes={props.size + "px"} width={props.size} height={props.size} alt={props.alt ?? ""} decoding="async" />
@@ -31,7 +31,7 @@ export function Portada(props: { etiqueta: string; titulo: string; texto: string
   return (
     <Escena style={{ padding: "14px 20px 58px", minHeight: "232px", borderRadius: "0 0 32px 32px" }}>
       <div style={{ position: "relative", zIndex: 1, width: "56%" }}>
-        <p style={{ margin: 0, fontSize: "11px", fontWeight: 800, color: "#FFDF69" }}>{props.etiqueta}</p>
+        <p style={{ margin: 0, fontSize: "14px", fontWeight: 800, color: "var(--ce-etiqueta, #FFF6E1)" }}>{props.etiqueta}</p>
         <Titulo className="ce-display" style={{ margin: "6px 0 8px", fontSize: "clamp(34px, 10.6vw, 44px)", lineHeight: 0.95, overflowWrap: "normal" }}>{props.titulo}</Titulo>
         <p style={{ margin: 0, fontSize: "14px", lineHeight: 1.45, color: "var(--ce-crema)", opacity: 0.94 }}>{props.texto}</p>
       </div>

@@ -1,6 +1,7 @@
 /* DO NOT TRANSLATE THIS FILE */
 import React from 'react';
-import { WifiOff, RefreshCw } from 'lucide-react';
+import { RefreshCw, WifiOff } from 'lucide-react';
+import { Changuito } from './Changuito';
 
 interface ErrorConexionProps {
   mensaje?: string;
@@ -9,71 +10,15 @@ interface ErrorConexionProps {
 
 export default function ErrorConexion(props: ErrorConexionProps) {
   const mensaje = props.mensaje ?? 'No se pudo conectar con el servidor.';
-
   return (
-    <div style={{
-      minHeight: '100vh',
-      background: '#020617',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: '24px',
-      fontFamily: 'system-ui, sans-serif',
-    }}>
-      <div style={{
-        background: '#0f172a',
-        border: '1px solid rgba(248,113,113,0.25)',
-        borderRadius: '24px',
-        padding: '40px 32px',
-        maxWidth: '360px',
-        width: '100%',
-        textAlign: 'center',
-        boxShadow: '0 24px 64px rgba(0,0,0,0.5)',
-      }}>
-
-        <div style={{
-          width: '64px', height: '64px', borderRadius: '20px',
-          background: 'rgba(248,113,113,0.1)', border: '1px solid rgba(248,113,113,0.2)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          margin: '0 auto 20px',
-        }}>
-          <WifiOff style={{ width: '28px', height: '28px', color: '#f87171' }} />
-        </div>
-
-        <p style={{
-          fontSize: '10px', letterSpacing: '0.35em', textTransform: 'uppercase',
-          color: 'rgba(255,255,255,0.25)', fontWeight: 700, margin: '0 0 8px 0',
-        }}>
-          Error de Conexión
-        </p>
-
-        <h2 style={{
-          fontSize: '18px', fontWeight: 900, color: '#f87171',
-          margin: '0 0 12px 0', letterSpacing: '-0.02em',
-        }}>
-          Sin conexión
-        </h2>
-
-        <p style={{
-          fontSize: '13px', color: 'rgba(255,255,255,0.4)',
-          lineHeight: 1.6, margin: '0 0 28px 0',
-        }}>
-          {mensaje}
-        </p>
-
+    <div role="alert" style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', padding: '24px', background: 'var(--bg-base)', color: 'var(--text-primary)', fontFamily: 'var(--ce-texto)' }}>
+      <div style={{ width: '100%', maxWidth: '340px', textAlign: 'center' }}>
+        <div style={{ display: 'grid', placeItems: 'center', marginBottom: '18px' }}><Changuito size={200} alt="Changuito Express" /></div>
+        <h2 className="ce-display" style={{ fontSize: '34px' }}>Sin conexión</h2>
+        <p style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '9px', margin: '12px 0 22px', fontSize: '16px', lineHeight: 1.45, color: 'var(--text-secondary)' }}><WifiOff size={20} aria-hidden="true" style={{ flexShrink: 0, color: 'var(--tinta-roja)' }} />{mensaje}</p>
         {props.onReintentar && (
-          <button
-            onClick={props.onReintentar}
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: '8px',
-              background: '#facc15', color: '#020617', fontWeight: 900,
-              fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.1em',
-              padding: '12px 24px', borderRadius: '12px', border: 'none',
-              cursor: 'pointer', boxShadow: '0 4px 16px rgba(250,204,21,0.25)',
-            }}
-          >
-            <RefreshCw style={{ width: '14px', height: '14px' }} />
-            Reintentar
+          <button type="button" className="ce-press" onClick={props.onReintentar} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '9px', minHeight: '54px', minWidth: '210px', borderRadius: '18px', background: 'var(--boton-verde)', color: '#ffffff', fontSize: '17px', fontWeight: 800 }}>
+            <RefreshCw size={19} aria-hidden="true" /> Reintentar
           </button>
         )}
       </div>

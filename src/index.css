@@ -9,18 +9,29 @@
   --bg-card:          #ffffff;
   --bg-card-hover:    #f5f5f5;
   --bg-nav:           rgba(255,255,255,0.95);
-  --text-primary:     #14291f;
+  --text-primary:     #14231B;
   --text-secondary:   #50645c;
-  --text-muted:       #687970;
+  --text-muted:       #5C6B63;
   --text-inverse:     #ffffff;
-  --color-yellow:     #F4B400;
-  --color-yellow-dim: rgba(250,204,21,0.15);
-  --color-red:        #E53935;
-  --color-red-dim:    rgba(239,68,68,0.15);
-  --color-green:      #16A34A;
-  --color-green-dim:  rgba(34,197,94,0.15);
-  --color-blue:       #2563EB;
-  --color-blue-dim:   rgba(59,130,246,0.15);
+  --color-yellow:     #FED711;
+  --color-yellow-dim: rgba(254,215,17,0.20);
+  --color-red:        #F90109;
+  --color-red-dim:    rgba(249,1,9,0.10);
+  --color-green:      #039D36;
+  --color-green-dim:  rgba(3,157,54,0.12);
+  --color-blue:       #015AB4;
+  --color-blue-dim:   rgba(1,90,180,0.11);
+  /* Los colores de marca van en fondos, bandas e íconos grandes.
+     Como letra o ícono chico se usan estas variantes legibles (4.5:1 o más). */
+  --tinta-amarilla:   #14231B;
+  --tinta-verde:      #07792C;
+  --tinta-roja:       #D9000D;
+  --tinta-azul:       #015AB4;
+  /* Botones con letra blanca, en modo claro y oscuro. */
+  --boton-verde:      #07792C;
+  --boton-rojo:       #D9000D;
+  --boton-azul:       #015AB4;
+  --ce-texto: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --border-subtle:    rgba(0,0,0,0.08);
   --border-medium:    rgba(0,0,0,0.14);
   --shadow-card:      0 2px 12px rgba(0,0,0,0.08);
@@ -45,23 +56,27 @@
   --text-secondary:   #d0d3e0;
   --text-muted:       #a5a9b9;
   --text-inverse:     #050507;
-  --color-yellow:     #ffe632;
-  --color-yellow-dim: rgba(255,230,50,0.16);
-  --color-red:        #ff3b61;
-  --color-red-dim:    rgba(255,59,97,0.15);
-  --color-green:      #4dff88;
-  --color-green-dim:  rgba(77,255,136,0.14);
-  --color-blue:       #38d9ff;
-  --color-blue-dim:   rgba(56,217,255,0.14);
-  --border-subtle:    rgba(77,255,136,0.15);
-  --border-medium:    rgba(56,217,255,0.30);
-  --shadow-card:      0 0 0 1px rgba(77,255,136,0.08), 0 0 18px rgba(56,217,255,0.08), 0 2px 16px rgba(0,0,0,0.75);
-  --shadow-float:     0 0 20px rgba(77,255,136,0.16), 0 0 34px rgba(56,217,255,0.12), 0 10px 40px rgba(0,0,0,0.9);
-  --neon-tl: #4dff88;
-  --neon-tr: #ffe632;
-  --neon-bl: #38d9ff;
-  --neon-br: #ff3b61;
+  --color-yellow:     #FED711;
+  --color-yellow-dim: rgba(254,215,17,0.16);
+  --color-red:        #FF5A60;
+  --color-red-dim:    rgba(255,90,96,0.16);
+  --color-green:      #2FC463;
+  --color-green-dim:  rgba(47,196,99,0.16);
+  --color-blue:       #5AA7F5;
+  --color-blue-dim:   rgba(90,167,245,0.16);
+  --border-subtle:    rgba(255,255,255,0.10);
+  --border-medium:    rgba(255,255,255,0.22);
+  --shadow-card:      0 0 0 1px rgba(255,255,255,0.04), 0 2px 16px rgba(0,0,0,0.75);
+  --shadow-float:     0 0 0 1px rgba(255,255,255,0.06), 0 10px 40px rgba(0,0,0,0.9);
+  --neon-tl: #2FC463;
+  --neon-tr: #FED711;
+  --neon-bl: #5AA7F5;
+  --neon-br: #FF5A60;
   --neon-size: 120px;
+  --tinta-amarilla:   #FED711;
+  --tinta-verde:      #2FC463;
+  --tinta-roja:       #FF5A60;
+  --tinta-azul:       #5AA7F5;
 }
 
 /* ═══════════════════════════════════════
@@ -80,7 +95,7 @@ html {
 }
 
 body {
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family: var(--ce-texto);
   background-color: var(--bg-base);
   color: var(--text-primary);
   min-height: 100vh;
@@ -111,7 +126,7 @@ img { display: block; max-width: 100%; }
 }
 
 [data-theme="dark"] .brand-stripe {
-  box-shadow: 0 0 14px rgba(56,217,255,0.32), 0 0 24px rgba(255,59,97,0.16);
+  box-shadow: none;
 }
 
 button:focus-visible, a:focus-visible {
@@ -203,7 +218,7 @@ button:focus-visible, a:focus-visible {
 }
 
 body {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--ce-texto);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;

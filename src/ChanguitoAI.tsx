@@ -510,7 +510,7 @@ export default function ChanguitoAI(props: Props) {
         <div style={{ flex: 1 }}>
           <p style={{ fontSize: '15px', fontWeight: 900, color: 'var(--text-primary)', margin: 0 }}>ChanguiBot IA</p>
           <p style={{
-            fontSize: '10px', fontWeight: 700, textTransform: 'uppercase',
+            fontSize: '14px', fontWeight: 700, textTransform: 'uppercase',
             letterSpacing: '0.1em', margin: 0,
             color: cargando ? '#F59E0B' : 'var(--text-muted)',
           }}>
@@ -519,7 +519,7 @@ export default function ChanguitoAI(props: Props) {
         </div>
         <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
           <div style={{
-            padding: '4px 10px', borderRadius: '20px', fontSize: '10px', fontWeight: 800,
+            padding: '4px 10px', borderRadius: '20px', fontSize: '14px', fontWeight: 800,
             background: 'rgba(245,158,11,0.12)', color: '#F59E0B',
             border: '1px solid rgba(245,158,11,0.25)',
           }}>
@@ -568,11 +568,11 @@ export default function ChanguitoAI(props: Props) {
                 border: esBot ? '1px solid rgba(245,158,11,0.25)' : 'none',
               }}>
                 <p style={{
-                  fontSize: '13px',
+                  fontSize: '14px',
                   color: esBot ? 'var(--text-primary)' : '#FFFFFF',
                   margin: '0 0 4px 0', lineHeight: 1.5, whiteSpace: 'pre-wrap',
                 }}>{m.texto}</p>
-                <p style={{ fontSize: '9px', color: esBot ? 'var(--text-muted)' : 'rgba(255,255,255,0.7)', margin: 0 }}>{m.hora}</p>
+                <p style={{ fontSize: '14px', color: esBot ? 'var(--text-muted)' : 'rgba(255,255,255,0.7)', margin: 0 }}>{m.hora}</p>
               </div>
             </div>
           );
@@ -622,7 +622,7 @@ export default function ChanguitoAI(props: Props) {
               flex: 1, padding: '12px 14px', borderRadius: '14px',
               border: '1px solid rgba(245,158,11,0.25)',
               background: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)',
-              color: 'var(--text-primary)', fontSize: '13px', outline: 'none',
+              color: 'var(--text-primary)', fontSize: '14px', outline: 'none',
             }}
           />
           <button
@@ -643,7 +643,7 @@ export default function ChanguitoAI(props: Props) {
           </button>
         </div>
         <p style={{
-          fontSize: '9px', color: 'var(--text-muted)', textAlign: 'center',
+          fontSize: '14px', color: 'var(--text-muted)', textAlign: 'center',
           margin: '8px 0 0 0', letterSpacing: '0.08em', textTransform: 'uppercase',
         }}>
           <Icono e="🐒" size={12} style={{ marginRight: "5px", verticalAlign: "-2px" }} />CHANGUIBOT IA · ASISTENTE INTELIGENTE

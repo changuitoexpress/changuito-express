@@ -543,7 +543,7 @@ it("keeps the wallet summary hidden after each query failure and restores it on 
   await page.getByText("¡Ya tienes envío gratis disponible!", { exact: true }).waitFor();
   await page.getByText("10/10 pedidos", { exact: true }).waitFor();
 
-  await page.getByRole("button", { name: "📦 Pedidos" }).click();
+  await page.getByRole("button", { name: "Pedidos", exact: true }).click();
   await page.getByText("Pedidos 1–50 de 125", { exact: true }).waitFor();
   await page.getByText("Fixture Store 0", { exact: true }).waitFor();
   await page.getByText("Fixture Store 49", { exact: true }).waitFor();
@@ -574,7 +574,7 @@ it("keeps the wallet summary hidden after each query failure and restores it on 
   await page.getByText("Pedidos 51–100 de 125", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Pedidos más recientes" }).click();
   await page.getByText("Pedidos 1–50 de 125", { exact: true }).waitFor();
-  await page.getByRole("button", { name: "💰 Saldo" }).click();
+  await page.getByRole("button", { name: "Saldo", exact: true }).click();
   await page.getByText("$10,050", { exact: true }).waitFor();
   assert.ok(
     orderQueries.some(function(query) {
@@ -676,7 +676,7 @@ it("keeps the wallet summary hidden after each query failure and restores it on 
   ];
   await page.locator("button").first().click();
   await page.getByRole("heading", { name: "¿Qué se te antoja?" }).waitFor();
-  await page.getByRole("button", { name: "🍽️ Restaurantes" }).first().click();
+  await page.getByRole("button", { name: "Restaurantes" }).first().click();
   await page.getByText("5 de cada 10", { exact: true }).waitFor();
   await page.getByText("50%", { exact: true }).waitFor();
   assert.ok(

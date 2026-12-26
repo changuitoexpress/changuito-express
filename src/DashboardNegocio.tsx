@@ -1,4 +1,5 @@
 /* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
+import { enlaceWhatsApp, MENSAJE_ACCESO_NEGOCIO } from "./enlaceWhatsApp";
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   ArrowLeft, RefreshCw, WifiOff, Plus, Trash2, Edit3,
@@ -290,8 +291,8 @@ export default function DashboardNegocio(props: Props) {
         <WifiOff style={{ width:'40px', height:'40px', color:'var(--text-muted)', marginBottom:'16px' }} />
         <p style={{ fontSize:'15px', fontWeight:800, margin:'0 0 8px 0' }}>Acceso restringido</p>
         <p style={{ fontSize:'13px', color:'var(--text-muted)', margin:'0 0 20px 0', maxWidth:'300px' }}>Tu cuenta no está vinculada a ningún negocio.</p>
-        <a href="https://wa.me/522223339999?text=Quiero%20acceso%20al%20dashboard%20de%20mi%20negocio"
-          style={{ padding:'12px 24px', borderRadius:'14px', background:'#25D366', color:'white', fontWeight:800, fontSize:'13px', textDecoration:'none' }}>
+        <a href={enlaceWhatsApp("522223339999", MENSAJE_ACCESO_NEGOCIO)}
+          style={{ padding:'12px 24px', borderRadius:'14px', background:'var(--boton-verde)', color:'white', fontWeight:800, fontSize:'13px', textDecoration:'none' }}>
           💬 Contactar Changuito
         </a>
         <button onClick={props.onVolver} style={{ padding:'10px 20px', borderRadius:'12px', background:'var(--border-subtle)', border:'none', color:'var(--text-muted)', fontSize:'13px', cursor:'pointer' }}>
@@ -308,8 +309,8 @@ export default function DashboardNegocio(props: Props) {
         <WifiOff style={{ width:'40px', height:'40px', color:'var(--text-muted)', marginBottom:'16px' }} />
         <p style={{ fontSize:'15px', fontWeight:800, color:'var(--text-primary)', marginBottom:'8px' }}>Sin acceso</p>
         <p style={{ fontSize:'13px', color:'var(--text-muted)', marginBottom:'20px', maxWidth:'300px' }}>{error}</p>
-        <a href="https://wa.me/522223339999?text=Quiero%20acceso%20al%20dashboard%20de%20mi%20negocio"
-          style={{ padding:'12px 24px', borderRadius:'14px', background:'#25D366', color:'white', fontWeight:800, fontSize:'13px', textDecoration:'none' }}>
+        <a href={enlaceWhatsApp("522223339999", MENSAJE_ACCESO_NEGOCIO)}
+          style={{ padding:'12px 24px', borderRadius:'14px', background:'var(--boton-verde)', color:'white', fontWeight:800, fontSize:'13px', textDecoration:'none' }}>
           💬 Contactar Changuito
         </a>
         <button onClick={props.onVolver} style={{ marginTop:'12px', padding:'10px 20px', borderRadius:'12px', background:'var(--border-subtle)', border:'none', color:'var(--text-muted)', fontSize:'13px', cursor:'pointer' }}>
@@ -330,14 +331,14 @@ export default function DashboardNegocio(props: Props) {
               <ArrowLeft style={{ width:'18px', height:'18px', color:'var(--text-primary)' }} />
             </button>
             <div>
-              <p style={{ fontSize:'10px', color:'var(--color-yellow)', fontWeight:900, textTransform:'uppercase', letterSpacing:'0.12em', margin:0 }}>🏪 Mi Negocio</p>
+              <p style={{ fontSize:'10px', color:'var(--tinta-amarilla)', fontWeight:900, textTransform:'uppercase', letterSpacing:'0.12em', margin:0 }}>🏪 Mi Negocio</p>
               <h1 style={{ fontSize:'17px', fontWeight:900, color:'var(--text-primary)', margin:0, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', maxWidth:'180px' }}>{merchant?.name}</h1>
             </div>
           </div>
           <div style={{ display:'flex', gap:'8px', alignItems:'center' }}>
             {/* Toggle abierto/cerrado */}
             <button onClick={toggleAbierto}
-              style={{ display:'flex', alignItems:'center', gap:'6px', padding:'7px 12px', borderRadius:'10px', border:'none', background:merchant?.is_open?'var(--color-green-dim)':'var(--color-red-dim)', color:merchant?.is_open?'var(--color-green)':'var(--color-red)', fontSize:'11px', fontWeight:800, cursor:'pointer' }}>
+              style={{ display:'flex', alignItems:'center', gap:'6px', padding:'7px 12px', borderRadius:'10px', border:'none', background:merchant?.is_open?'var(--color-green-dim)':'var(--color-red-dim)', color:merchant?.is_open?'var(--tinta-verde)':'var(--tinta-roja)', fontSize:'11px', fontWeight:800, cursor:'pointer' }}>
               {merchant?.is_open
                 ? <><ToggleRight style={{ width:'14px', height:'14px' }} /> Abierto</>
                 : <><ToggleLeft style={{ width:'14px', height:'14px' }} /> Cerrado</>
@@ -369,7 +370,7 @@ export default function DashboardNegocio(props: Props) {
 
         {error && (
           <div style={{ padding:'10px 14px', borderRadius:'12px', background:'var(--color-red-dim)', border:'1px solid rgba(239,68,68,0.3)', marginBottom:'14px' }}>
-            <p style={{ fontSize:'12px', color:'var(--color-red)', margin:0 }}>{error}</p>
+            <p style={{ fontSize:'12px', color:'var(--tinta-roja)', margin:0 }}>{error}</p>
           </div>
         )}
 
@@ -387,9 +388,9 @@ export default function DashboardNegocio(props: Props) {
             {/* Stats rápidos */}
             <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:'10px', marginBottom:'20px' }}>
               {[
-                { label:'Calificación', value:'★ ' + (merchant.rating ?? 4.5).toFixed(1), color:'var(--color-yellow)' },
+                { label:'Calificación', value:'★ ' + (merchant.rating ?? 4.5).toFixed(1), color:'var(--tinta-amarilla)' },
                 { label:'Entrega', value:merchant.delivery_time ?? '—', color:'var(--text-primary)' },
-                { label:'Productos', value:String(productos.length), color:'var(--color-green)' },
+                { label:'Productos', value:String(productos.length), color:'var(--tinta-verde)' },
               ].map(function(s){
                 return (
                   <div key={s.label} style={{ padding:'12px', borderRadius:'14px', background:'var(--bg-card)', border:'1px solid var(--border-subtle)', textAlign:'center' }}>
@@ -405,12 +406,12 @@ export default function DashboardNegocio(props: Props) {
               <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'16px' }}>
                 <p style={{ fontSize:'14px', fontWeight:800, color:'var(--text-primary)', margin:0 }}>Información del negocio</p>
                 {!editandoInfo
-                  ? <button onClick={function(){ setEditInfo(true); }} style={{ display:'flex', alignItems:'center', gap:'5px', padding:'7px 12px', borderRadius:'10px', background:'var(--color-yellow-dim)', border:'1px solid rgba(250,204,21,0.3)', color:'var(--color-yellow)', fontSize:'12px', fontWeight:700, cursor:'pointer' }}>
+                  ? <button onClick={function(){ setEditInfo(true); }} style={{ display:'flex', alignItems:'center', gap:'5px', padding:'7px 12px', borderRadius:'10px', background:'var(--color-yellow-dim)', border:'1px solid rgba(250,204,21,0.3)', color:'var(--tinta-amarilla)', fontSize:'12px', fontWeight:700, cursor:'pointer' }}>
                       <Edit3 style={{ width:'12px', height:'12px' }} /> Editar
                     </button>
                   : <div style={{ display:'flex', gap:'8px' }}>
                       <button onClick={function(){ setEditInfo(false); }} style={{ padding:'7px 12px', borderRadius:'10px', background:'var(--border-subtle)', border:'none', color:'var(--text-muted)', fontSize:'12px', cursor:'pointer' }}>Cancelar</button>
-                      <button onClick={guardarInfo} disabled={guardando} style={{ display:'flex', alignItems:'center', gap:'5px', padding:'7px 12px', borderRadius:'10px', background:'var(--color-green)', border:'none', color:'white', fontSize:'12px', fontWeight:700, cursor:'pointer' }}>
+                      <button onClick={guardarInfo} disabled={guardando} style={{ display:'flex', alignItems:'center', gap:'5px', padding:'7px 12px', borderRadius:'10px', background:'var(--boton-verde)', border:'none', color:'white', fontSize:'12px', fontWeight:700, cursor:'pointer' }}>
                         {guardando ? <span className="spinner" style={{ width:'12px', height:'12px', borderWidth:'1.5px' }} /> : <Check style={{ width:'12px', height:'12px' }} />}
                         Guardar
                       </button>
@@ -445,7 +446,7 @@ export default function DashboardNegocio(props: Props) {
             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'16px' }}>
               <p style={{ fontSize:'14px', fontWeight:800, color:'var(--text-primary)', margin:0 }}>{productos.length} productos</p>
               <button onClick={function(){ setModalProd({ is_available:true }); }}
-                style={{ display:'flex', alignItems:'center', gap:'6px', padding:'9px 14px', borderRadius:'12px', background:'var(--color-green)', border:'none', color:'white', fontSize:'12px', fontWeight:800, cursor:'pointer', boxShadow:'0 4px 12px rgba(34,197,94,0.3)' }}>
+                style={{ display:'flex', alignItems:'center', gap:'6px', padding:'9px 14px', borderRadius:'12px', background:'var(--boton-verde)', border:'none', color:'white', fontSize:'12px', fontWeight:800, cursor:'pointer', boxShadow:'0 4px 12px rgba(34,197,94,0.3)' }}>
                 <Plus style={{ width:'14px', height:'14px' }} /> Nuevo producto
               </button>
             </div>
@@ -482,26 +483,26 @@ export default function DashboardNegocio(props: Props) {
                             </div>
                             <div style={{ flex:1, minWidth:0 }}>
                               <p style={{ fontSize:'13px', fontWeight:800, color:'var(--text-primary)', margin:'0 0 2px 0', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{prod.name}</p>
-                              <p style={{ fontSize:'14px', fontWeight:900, color:'var(--color-yellow)', margin:0 }}>${prod.price.toFixed(2)}</p>
+                              <p style={{ fontSize:'14px', fontWeight:900, color:'var(--tinta-amarilla)', margin:0 }}>${prod.price.toFixed(2)}</p>
                             </div>
                             <div style={{ display:'flex', gap:'6px', flexShrink:0 }}>
                               {/* Toggle disponible */}
                               <button onClick={function(){ toggleProducto(prod); }}
                                 style={{ width:'32px', height:'32px', borderRadius:'10px', background:prod.is_available?'var(--color-green-dim)':'var(--color-red-dim)', border:'none', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
                                 {prod.is_available
-                                  ? <ToggleRight style={{ width:'15px', height:'15px', color:'var(--color-green)' }} />
-                                  : <ToggleLeft style={{ width:'15px', height:'15px', color:'var(--color-red)' }} />
+                                  ? <ToggleRight style={{ width:'15px', height:'15px', color:'var(--tinta-verde)' }} />
+                                  : <ToggleLeft style={{ width:'15px', height:'15px', color:'var(--tinta-roja)' }} />
                                 }
                               </button>
                               {/* Editar */}
                               <button onClick={function(){ setModalProd({ ...prod }); }}
                                 style={{ width:'32px', height:'32px', borderRadius:'10px', background:'var(--color-yellow-dim)', border:'none', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
-                                <Edit3 style={{ width:'14px', height:'14px', color:'var(--color-yellow)' }} />
+                                <Edit3 style={{ width:'14px', height:'14px', color:'var(--tinta-amarilla)' }} />
                               </button>
                               {/* Eliminar */}
                               <button onClick={function(){ eliminarProducto(prod.id); }}
                                 style={{ width:'32px', height:'32px', borderRadius:'10px', background:'var(--color-red-dim)', border:'none', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
-                                <Trash2 style={{ width:'14px', height:'14px', color:'var(--color-red)' }} />
+                                <Trash2 style={{ width:'14px', height:'14px', color:'var(--tinta-roja)' }} />
                               </button>
                             </div>
                           </div>
@@ -558,9 +559,9 @@ export default function DashboardNegocio(props: Props) {
                 Disponible para ordenar
               </label>
             </div>
-            {error && <p style={{ fontSize:'12px', color:'var(--color-red)', margin:'12px 0 0 0' }}>{error}</p>}
+            {error && <p style={{ fontSize:'12px', color:'var(--tinta-roja)', margin:'12px 0 0 0' }}>{error}</p>}
             <button onClick={guardarProducto} disabled={guardando}
-              style={{ width:'100%', marginTop:'20px', background:guardando?'rgba(34,197,94,0.5)':'var(--color-green)', color:'white', fontWeight:900, fontSize:'14px', padding:'15px', borderRadius:'14px', border:'none', cursor:guardando?'not-allowed':'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:'8px' }}>
+              style={{ width:'100%', marginTop:'20px', background:guardando?'rgba(34,197,94,0.5)':'var(--boton-verde)', color:'white', fontWeight:900, fontSize:'14px', padding:'15px', borderRadius:'14px', border:'none', cursor:guardando?'not-allowed':'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:'8px' }}>
               {guardando ? <span className="spinner" style={{ width:'16px', height:'16px', borderWidth:'2px' }} /> : <Check style={{ width:'16px', height:'16px' }} />}
               {modalProducto.id ? 'Guardar cambios' : 'Agregar producto'}
             </button>
@@ -606,10 +607,10 @@ function StatsTab(props: { merchantId: string; merchantName: string; isDark: boo
     <div>
       <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'12px', marginBottom:'20px' }}>
         {[
-          { emoji:'💰', label:'Ventas totales',  value:'$' + totalVentas.toLocaleString('es-MX'), color:'var(--color-yellow)' },
-          { emoji:'📦', label:'Pedidos hoy',      value:String(pedidosHoy), color:'var(--color-green)' },
+          { emoji:'💰', label:'Ventas totales',  value:'$' + totalVentas.toLocaleString('es-MX'), color:'var(--tinta-amarilla)' },
+          { emoji:'📦', label:'Pedidos hoy',      value:String(pedidosHoy), color:'var(--tinta-verde)' },
           { emoji:'🧾', label:'Total pedidos',    value:String(pedidos.length), color:'var(--text-primary)' },
-          { emoji:'⏳', label:'Pendientes',       value:String(pedidos.filter(function(p){ return p.estatus==='pendiente'; }).length), color:'var(--color-red)' },
+          { emoji:'⏳', label:'Pendientes',       value:String(pedidos.filter(function(p){ return p.estatus==='pendiente'; }).length), color:'var(--tinta-roja)' },
         ].map(function(s){
           return (
             <div key={s.label} style={{ padding:'16px', borderRadius:'16px', background:'var(--bg-card)', border:'1px solid var(--border-subtle)', textAlign:'center' }}>
@@ -636,7 +637,7 @@ function StatsTab(props: { merchantId: string; merchantName: string; isDark: boo
               <p style={{ fontSize:'10px', color:'var(--text-muted)', margin:0 }}>{label}</p>
             </div>
             <div style={{ textAlign:'right', flexShrink:0 }}>
-              <p style={{ fontSize:'14px', fontWeight:900, color:'var(--color-yellow)', margin:'0 0 3px 0' }}>${(p.total_pagar ?? 0).toFixed(0)}</p>
+              <p style={{ fontSize:'14px', fontWeight:900, color:'var(--tinta-amarilla)', margin:'0 0 3px 0' }}>${(p.total_pagar ?? 0).toFixed(0)}</p>
               <span style={{ fontSize:'9px', fontWeight:800, padding:'2px 7px', borderRadius:'8px', background:'rgba(255,255,255,0.06)', color:colorEstatus[p.estatus] ?? 'var(--text-muted)', textTransform:'uppercase' }}>{p.estatus}</span>
             </div>
           </div>
