@@ -1778,7 +1778,7 @@ it("recovers an existing account profile and returns to sign-in after retry", as
     "The browser should begin without a preloaded authenticated session.",
   );
   const recoveryAction = page.getByRole("button", {
-    name: "¿Confirmaste tu email y te falta el perfil? Completalo acá",
+    name: "¿Confirmaste tu correo y te falta el perfil? Complétalo aquí",
   });
   await recoveryAction.waitFor({ state: "visible" });
   let recoveryActionFocused = false;
@@ -1786,7 +1786,7 @@ it("recovers an existing account profile and returns to sign-in after retry", as
     const focusedText = await page.evaluate(function () {
       return document.activeElement?.textContent?.trim() ?? "";
     });
-    if (focusedText === "¿Confirmaste tu email y te falta el perfil? Completalo acá") {
+    if (focusedText === "¿Confirmaste tu correo y te falta el perfil? Complétalo aquí") {
       recoveryActionFocused = true;
       break;
     }
@@ -1800,7 +1800,7 @@ it("recovers an existing account profile and returns to sign-in after retry", as
   await page.keyboard.press("Enter");
 
   await page.getByText(
-    "Confirmá tu email y completá estos datos para guardar tu perfil en la cuenta existente.",
+    "Confirma tu correo y completa estos datos para guardar tu perfil en la cuenta existente.",
   ).waitFor();
   let nameFieldFocused = false;
   for (let tab = 0; tab < 16; tab += 1) {
@@ -1832,7 +1832,7 @@ it("recovers an existing account profile and returns to sign-in after retry", as
   await page.getByText("Invalid login credentials", { exact: true }).waitFor();
   await page
     .getByText(
-      "Confirmá tu email y completá estos datos para guardar tu perfil en la cuenta existente.",
+      "Confirma tu correo y completa estos datos para guardar tu perfil en la cuenta existente.",
       { exact: true },
     )
     .waitFor();
@@ -1910,7 +1910,7 @@ it("recovers an existing account profile and returns to sign-in after retry", as
     .waitFor();
   await page.getByRole("button", { name: "Entrar a la App" }).waitFor();
   await page.getByRole("button", {
-    name: "¿Confirmaste tu email y te falta el perfil? Completalo acá",
+    name: "¿Confirmaste tu correo y te falta el perfil? Complétalo aquí",
   }).waitFor();
 
   assert.equal(signInAttempts, 3, "Recovery should retry sign-in for the existing account.");

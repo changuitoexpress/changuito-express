@@ -133,7 +133,7 @@ export function Icono(props: IconProps & { e?: string | null }) {
 export function IconoFicha(props: { e?: string | null; size?: number; color?: string; fondo?: string; icono?: number }) {
   const size = props.size ?? 52;
   return (
-    <span aria-hidden="true" style={{ width: size + "px", height: size + "px", borderRadius: "50%", display: "grid", placeItems: "center", color: props.color ?? "var(--color-green)", background: props.fondo ?? "var(--color-green-dim)" }}>
+    <span aria-hidden="true" style={{ width: size + "px", height: size + "px", borderRadius: "50%", display: "grid", placeItems: "center", color: props.color ?? "var(--tinta-verde)", background: props.fondo ?? "var(--color-green-dim)" }}>
       <Icono e={props.e} size={props.icono ?? Math.round(size * 0.46)} />
     </span>
   );

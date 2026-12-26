@@ -1,0 +1,87 @@
+/* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
+/* Las secciones de Changuito: misma estructura, un color y un ambiente por sección. */
+.mu { --mu: #07792C; --mu-vivo: #039D36; --mu-sombra: #055E22; --mu-tinta: #ffffff; --mu-boton: var(--boton-verde); --mu-dim: var(--color-green-dim); --mu-letra: var(--tinta-verde); min-height: 100vh; max-width: 480px; margin: 0 auto; background: var(--bg-base); color: var(--text-primary); font-family: var(--ce-texto); }
+.mu-toldo, .mu-guia { --mu: #015AB4; --mu-vivo: #1273D2; --mu-sombra: #01458B; --mu-boton: var(--boton-azul); --mu-dim: var(--color-blue-dim); --mu-letra: var(--tinta-azul); }
+.mu-camino { --mu: #D9000D; --mu-vivo: #F90109; --mu-sombra: #A8000A; --mu-boton: var(--boton-rojo); --mu-dim: var(--color-red-dim); --mu-letra: var(--tinta-roja); }
+.mu-cartera { --mu: #FED711; --mu-vivo: #FFE660; --mu-tinta: #14231B; }
+[data-theme="dark"] .mu { --mu: #06441B; --mu-vivo: #07792C; }
+[data-theme="dark"] :is(.mu-toldo, .mu-guia) { --mu: #00305F; --mu-vivo: #014B95; }
+[data-theme="dark"] .mu-camino { --mu: #7E0008; --mu-vivo: #A8000A; }
+[data-theme="dark"] .mu-cartera { --mu: #2E2600; --mu-vivo: #574900; --mu-tinta: #FED711; }
+.mu-cab { position: relative; isolation: isolate; overflow: hidden; min-height: 212px; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 0; background: var(--mu); color: var(--mu-tinta); }
+.mu-cab::before { content: ""; position: absolute; z-index: -2; right: -70px; bottom: -70px; width: 270px; height: 270px; border-radius: 50%; background: var(--mu-vivo); }
+.mu-barra { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mu-volver { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 15px; color: inherit; box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 42%, transparent); }
+.mu-cab :focus-visible { outline-color: currentColor; }
+.mu-cab h1 { max-width: 58%; margin: 12px 0 8px; font-family: var(--ce-display); font-weight: 400; font-size: clamp(32px, 10vw, 42px); line-height: .96; overflow-wrap: normal; }
+.mu-cab p { max-width: 58%; font-size: 15px; line-height: 1.4; padding-bottom: 66px; text-wrap: balance; }
+.mu-dibujo { position: absolute; z-index: -1; right: 6px; bottom: 26px; width: min(42%, 176px); height: auto; }
+.mu-borde { position: absolute; left: 0; right: 0; bottom: 0; display: block; }
+/* Shopping: cartón corrugado con cinta */
+.mu-carton .mu-borde { height: 30px; background: linear-gradient(#0000 0 0), repeating-linear-gradient(90deg, #B98546 0 3px, #D3A263 3px 9px); border-top: 5px solid #E4BD84; border-bottom: 5px solid #B07B3C; }
+/* Bazar: el toldo amarillo del puesto */
+.mu-toldo .mu-borde { height: 42px; background: repeating-linear-gradient(90deg, #FED711 0 40px, #FFFDF2 40px 80px); -webkit-mask: linear-gradient(#000 0 0) top/100% 22px no-repeat, radial-gradient(circle at 50% 0, #000 19.5px, transparent 20px) 0 22px/40px 20px repeat-x; mask: linear-gradient(#000 0 0) top/100% 22px no-repeat, radial-gradient(circle at 50% 0, #000 19.5px, transparent 20px) 0 22px/40px 20px repeat-x; }
+.mu-toldo .mu-cab { padding-bottom: 0; background: linear-gradient(var(--mu) calc(100% - 20px), var(--bg-base) 0); }
+.mu-toldo .mu-cab::before { clip-path: inset(0 0 90px 0); }
+.mu-toldo .mu-dibujo { bottom: 42px; }
+/* Directorio: las pestañas de la guía */
+.mu-guia .mu-borde { height: 18px; background: linear-gradient(90deg, #039D36 0 25%, #FED711 25% 50%, #F90109 50% 75%, #14231B 75%); }
+.mu-cartera .mu-borde { height: 12px; background: #07792C; } .mu-cartera .mu-dibujo { bottom: 12px; }
+/* Autos: la calle */
+.mu-camino .mu-borde, .mu-casas .mu-borde { height: 30px; background: linear-gradient(90deg, #FED711 0 34px, transparent 34px) 0 11px/72px 4px repeat-x, #14231B; border-top: 3px solid #FFF6E1; }
+.mu-camino .mu-dibujo { bottom: 18px; } .mu-casas .mu-dibujo { bottom: 30px; }
+
+.mu-filtros { position: sticky; top: 0; z-index: 50; padding: 12px 16px 10px; background: var(--bg-nav); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-bottom: 1px solid var(--border-subtle); }
+.mu-busca { position: relative; }
+.mu-busca > svg { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+.mu-busca input { width: 100%; height: 50px; padding: 0 50px 0 44px; border: 2px solid var(--border-medium); border-radius: 16px; background: var(--bg-card); color: var(--text-primary); font-size: 16px; outline: none; }
+.mu-busca input:focus { border-color: var(--mu-letra); }
+.mu-busca button { position: absolute; right: 3px; top: 3px; width: 44px; height: 44px; display: grid; place-items: center; color: var(--text-muted); }
+.mu-fichas { display: flex; gap: 8px; margin: 10px -16px 0; padding: 0 16px; overflow-x: auto; }
+.mu-fichas button { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border-medium); background: var(--bg-card); color: var(--text-secondary); font-size: 15px; font-weight: 650; white-space: nowrap; }
+.mu-fichas button[aria-pressed="true"] { background: var(--mu-boton); border-color: transparent; color: #fff; font-weight: 800; }
+.mu-cuerpo { padding: 16px 16px calc(104px + env(safe-area-inset-bottom, 0px)); }
+.mu-cuerpo h2 { font-family: var(--ce-display); font-weight: 400; font-size: 25px; line-height: 1.1; color: var(--text-primary); }
+.mu-rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mu-tarjeta { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: 22px; background: var(--bg-card); border: 1px solid var(--border-subtle); box-shadow: var(--shadow-soft); text-align: left; color: inherit; }
+.mu-foto { position: relative; display: grid; place-items: center; width: 100%; height: 148px; overflow: hidden; }
+.mu-foto > img { width: 100%; height: 100%; object-fit: cover; }
+.mu-info { flex: 1; display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 12px 13px 14px; }
+.mu-nombre { font-size: 15px; line-height: 1.28; font-weight: 750; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mu-nota { font-size: 14px; line-height: 1.4; color: var(--text-muted); }
+.mu-precio { font-size: 20px; line-height: 1.1; font-weight: 850; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.mu-sello { position: absolute; top: 10px; left: 10px; padding: 4px 10px; border-radius: 8px; font-size: 14px; font-weight: 800; background: #D9000D; color: #fff; }
+.mu-sello.amarillo { background: #FED711; color: #14231B; } .mu-sello.verde { background: #07792C; color: #fff; } .mu-sello.der { left: auto; right: 10px; }
+/* Sin foto: el espacio se diseña con el material de la sección */
+.mu-sinfoto { position: absolute; inset: 0; display: grid; place-items: center; }
+.mu-carton .mu-sinfoto { color: #5B3A12; background: linear-gradient(90deg, transparent calc(50% - 15px), rgba(255,246,225,.55) calc(50% - 15px) calc(50% + 15px), transparent calc(50% + 15px)), #D3A263; }
+.mu-toldo .mu-sinfoto { color: #015AB4; background: linear-gradient(#0000 0 0), repeating-linear-gradient(90deg, #E9F2FC 0 22px, #DCEAF9 22px 44px); }
+.mu-camino .mu-sinfoto { color: #fff; background: linear-gradient(90deg, #FED711 0 30px, transparent 30px) 0 calc(100% - 18px)/62px 4px repeat-x, linear-gradient(var(--mu) calc(100% - 34px), #14231B 0); }
+.mu-casas .mu-sinfoto { color: #fff; background: radial-gradient(60% 46px at 20% 100%, #055E22 99%, transparent), radial-gradient(60% 66px at 84% 100%, #039D36 99%, transparent), var(--mu); }
+.mu-sinfoto > svg { padding: 0; }
+.mu-carton .mu-sinfoto > svg, .mu-toldo .mu-sinfoto > svg { width: 62px; height: 62px; padding: 14px; border-radius: 50%; background: #FFFDF6; }
+.mu-boton { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; width: 100%; padding: 8px 16px; border-radius: 16px; background: var(--mu-boton); color: #fff; font-size: 16px; font-weight: 750; line-height: 1.2; text-align: center; text-decoration: none; }
+.mu-boton.wa { background: var(--boton-verde); } .mu-boton.amarillo { background: #FED711; color: #14231B; } .mu-boton.linea { background: transparent; color: var(--mu-letra); box-shadow: inset 0 0 0 2px currentColor; }
+.mu-boton:disabled { opacity: .55; cursor: not-allowed; }
+.mu-velo { position: fixed; inset: 0; z-index: 400; display: flex; align-items: flex-end; background: rgba(0,0,0,.72); }
+.mu-hoja { position: relative; width: 100%; max-width: 480px; max-height: 90vh; max-height: 90dvh; margin: 0 auto; padding: 22px 20px 0; overflow-y: auto; border-radius: 28px 28px 0 0; background: var(--bg-card); color: var(--text-primary); }
+.mu-hoja h2 { font-family: var(--ce-display); font-weight: 400; font-size: 28px; line-height: 1.05; padding-right: 52px; }
+.mu-cerrar { position: sticky; top: 0; z-index: 5; float: right; width: 48px; height: 48px; margin: -8px -8px -44px 0; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--bg-card); background: var(--text-primary); color: var(--bg-card); }
+.mu-campo { display: block; } .mu-campo > span { display: block; margin: 0 0 6px; font-size: 15px; font-weight: 700; color: var(--text-secondary); }
+.mu-campo input:not([type="checkbox"]), .mu-campo select, .mu-campo textarea { width: 100%; min-height: 50px; padding: 13px 15px; border: 1px solid var(--border-medium); border-radius: 15px; background: var(--bg-base); color: var(--text-primary); font-size: 16px; outline: none; }
+.mu-campo :is(input, select, textarea):focus { border-color: var(--mu-letra); box-shadow: 0 0 0 1px var(--mu-letra); }
+.mu-hueco { padding: 34px 16px; text-align: center; }
+.mu-hueco > div { display: grid; place-items: center; margin-bottom: 14px; }
+.mu-hueco h2 { font-size: 26px; } .mu-hueco p { max-width: 32ch; margin: 8px auto 18px; font-size: 16px; line-height: 1.45; color: var(--text-secondary); text-wrap: balance; }
+.mu-hueco .mu-boton { width: auto; min-width: 210px; margin: 0 auto; }
+
+/* Barra inferior, igual en toda la app */
+.ce-barra { position: fixed; left: 50%; bottom: 0; z-index: 90; transform: translateX(-50%); display: flex; justify-content: space-between; width: 100%; max-width: 480px; padding: 6px 5px calc(6px + env(safe-area-inset-bottom, 0px)); background: var(--bg-nav); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-top: 1px solid var(--border-subtle); }
+.ce-barra button { flex: 1 1 auto; min-width: 44px; margin: 0 1px; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; color: var(--text-secondary); }
+.ce-barra button > i { display: grid; place-items: center; width: 46px; height: 28px; border-radius: 99px; }
+/* Seis destinos en 320 px: es el único texto de menos de 14 px en la app. */
+.ce-barra button > span { font-size: clamp(10px, 3.12vw, 12.5px); font-weight: 650; letter-spacing: -.03em; line-height: 1; }
+.ce-barra button[aria-current="page"] { color: var(--tinta-verde); }
+.ce-barra button[aria-current="page"] > i { background: #07792C; color: #fff; }
+.ce-barra button[aria-current="page"] > span { font-weight: 850; }
+@media (max-width: 350px) { .ce-barra { padding-inline: 2px; } .ce-barra button > i { width: 40px; } .mu-cab h1 { font-size: 30px; } .mu-foto { height: 124px; } }

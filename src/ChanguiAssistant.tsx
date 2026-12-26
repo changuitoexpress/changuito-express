@@ -524,7 +524,7 @@ export default function ChanguiAssistant(props: Props) {
         maxWidth: "480px",
         margin: "0 auto",
         height: "min(82dvh, 760px)",
-        background: isDark ? "#142b36" : "#fffdf7",
+        background: "var(--bg-card)",
         borderRadius: "24px 24px 0 0",
         border: "1px solid rgba(47,158,111,.24)",
         boxShadow: "0 -12px 48px rgba(0,0,0,.32)",
@@ -539,9 +539,8 @@ export default function ChanguiAssistant(props: Props) {
           display: "flex",
           alignItems: "center",
           gap: "12px",
-          background: isDark
-            ? "linear-gradient(120deg,rgba(47,158,111,.2),rgba(224,165,38,.1))"
-            : "linear-gradient(120deg,rgba(47,158,111,.12),rgba(224,165,38,.12))",
+          background: "#FED711",
+          color: "#14231B",
           borderBottom: "1px solid var(--border-subtle)",
           flexShrink: 0,
         }}
@@ -554,7 +553,7 @@ export default function ChanguiAssistant(props: Props) {
             display: "grid",
             placeItems: "center",
             fontSize: "27px",
-            background: "linear-gradient(145deg,#f5ce68,#e0a526)",
+            background: "#FED711",
             boxShadow: "0 5px 15px rgba(224,165,38,.28)",
           }}
           aria-hidden="true"
@@ -566,7 +565,7 @@ export default function ChanguiAssistant(props: Props) {
             style={{
               fontSize: "15px",
               fontWeight: 900,
-              color: "var(--text-primary)",
+              color: "#14231B",
               margin: 0,
             }}
           >
@@ -574,11 +573,11 @@ export default function ChanguiAssistant(props: Props) {
           </p>
           <p
             style={{
-              fontSize: "10px",
+              fontSize: "14px",
               fontWeight: 750,
               letterSpacing: ".06em",
               margin: "3px 0 0",
-              color: cargando || catalogoCargando ? "#d99a25" : "#2f9e6f",
+              color: "#14231B",
             }}
             role="status"
           >
@@ -595,10 +594,10 @@ export default function ChanguiAssistant(props: Props) {
           style={{
             padding: "6px 10px",
             borderRadius: "20px",
-            fontSize: "11px",
+            fontSize: "14px",
             fontWeight: 850,
-            background: isDark ? "rgba(224,165,38,.16)" : "rgba(224,165,38,.2)",
-            color: isDark ? "#f5ce68" : "#80590f",
+            background: "#14231B",
+            color: "#ffffff",
           }}
           aria-label={props.carritoGlobal.length + " productos en el carrito"}
         >
@@ -608,14 +607,14 @@ export default function ChanguiAssistant(props: Props) {
           onClick={props.onCerrar}
           aria-label="Cerrar ChanguiBot"
           style={{
-            width: "38px",
-            height: "38px",
-            borderRadius: "12px",
-            background: isDark ? "rgba(255,255,255,.07)" : "rgba(33,55,57,.06)",
-            border: "1px solid var(--border-subtle)",
+            width: "46px",
+            height: "46px",
+            borderRadius: "14px",
+            background: "transparent",
+            border: "2px solid rgba(20,35,27,.35)",
             display: "grid",
             placeItems: "center",
-            color: "var(--text-muted)",
+            color: "#14231B",
             cursor: "pointer",
           }}
         >
@@ -653,7 +652,7 @@ export default function ChanguiAssistant(props: Props) {
                     width: "30px",
                     height: "30px",
                     borderRadius: "11px",
-                    background: "linear-gradient(145deg,#f5ce68,#e0a526)",
+                    background: "#FED711",
                     display: "grid",
                     placeItems: "center",
                     fontSize: "17px",
@@ -671,10 +670,8 @@ export default function ChanguiAssistant(props: Props) {
                     ? "17px 17px 17px 5px"
                     : "17px 17px 5px 17px",
                   background: esBot
-                    ? isDark
-                      ? "rgba(47,158,111,.13)"
-                      : "#f0f7f0"
-                    : "linear-gradient(135deg,#2f9e6f,#257b59)",
+                    ? "var(--color-green-dim)"
+                    : "var(--boton-verde)",
                   border: esBot
                     ? "1px solid rgba(47,158,111,.17)"
                     : "1px solid rgba(255,255,255,.14)",
@@ -683,7 +680,7 @@ export default function ChanguiAssistant(props: Props) {
               >
                 <p
                   style={{
-                    fontSize: "13px",
+                    fontSize: "15px",
                     color: esBot ? "var(--text-primary)" : "#fff",
                     margin: "0 0 4px",
                     lineHeight: 1.55,
@@ -694,8 +691,8 @@ export default function ChanguiAssistant(props: Props) {
                 </p>
                 <p
                   style={{
-                    fontSize: "9px",
-                    color: esBot ? "var(--text-muted)" : "rgba(255,255,255,.72)",
+                    fontSize: "14px",
+                    color: esBot ? "var(--text-muted)" : "#ffffff",
                     margin: 0,
                     textAlign: "right",
                   }}
@@ -713,8 +710,8 @@ export default function ChanguiAssistant(props: Props) {
             style={{
               alignSelf: "flex-start",
               marginLeft: "38px",
-              color: "#2f9e6f",
-              fontSize: "12px",
+              color: "var(--tinta-verde)",
+              fontSize: "14px",
               fontWeight: 750,
             }}
           >
@@ -746,8 +743,8 @@ export default function ChanguiAssistant(props: Props) {
               <div>
                 <div
                   style={{
-                    color: "#2f9e6f",
-                    fontSize: "10px",
+                    color: "var(--tinta-verde)",
+                    fontSize: "14px",
                     fontWeight: 900,
                     letterSpacing: ".1em",
                     textTransform: "uppercase",
@@ -759,7 +756,7 @@ export default function ChanguiAssistant(props: Props) {
                   style={{
                     marginTop: "3px",
                     color: "var(--text-primary)",
-                    fontSize: "13px",
+                    fontSize: "14px",
                     fontWeight: 850,
                   }}
                 >
@@ -776,8 +773,8 @@ export default function ChanguiAssistant(props: Props) {
                 }}
                 aria-label="Descartar la propuesta"
                 style={{
-                  width: "32px",
-                  height: "32px",
+                  width: "44px",
+                  height: "44px",
                   border: "1px solid var(--border-subtle)",
                   borderRadius: "10px",
                   background: "transparent",
@@ -796,16 +793,16 @@ export default function ChanguiAssistant(props: Props) {
               }, 0);
               return (
                 <div key={grupo[0].negocio_id} style={{ borderTop: "1px solid var(--border-subtle)", paddingTop: "8px", marginTop: "4px" }}>
-                  <h4 style={{ margin: "0 0 4px", fontSize: "12px", color: "var(--text-primary)" }}>{grupo[0].negocio}</h4>
+                  <h4 style={{ margin: "0 0 4px", fontSize: "14px", color: "var(--text-primary)" }}>{grupo[0].negocio}</h4>
                   {grupo.map(function (item) {
                     return (
-                      <div key={item.id} style={{ display: "flex", justifyContent: "space-between", gap: "12px", padding: "8px 0", fontSize: "12px", color: "var(--text-primary)" }}>
+                      <div key={item.id} style={{ display: "flex", justifyContent: "space-between", gap: "12px", padding: "8px 0", fontSize: "14px", color: "var(--text-primary)" }}>
                         <span>{item.cantidad} × {item.nombre}</span>
                         <strong style={{ whiteSpace: "nowrap" }}>{dinero(item.precio * item.cantidad)}</strong>
                       </div>
                     );
                   })}
-                  <div style={{ textAlign: "right", padding: "4px 0 8px", fontSize: "11px", color: "var(--text-secondary)" }}>
+                  <div style={{ textAlign: "right", padding: "4px 0 8px", fontSize: "14px", color: "var(--text-secondary)" }}>
                     Subtotal de {grupo[0].negocio}: <strong>{dinero(subtotalNegocio)}</strong>
                   </div>
                 </div>
@@ -817,7 +814,7 @@ export default function ChanguiAssistant(props: Props) {
                 justifyContent: "space-between",
                 paddingTop: "10px",
                 borderTop: "1px solid var(--border-subtle)",
-                fontSize: "13px",
+                fontSize: "14px",
                 fontWeight: 900,
                 color: "var(--text-primary)",
               }}
@@ -828,7 +825,7 @@ export default function ChanguiAssistant(props: Props) {
             <p
               style={{
                 margin: "7px 0 11px",
-                fontSize: "10px",
+                fontSize: "14px",
                 lineHeight: 1.45,
                 color: "var(--text-muted)",
               }}
@@ -841,12 +838,12 @@ export default function ChanguiAssistant(props: Props) {
               disabled={cargando}
               style={{
                 width: "100%",
-                minHeight: "44px",
+                minHeight: "50px",
                 border: 0,
                 borderRadius: "12px",
-                background: "linear-gradient(135deg,#2f9e6f,#257b59)",
+                background: "var(--boton-verde)",
                 color: "#fff",
-                fontSize: "12px",
+                fontSize: "14px",
                 fontWeight: 900,
                 cursor: cargando ? "not-allowed" : "pointer",
                 display: "flex",
@@ -866,7 +863,7 @@ export default function ChanguiAssistant(props: Props) {
         style={{
           padding: "12px 14px max(14px, env(safe-area-inset-bottom))",
           borderTop: "1px solid var(--border-subtle)",
-          background: isDark ? "#142b36" : "#fffdf7",
+          background: "var(--bg-card)",
           flexShrink: 0,
         }}
       >
@@ -884,15 +881,15 @@ export default function ChanguiAssistant(props: Props) {
                   conversation.start();
                 }
               }}
-              style={{ padding: "10px 13px", borderRadius: "12px", background: conversation.enabled ? "var(--color-red)" : "var(--color-blue)", color: "#fff", fontSize: "12px", fontWeight: 800, whiteSpace: "nowrap" }}
+              style={{ minHeight: "44px", padding: "10px 14px", borderRadius: "13px", background: conversation.enabled ? "var(--boton-rojo)" : "var(--boton-azul)", color: "#fff", fontSize: "14px", fontWeight: 800, whiteSpace: "nowrap" }}
             >
               {conversation.enabled ? conversation.status.includes("hablando") ? "Interrumpir y hablar" : "Terminar conversación" : "Conversar"}
             </button>
-            <p role="status" style={{ margin: 0, fontSize: "11px", lineHeight: 1.4, color: "var(--text-secondary)" }}>
+            <p role="status" style={{ margin: 0, fontSize: "14px", lineHeight: 1.4, color: "var(--text-secondary)" }}>
               {conversation.enabled ? conversation.status : "Respuestas cortas; puedes interrumpir mientras Changui habla."}
             </p>
           </div>
-          {conversation.transcript && <p aria-live="polite" style={{ margin: "8px 0 0", fontSize: "12px", color: "var(--text-primary)" }}>{conversation.transcript}</p>}
+          {conversation.transcript && <p aria-live="polite" style={{ margin: "8px 0 0", fontSize: "14px", color: "var(--text-primary)" }}>{conversation.transcript}</p>}
         </div>
         <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
           <button
@@ -906,9 +903,9 @@ export default function ChanguiAssistant(props: Props) {
               height: "44px",
               borderRadius: "14px",
               flexShrink: 0,
-              border: dictando ? "1px solid #d94343" : "1px solid rgba(47,158,111,.28)",
-              background: dictando ? "rgba(217,67,67,.12)" : "rgba(47,158,111,.09)",
-              color: dictando ? "#d94343" : "#2f9e6f",
+              border: dictando ? "1px solid var(--tinta-roja)" : "1px solid rgba(47,158,111,.28)",
+              background: dictando ? "var(--color-red-dim)" : "var(--color-green-dim)",
+              color: dictando ? "var(--tinta-roja)" : "var(--tinta-verde)",
               display: "grid",
               placeItems: "center",
               cursor: cargando ? "not-allowed" : "pointer",
@@ -935,13 +932,13 @@ export default function ChanguiAssistant(props: Props) {
             style={{
               flex: 1,
               minWidth: 0,
-              height: "46px",
+              height: "48px",
               padding: "0 14px",
               borderRadius: "14px",
               border: "1px solid var(--border-medium)",
               background: isDark ? "rgba(255,255,255,.05)" : "#fff",
               color: "var(--text-primary)",
-              fontSize: "13px",
+              fontSize: "16px",
               outline: "none",
             }}
           />
@@ -964,8 +961,8 @@ export default function ChanguiAssistant(props: Props) {
                   : "pointer",
               background:
                 cargando || catalogoCargando || !input.trim()
-                  ? "rgba(47,158,111,.28)"
-                  : "linear-gradient(135deg,#2f9e6f,#257b59)",
+                  ? "var(--border-medium)"
+                  : "var(--boton-verde)",
               display: "grid",
               placeItems: "center",
               color: "#fff",
@@ -980,7 +977,7 @@ export default function ChanguiAssistant(props: Props) {
         </div>
         <p
           style={{
-            fontSize: "10px",
+            fontSize: "14px",
             color: "var(--text-muted)",
             textAlign: "center",
             margin: "8px 0 0",
