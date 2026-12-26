@@ -60,10 +60,10 @@ import VistaNegocio from "./VistaNegocio";
 import ChanguitoAI from "./ChanguiAssistant";
 import Monedero from "./Monedero";
 import { getFreeShippingProgress, getShippingCharge } from "./freeShippingProgress";
-import SmartImg from "./components/SmartImg";
 import { Icono } from "./components/Icono";
 import { estadoHorario, negocioAbierto, type TurnoSemanal } from "./horarioNegocio";
-import { cargarFuenteMarca, getMerchantBrand } from "./merchantBrand";
+import { cargarFuenteMarca, getMerchantBrand, tamanoNombre } from "./merchantBrand";
+import LogoMarca from "./components/LogoMarca";
 import { Aviso, BarraInferior } from "./components/Mundo";
 import SalsaPicker from "./components/SalsaPicker";
 import PedidoConfirmado from "./components/PedidoConfirmado";
@@ -510,31 +510,6 @@ const botonesRestaurantes = [
 ];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-function getEmoji(cat: string): string {
-  const m: Record<string, string> = {
-    "desayunos y comidas": "🍳",
-    cemitas: "🫓",
-    tortas: "🥖",
-    taqueria: "🌮",
-    pizzeria: "🍕",
-    hamburguesas: "🍔",
-    "comida asiatica": "🍜",
-    "pollos preparados": "🍗",
-    "pescados y mariscos": "🦐",
-    pozoleria: "🍲",
-    "cochinita pibil": "🐽",
-    carnitas: "🐖",
-    barbacoa: "🫕",
-    birria: "🌶️",
-    "alitas y boneless": "🍗",
-    "elotes y antojitos": "🌽",
-    cafeteria: "☕",
-    mandaditos: "🛒",
-    tiendita: "🏪",
-  };
-  return m[normalizarCategoriaRestaurante(cat)] ?? "🍽️";
-}
-
 // ─── Skeleton ─────────────────────────────────────────────────────────────────
 function Skeleton() {
   return (
@@ -565,29 +540,13 @@ function Skeleton() {
 }
 
 // ─── Tarjeta Negocio ──────────────────────────────────────────────────────────
-// Cada tarjeta lleva los colores, el logo y el estado de su negocio. Sin logo ni
-// foto, el espacio toma uno de los cuatro colores de Changuito.
-const SIN_IDENTIDAD = [
-  { fondo: "#07792C", tinta: "#FED711" },
-  { fondo: "#D9000D", tinta: "#ffffff" },
-  { fondo: "#FED711", tinta: "#14231B" },
-  { fondo: "#015AB4", tinta: "#ffffff" },
-];
-function colorDeCategoria(cat: string) {
-  const c = normalizarCategoriaRestaurante(cat);
-  let n = 0;
-  for (let i = 0; i < c.length; i++) n += c.charCodeAt(i);
-  return SIN_IDENTIDAD[n % SIN_IDENTIDAD.length];
-}
-
+// Cada tarjeta es el escaparate de su negocio: su fondo, su dibujo, su logo y su
+// cenefa (merchantBrand.ts). Sin logo, un ícono de su giro.
 function TarjetaNegocio(props: { merchant: Merchant; onClick: () => void }) {
   const m = props.merchant;
   const horario = estadoHorario(m);
-  const marca = getMerchantBrand(m.id);
+  const marca = getMerchantBrand(m);
   const foto = m.image_url && !m.image_url.includes("via.placeholder.com") ? m.image_url : null;
-  const base = marca.custom ? { fondo: marca.hero, tinta: marca.titulo } : colorDeCategoria(m.category);
-  const src = marca.logo ?? foto;
-  const vacio = <span aria-hidden="true" style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: base.tinta }}><Icono e={getEmoji(m.category)} size={46} strokeWidth={1.7} /></span>;
   const datos = [m.rating != null ? "★ " + m.rating.toFixed(1) : "", m.delivery_time ?? ""].filter(Boolean).join(" · ");
   return (
     <button
@@ -596,8 +555,9 @@ function TarjetaNegocio(props: { merchant: Merchant; onClick: () => void }) {
       className="ce-negocio ce-card-press"
       aria-label={m.name + ", " + (horario.abierto ? "abierto" : "cerrado") + (horario.detalle ? ", " + horario.detalle : "")}
     >
-      <span className="ce-negocio-arte" style={{ background: base.fondo }}>
-        {src ? <SmartImg key={src} src={src} alt="" fit={marca.logo ? "contain" : "cover"} fallback={vacio} imgStyle={marca.logo ? { padding: "12px 14px 20px", mixBlendMode: marca.motivo === "fruta" ? "multiply" : undefined } : undefined} /> : vacio}
+      <span className="ce-negocio-arte ma-arte" style={{ background: (marca.ambiente ? marca.ambiente.fondo + ", " : "") + marca.vitrina }}>
+        <LogoMarca brand={marca} foto={foto} ancho="128px" alto="86px" />
+        {marca.ambiente && <span aria-hidden="true" className="ma-cenefa" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: marca.ambiente.altoCenefa, background: marca.ambiente.cenefa, transform: "scale(.5)", transformOrigin: "0 100%", width: "200%" }} />}
         {!horario.abierto && <span aria-hidden="true" style={{ position: "absolute", inset: 0, background: "rgba(8,14,11,.5)" }} />}
       </span>
       <span className={"ce-letrero" + (horario.abierto ? " es-abierto" : "")}>{horario.abierto ? <Check size={14} strokeWidth={3} aria-hidden="true" /> : <Clock size={14} strokeWidth={2.6} aria-hidden="true" />}{horario.abierto ? "Abierto" : "Cerrado"}</span>
@@ -773,7 +733,8 @@ function ModalMandadito(props: {
   onAgregar: (texto: string) => void;
 }) {
   const cerrado = !negocioAbierto(props.merchant);
-  const marca = getMerchantBrand(props.merchant.id);
+  const marca = getMerchantBrand(props.merchant);
+  const foto = props.merchant.image_url && !props.merchant.image_url.includes("via.placeholder.com") ? props.merchant.image_url : null;
   const vacio = props.texto.trim() === "";
   useEffect(function () { cargarFuenteMarca(marca); }, [marca]);
   return (
@@ -794,6 +755,7 @@ function ModalMandadito(props: {
         aria-modal="true"
         aria-labelledby="written-order-title"
         className="ce-hoja"
+        data-theme={marca.noche ? "dark" : undefined}
         onKeyDown={function (event) { if (event.key === "Escape") props.onClose(); }}
         style={{
           width: "100%",
@@ -809,10 +771,13 @@ function ModalMandadito(props: {
           e.stopPropagation();
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "14px", margin: "0 -20px 18px", padding: "18px 14px 18px 20px", background: marca.hero, color: marca.heroInk }}>
-          {marca.logo && <img src={marca.logo} alt="" style={{ width: "76px", height: "76px", objectFit: "contain", flexShrink: 0 }} />}
-          <h2 id="written-order-title" style={{ flex: 1, minWidth: 0, margin: 0, fontSize: "30px", lineHeight: 1.05, color: marca.titulo, fontFamily: marca.display ?? "inherit", fontWeight: marca.displayWeight, textTransform: marca.displayCase }}>{props.merchant.name}</h2>
-          <button type="button" aria-label="Cerrar pedido por escrito" onClick={props.onClose} className="ce-press" style={{ alignSelf: "flex-start", width: "48px", height: "48px", flexShrink: 0, display: "grid", placeItems: "center", borderRadius: "50%", color: "inherit", boxShadow: "inset 0 0 0 2px color-mix(in srgb, currentColor 40%, transparent)" }}><X size={22} /></button>
+        <div className="ma-hoja" style={{ background: marca.base, color: marca.heroInk }}>
+          <div className="ma-arte" style={{ background: (marca.ambiente ? marca.ambiente.fondo + ", " : "") + marca.vitrina }}><LogoMarca brand={marca} foto={foto} ancho="min(100px, 27vw)" alto="100px" pronto /></div>
+          <div className="ma-nombre">
+            <h2 id="written-order-title" style={{ flex: 1, minWidth: 0, margin: 0, fontSize: tamanoNombre(marca, props.merchant.name, 30, "67vw - 90px"), lineHeight: 1.1, color: marca.titulo, fontFamily: marca.display ?? "inherit", fontWeight: marca.displayWeight, textTransform: marca.displayCase }}>{props.merchant.name}</h2>
+            <button type="button" aria-label="Cerrar pedido por escrito" onClick={props.onClose} className="ce-press" style={{ alignSelf: "flex-start", width: "48px", height: "48px", flexShrink: 0, display: "grid", placeItems: "center", borderRadius: "50%", color: "inherit", boxShadow: "inset 0 0 0 2px color-mix(in srgb, currentColor 40%, transparent)" }}><X size={22} /></button>
+          </div>
+          {marca.ambiente && <i aria-hidden="true" className="ma-cenefa" style={{ height: marca.ambiente.altoCenefa, background: marca.ambiente.cenefa }} />}
         </div>
         <p style={{ fontSize: "16px", lineHeight: 1.4, color: "var(--text-secondary)", margin: "0 0 12px" }}>
           Escribe lo que necesitas y lo sumamos a tu carrito.
@@ -3713,6 +3678,7 @@ export default function Dashboard(props: DashboardProps) {
               >
                 <button
                   className="ce-card-press"
+                  aria-expanded={abierta}
                   onClick={function () {
                     setSeccionAbierta(abierta ? null : sec.titulo);
                   }}

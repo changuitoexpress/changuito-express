@@ -208,7 +208,7 @@ function SkeletonProducto() {
 // ─── VistaNegocio Principal ───────────────────────────────────────────────────
 export default function VistaNegocio(props: VistaNegocioProps) {
   const { merchant: m, theme } = props;
-  const brand = getMerchantBrand(m.id);
+  const brand = getMerchantBrand(m);
   const isDark = theme === "dark" || brand.noche;
   const [semanal, setSemanal] = useState<TurnoSemanal[] | null>(null);
   const [descripcion, setDescripcion] = useState<string>("");
@@ -753,7 +753,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
           <button
             type="button"
             onClick={function () { setProductoDetalle(product); }}
-            style={{ background: "none", border: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "var(--text-primary)" }}
+            style={{ minHeight: "44px", display: "flex", flexDirection: "column", alignItems: "flex-start", background: "none", border: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "var(--text-primary)" }}
           >
             <h3 style={{ fontSize: "16px", fontWeight: 800, margin: "2px 0 3px 0", lineHeight: 1.25, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
               {product.name}

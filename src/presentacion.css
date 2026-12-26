@@ -106,8 +106,8 @@
 [data-theme="dark"] [data-seccion="mandaditos"] { --ce-hondo: #2E2600; --ce-loma: #574900; --ce-loma-2: #1A1500; --ce-crema: #FED711; --ce-etiqueta: #FFF6E1; }
 
 /* ── Tarjeta de negocio ── */
-.ce-negocio { position: relative; display: block; width: min(184px, 100%); flex-shrink: 0; overflow: hidden; text-align: left; color: inherit; border-radius: 24px; background: var(--bg-card); border: 1px solid var(--border-subtle); box-shadow: var(--shadow-soft); }
-.ce-negocio-arte { position: relative; display: block; height: 128px; overflow: hidden; }
+.ce-negocio { position: relative; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; width: min(184px, 100%); flex-shrink: 0; overflow: hidden; text-align: left; color: inherit; border-radius: 24px; background: var(--bg-card); border: 1px solid var(--border-subtle); box-shadow: var(--shadow-soft); }
+.ce-negocio-arte { position: relative; flex: none; height: 128px; overflow: hidden; }
 .ce-letrero { position: absolute; z-index: 2; top: 113px; left: 12px; display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px 0 9px; border-radius: 9px; border: 2px solid var(--bg-card); background: #6B1A17; color: #fff; font-size: 14px; font-weight: 750; }
 .ce-letrero.es-abierto { background: #07792C; }
 .ce-negocio-txt { display: block; padding: 22px 13px 14px; }

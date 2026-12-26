@@ -3,7 +3,8 @@ import React, { useState } from "react";
 import { ArrowDown, ArrowLeft } from "lucide-react";
 import "../negocio.css";
 import { LOGO_SRC, LOGO_SRCSET } from "../brandAssets";
-import type { MerchantBrand, Motivo } from "../merchantBrand";
+import LogoMarca from "./LogoMarca";
+import { tamanoNombre, type MerchantBrand, type Motivo } from "../merchantBrand";
 
 // Portada de la página de cada negocio. La estructura es una; color, letra,
 // logo y ambiente son de cada negocio (merchantBrand.ts y negocio.css).
@@ -90,10 +91,9 @@ export default function PortadaNegocio(props: {
   const vars = {
     "--pn-fondo": b.hero, "--pn-tinta": b.heroInk, "--pn-titulo": b.titulo, "--pn-dato": b.dato, "--pn-boton": b.boton, "--pn-boton-tinta": b.botonInk,
     "--pn-letra": b.display ?? "inherit", "--pn-peso": b.displayWeight, "--pn-caja": b.displayCase,
+    ...(b.ambiente && !b.hecha ? { "--pn-base": b.base, "--pn-dibujo": b.ambiente.fondo, "--pn-a": b.accent, "--pn-b": b.accent2, "--h1": tamanoNombre(b, props.nombre, 54, "100vw - 44px") } : {}),
   } as React.CSSProperties;
-  return (
-    <header className={"pn pn-" + b.motivo} style={vars}>
-      <div className="pn-adorno" aria-hidden="true"><Adorno motivo={b.motivo} /></div>
+  const barra = (
       <div className="pn-top">
         <button type="button" className="pn-volver ce-press" aria-label="Volver" onClick={props.onVolver}><ArrowLeft size={22} /></button>
         <div role="status" className={"pn-letrero" + (props.abierto ? " es-abierto" : "")}>
@@ -101,7 +101,25 @@ export default function PortadaNegocio(props: {
         </div>
         {props.tema}
       </div>
-      <Arte brand={b} nombre={props.nombre} foto={props.foto} />
+  );
+  return (
+    <header className={"pn pn-" + (b.ambiente && !b.hecha ? "marca" : b.motivo)} style={vars}>
+      {b.ambiente && !b.hecha ? (
+        <>
+          <div className="pn-escena">
+            {b.motivo === "brasas" && <div className="pn-adorno" aria-hidden="true"><Adorno motivo="nocturno" /></div>}
+            {barra}
+            <div className="pn-arte"><LogoMarca brand={b} foto={props.foto} ancho="min(74vw, 330px)" alto="min(50vw, 210px, 27vh)" alt={"Logo de " + props.nombre} pronto /></div>
+          </div>
+          <i className="ma-cenefa" aria-hidden="true" style={{ height: b.ambiente.altoCenefa, background: b.ambiente.cenefa }} />
+        </>
+      ) : (
+        <>
+          <div className="pn-adorno" aria-hidden="true"><Adorno motivo={b.motivo} /></div>
+          {barra}
+          <Arte brand={b} nombre={props.nombre} foto={props.foto} />
+        </>
+      )}
       <div className="pn-txt">
         <h1>{props.nombre}</h1>
         {props.lema && <p className="pn-lema">{props.lema}</p>}
