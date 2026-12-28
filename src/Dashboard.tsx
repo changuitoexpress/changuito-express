@@ -231,6 +231,11 @@ function deviceActivityDate(value: string | null): string {
   })}`;
 }
 
+// Para que «Resurrección» o «Clínica» caigan en su sección aunque la clave no lleve acento.
+function sinAcentos(value: string): string {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
 // ─── Secciones Restaurantes ───────────────────────────────────────────────────
 function normalizarCategoriaRestaurante(
   value: string | null | undefined,
@@ -330,7 +335,7 @@ const SECCIONES_MAND = [
     emoji: "🍳",
   },
   { titulo: "Taquerías", keys: ["oriental", "don pastor", "salsa premier",  "suprema", "diego", "sirloncito", "toda", "activo", "rickis"], emoji: "🌮" },
-  { titulo: "Pizzerías", keys: ["caesar", "domino", "angelotti", "vittorio"], emoji: "🍕" },
+  { titulo: "Pizzerías", keys: ["caesar", "domino", "angelotti", "vittorio", "jarochos"], emoji: "🍕" },
   {
     titulo: "Comida Asiática",
     keys: ["sushiitto", "sushi seven", "rock n wok", "domu", "stop by ramen", "obento"],
@@ -3073,9 +3078,9 @@ export default function Dashboard(props: DashboardProps) {
   function porKeys(keys: string[]): Merchant[] {
     return merchants.filter(function (m) {
       if (m.category?.toLowerCase() !== "mandaditos") return false;
-      const n = m.name.toLowerCase();
+      const n = sinAcentos(m.name);
       return keys.some(function (k) {
-        return n.includes(k.toLowerCase());
+        return n.includes(sinAcentos(k));
       });
     });
   }
