@@ -7,6 +7,7 @@ import {
   ChevronDown, ChevronUp, Camera
 } from 'lucide-react';
 import { supabase, ThemeToggle } from './App';
+import { repartoPedido, sumarComisiones, porcentajeTexto } from './comisiones.js';
 import type { AppSession, Theme } from './App';
 
 // ─── Tipos ────────────────────────────────────────────────────────────────────
@@ -20,6 +21,7 @@ interface Merchant {
   is_open:       boolean;
   phone_number:  string | null;
   description:   string | null;
+  commission?:   number | null;
 }
 
 interface Producto {
@@ -47,7 +49,7 @@ export default function DashboardNegocio(props: Props) {
   const [loading, setLoading]         = useState(true);
   const [error, setError]             = useState('');
   const [accessDenied, setAccessDenied] = useState(false);
-  const [tab, setTab]                 = useState<'info'|'menu'|'stats'>('info');
+  const [tab, setTab]                 = useState<'pedidos'|'info'|'menu'|'stats'>('pedidos');
   const [editandoInfo, setEditInfo]   = useState(false);
   const [modalProducto, setModalProd] = useState<Partial<Producto> | null>(null);
   const [guardando, setGuardando]     = useState(false);
@@ -351,6 +353,7 @@ export default function DashboardNegocio(props: Props) {
         {/* Tabs */}
         <div style={{ display:'flex', background:isDark?'rgba(0,0,0,0.4)':'rgba(0,0,0,0.05)', borderRadius:'14px', padding:'3px', gap:'3px' }}>
           {([
+            { key:'pedidos', label:'🛎️ Pedidos' },
             { key:'info',  label:'📋 Info'   },
             { key:'menu',  label:'🍽️ Menú'  },
             { key:'stats', label:'📊 Ventas' },
@@ -516,9 +519,14 @@ export default function DashboardNegocio(props: Props) {
           </div>
         )}
 
+        {/* ── TAB PEDIDOS (en vivo) ── */}
+        {tab === 'pedidos' && merchant && (
+          <PedidosTab merchantId={merchant.id} commission={merchant.commission ?? null} isDark={isDark} />
+        )}
+
         {/* ── TAB VENTAS ── */}
         {tab === 'stats' && (
-          <StatsTab merchantId={merchant?.id ?? ''} merchantName={merchant?.name ?? ''} isDark={isDark} />
+          <StatsTab merchantId={merchant?.id ?? ''} merchantName={merchant?.name ?? ''} commission={merchant?.commission ?? null} isDark={isDark} />
         )}
       </div>
 
@@ -573,7 +581,7 @@ export default function DashboardNegocio(props: Props) {
 }
 
 // ─── Tab Estadísticas ─────────────────────────────────────────────────────────
-function StatsTab(props: { merchantId: string; merchantName: string; isDark: boolean }) {
+function StatsTab(props: { merchantId: string; merchantName: string; commission: number | null; isDark: boolean }) {
   const [pedidos, setPedidos] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -581,11 +589,12 @@ function StatsTab(props: { merchantId: string; merchantName: string; isDark: boo
     if (!props.merchantId && !props.merchantName) return;
     const nombre = props.merchantName;
     let q = supabase.from('pedidos')
-      .select('id, total_pagar, estatus, created_at, negocio_nombre, cliente_email');
-    if (nombre) {
-      q = q.ilike('negocio_nombre', '%' + nombre + '%');
-    } else {
+      .select('id, total_pagar, subtotal, costo_envio, ganancia_admin, negocio_id, estatus, created_at, negocio_nombre');
+    // Por id del negocio: buscar por nombre mezclaba negocios con nombres parecidos.
+    if (props.merchantId) {
       q = q.eq('negocio_id', props.merchantId);
+    } else {
+      q = q.ilike('negocio_nombre', '%' + nombre + '%');
     }
     q.order('created_at', { ascending: false })
       .limit(50)
@@ -595,8 +604,11 @@ function StatsTab(props: { merchantId: string; merchantName: string; isDark: boo
       });
   }, [props.merchantId, props.merchantName]);
 
-  const totalVentas = pedidos.filter(function(p){ return p.estatus === 'entregado'; })
-    .reduce(function(a, p){ return a + (p.total_pagar ?? 0); }, 0);
+  const entregados = pedidos.filter(function(p){ return p.estatus === 'entregado'; });
+  const tasas: Record<string, unknown> = {};
+  if (props.merchantId) tasas[props.merchantId] = props.commission;
+  const reparto = sumarComisiones(entregados, tasas);
+  const totalVentas = reparto.base;
   const pedidosHoy = pedidos.filter(function(p){
     return new Date(p.created_at).toDateString() === new Date().toDateString();
   }).length;
@@ -607,7 +619,9 @@ function StatsTab(props: { merchantId: string; merchantName: string; isDark: boo
     <div>
       <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'12px', marginBottom:'20px' }}>
         {[
-          { emoji:'💰', label:'Ventas totales',  value:'$' + totalVentas.toLocaleString('es-MX'), color:'var(--tinta-amarilla)' },
+          { emoji:'💰', label:'Ventas (sin envío)',  value:'$' + totalVentas.toLocaleString('es-MX'), color:'var(--tinta-amarilla)' },
+          { emoji:'🐒', label:'Comisión Changuito ' + porcentajeTexto(props.commission), value:'$' + reparto.comision.toLocaleString('es-MX'), color:'var(--tinta-roja)' },
+          { emoji:'🏪', label:'Te queda',  value:'$' + reparto.negocio.toLocaleString('es-MX'), color:'var(--tinta-verde)' },
           { emoji:'📦', label:'Pedidos hoy',      value:String(pedidosHoy), color:'var(--tinta-verde)' },
           { emoji:'🧾', label:'Total pedidos',    value:String(pedidos.length), color:'var(--text-primary)' },
           { emoji:'⏳', label:'Pendientes',       value:String(pedidos.filter(function(p){ return p.estatus==='pendiente'; }).length), color:'var(--tinta-roja)' },
@@ -643,6 +657,190 @@ function StatsTab(props: { merchantId: string; merchantName: string; isDark: boo
           </div>
         );
       })}
+    </div>
+  );
+}
+
+// ─── Tab Pedidos (en vivo) ────────────────────────────────────────────────────
+// El negocio ve aquí lo que le llega, sin depender de WhatsApp. Se actualiza
+// solo: escucha cambios en tiempo real y además revisa cada 15 segundos.
+const ESTATUS_NEGOCIO: Record<string, { texto: string; color: string; fondo: string }> = {
+  pendiente:  { texto:'Nuevo',      color:'var(--tinta-roja)',     fondo:'var(--color-red-dim)' },
+  preparando: { texto:'Preparando', color:'var(--tinta-amarilla)', fondo:'rgba(250,204,21,0.16)' },
+  en_camino:  { texto:'En camino',  color:'var(--tinta-azul)',     fondo:'rgba(59,130,246,0.14)' },
+  entregado:  { texto:'Entregado',  color:'var(--tinta-verde)',    fondo:'var(--color-green-dim)' },
+  cancelado:  { texto:'Cancelado',  color:'var(--text-muted)',     fondo:'rgba(127,127,127,0.12)' },
+};
+const ESTATUS_ACTIVOS = ['pendiente', 'preparando', 'en_camino'];
+
+function dinero(n: number): string {
+  return '$' + n.toLocaleString('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+}
+
+function PedidosTab(props: { merchantId: string; commission: number | null; isDark: boolean }) {
+  const [pedidos, setPedidos]   = useState<any[]>([]);
+  const [loading, setLoading]   = useState(true);
+  const [error, setError]       = useState('');
+  const [nuevos, setNuevos]     = useState<string[]>([]);
+  const conocidosRef = useRef<Set<string> | null>(null);
+
+  const cargar = useCallback(async function() {
+    const { data, error: err } = await supabase
+      .from('pedidos')
+      .select('id, created_at, estatus, subtotal, total_pagar, costo_envio, ganancia_admin, items_detalle, forma_pago, pago_estado')
+      .eq('negocio_id', props.merchantId)
+      .order('created_at', { ascending: false })
+      .limit(40);
+    if (err) {
+      setError('No pudimos revisar tus pedidos. Lo intentamos de nuevo en unos segundos.');
+      setLoading(false);
+      return;
+    }
+    const filas = data ?? [];
+    setError('');
+    setPedidos(filas);
+    setLoading(false);
+
+    // Avisar de pedidos que llegaron mientras la pantalla estaba abierta.
+    const previos = conocidosRef.current;
+    const ids = new Set<string>(filas.map(function(p: any){ return String(p.id); }));
+    if (previos) {
+      const llegaron = filas.filter(function(p: any){
+        return !previos.has(String(p.id)) && ESTATUS_ACTIVOS.indexOf(p.estatus) !== -1;
+      }).map(function(p: any){ return String(p.id); });
+      if (llegaron.length > 0) {
+        setNuevos(function(prev){ return prev.concat(llegaron); });
+        try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
+      }
+    }
+    conocidosRef.current = ids;
+  }, [props.merchantId]);
+
+  useEffect(function() {
+    conocidosRef.current = null;
+    setLoading(true);
+    void cargar();
+    const intervalo = window.setInterval(function(){ void cargar(); }, 15000);
+    const canal = supabase
+      .channel('negocio-pedidos-' + props.merchantId)
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'pedidos',
+        filter: 'negocio_id=eq.' + props.merchantId,
+      }, function(){ void cargar(); })
+      .subscribe();
+    return function() {
+      window.clearInterval(intervalo);
+      void supabase.removeChannel(canal);
+    };
+  }, [cargar, props.merchantId]);
+
+  if (loading) {
+    return <div style={{ textAlign:'center', padding:'40px' }}><span className="spinner" style={{ borderTopColor:'var(--color-yellow)', borderColor:'var(--border-subtle)', width:'24px', height:'24px' }} /></div>;
+  }
+
+  const hoy = new Date().toDateString();
+  const activos   = pedidos.filter(function(p){ return ESTATUS_ACTIVOS.indexOf(p.estatus) !== -1; });
+  const deHoy     = pedidos.filter(function(p){ return new Date(p.created_at).toDateString() === hoy && p.estatus !== 'cancelado'; });
+  const anteriores = pedidos.filter(function(p){ return ESTATUS_ACTIVOS.indexOf(p.estatus) === -1; }).slice(0, 10);
+  const tasas: Record<string, unknown> = {};
+  tasas[props.merchantId] = props.commission;
+  const resumenHoy = sumarComisiones(deHoy.map(function(p){ return { ...p, negocio_id: props.merchantId }; }), tasas);
+
+  function Tarjeta(p: any) {
+    const est = ESTATUS_NEGOCIO[p.estatus] ?? { texto: String(p.estatus ?? ''), color:'var(--text-muted)', fondo:'rgba(127,127,127,0.12)' };
+    const r = repartoPedido(p, props.commission);
+    const fecha = new Date(p.created_at);
+    const esHoy = fecha.toDateString() === hoy;
+    const cuando = (esHoy ? 'Hoy ' : fecha.toLocaleDateString('es-MX', { day:'2-digit', month:'short' }) + ' ') +
+      fecha.toLocaleTimeString('es-MX', { hour:'2-digit', minute:'2-digit' });
+    const items = Array.isArray(p.items_detalle) ? p.items_detalle : [];
+    const esNuevo = nuevos.indexOf(String(p.id)) !== -1;
+    return (
+      <div key={p.id} style={{ padding:'14px 16px', borderRadius:'16px', background:'var(--bg-card)', border: esNuevo ? '2px solid var(--color-red)' : '1px solid var(--border-subtle)', marginBottom:'10px' }}>
+        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:'8px', marginBottom:'8px' }}>
+          <p style={{ fontSize:'14px', fontWeight:800, color:'var(--text-primary)', margin:0 }}>{cuando}</p>
+          <span style={{ fontSize:'14px', fontWeight:800, padding:'3px 10px', borderRadius:'10px', background:est.fondo, color:est.color }}>{est.texto}</span>
+        </div>
+        {items.length > 0 ? (
+          <div style={{ marginBottom:'8px' }}>
+            {items.map(function(item: any, i: number){
+              return (
+                <p key={i} style={{ fontSize:'14px', color:'var(--text-primary)', margin:'0 0 2px 0' }}>
+                  {Math.max(1, Number(item?.cantidad) || 1)} × {String(item?.nombre ?? 'Producto')}
+                </p>
+              );
+            })}
+          </div>
+        ) : (
+          <p style={{ fontSize:'14px', color:'var(--text-muted)', margin:'0 0 8px 0' }}>Este pedido no trae la lista de productos.</p>
+        )}
+        <div style={{ display:'grid', gridTemplateColumns:'1fr auto', rowGap:'2px', fontSize:'14px' }}>
+          <span style={{ color:'var(--text-muted)' }}>Vendiste</span>
+          <span style={{ color:'var(--text-primary)', fontWeight:700, textAlign:'right' }}>{dinero(r.base)}</span>
+          <span style={{ color:'var(--text-muted)' }}>Comisión Changuito ({porcentajeTexto(props.commission)})</span>
+          <span style={{ color:'var(--tinta-roja)', fontWeight:700, textAlign:'right' }}>−{dinero(r.comision)}</span>
+          <span style={{ color:'var(--text-primary)', fontWeight:800 }}>Te queda</span>
+          <span style={{ color:'var(--tinta-verde)', fontWeight:900, textAlign:'right' }}>{dinero(r.negocio)}</span>
+        </div>
+        {p.forma_pago && (
+          <p style={{ fontSize:'14px', color:'var(--text-muted)', margin:'8px 0 0 0' }}>
+            Pago: {String(p.forma_pago)}{p.pago_estado === 'approved' ? ' · pagado en línea' : ''}
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      {nuevos.length > 0 && (
+        <button
+          onClick={function(){ setNuevos([]); }}
+          style={{ width:'100%', padding:'14px', borderRadius:'16px', border:'none', background:'var(--boton-rojo)', color:'#fff', fontSize:'16px', fontWeight:900, marginBottom:'14px', cursor:'pointer' }}>
+          🛎️ {nuevos.length === 1 ? '¡Te llegó un pedido nuevo!' : '¡Te llegaron ' + nuevos.length + ' pedidos nuevos!'} Toca para marcar como visto
+        </button>
+      )}
+
+      <div style={{ padding:'16px', borderRadius:'18px', background:'var(--bg-card)', border:'1px solid var(--border-subtle)', marginBottom:'18px' }}>
+        <p style={{ fontSize:'14px', fontWeight:800, color:'var(--text-muted)', margin:'0 0 8px 0' }}>Hoy</p>
+        <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:'8px', textAlign:'center' }}>
+          <div>
+            <p style={{ fontSize:'20px', fontWeight:900, color:'var(--text-primary)', margin:0 }}>{deHoy.length}</p>
+            <p style={{ fontSize:'14px', color:'var(--text-muted)', margin:0 }}>pedidos</p>
+          </div>
+          <div>
+            <p style={{ fontSize:'20px', fontWeight:900, color:'var(--tinta-amarilla)', margin:0 }}>{dinero(resumenHoy.base)}</p>
+            <p style={{ fontSize:'14px', color:'var(--text-muted)', margin:0 }}>vendiste</p>
+          </div>
+          <div>
+            <p style={{ fontSize:'20px', fontWeight:900, color:'var(--tinta-verde)', margin:0 }}>{dinero(resumenHoy.negocio)}</p>
+            <p style={{ fontSize:'14px', color:'var(--text-muted)', margin:0 }}>te queda</p>
+          </div>
+        </div>
+      </div>
+
+      {error && (
+        <div style={{ padding:'10px 14px', borderRadius:'12px', background:'var(--color-red-dim)', marginBottom:'14px' }}>
+          <p style={{ fontSize:'14px', color:'var(--tinta-roja)', margin:0 }}>{error}</p>
+        </div>
+      )}
+
+      <p style={{ fontSize:'16px', fontWeight:900, color:'var(--text-primary)', margin:'0 0 10px 0' }}>Por atender ({activos.length})</p>
+      {activos.length === 0 && (
+        <div style={{ textAlign:'center', padding:'24px', color:'var(--text-muted)', fontSize:'14px', borderRadius:'16px', border:'1px dashed var(--border-subtle)', marginBottom:'18px' }}>
+          Sin pedidos por atender. Cuando llegue uno, aparece aquí solo.
+        </div>
+      )}
+      {activos.map(Tarjeta)}
+
+      {anteriores.length > 0 && (
+        <>
+          <p style={{ fontSize:'16px', fontWeight:900, color:'var(--text-primary)', margin:'18px 0 10px 0' }}>Anteriores</p>
+          {anteriores.map(Tarjeta)}
+        </>
+      )}
     </div>
   );
 }
