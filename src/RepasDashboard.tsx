@@ -375,7 +375,7 @@ export default function RepasDashboard(props: Props) {
               <p
                 style={{
                   fontSize: "10px",
-                  color: "var(--color-green)",
+                  color: "var(--tinta-verde)",
                   fontWeight: 900,
                   textTransform: "uppercase",
                   letterSpacing: "0.12em",
@@ -432,19 +432,19 @@ export default function RepasDashboard(props: Props) {
             {
               label: "Mis pedidos",
               val: misPedidos.length,
-              color: "var(--color-yellow)",
+              color: "var(--tinta-amarilla)",
             },
             {
               label: "Disponibles",
               val: disponibles.length,
-              color: "var(--color-green)",
+              color: "var(--tinta-verde)",
             },
             {
               label: "Entregados hoy",
               val: misPedidos.filter(function (p) {
                 return p.estatus === "entregado";
               }).length,
-              color: "var(--color-blue)",
+              color: "var(--tinta-azul)",
             },
           ].map(function (s) {
             return (
@@ -532,7 +532,7 @@ export default function RepasDashboard(props: Props) {
               <div style={{ marginBottom: "16px", padding: "14px 16px", borderRadius: "16px", background: "linear-gradient(135deg,rgba(34,197,94,0.15),rgba(16,185,129,0.08))", border: "1px solid rgba(34,197,94,0.35)", display: "flex", alignItems: "center", gap: "12px" }}>
                 <span style={{ fontSize: "28px", flexShrink: 0 }}>🛵</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ fontSize: "13px", fontWeight: 900, color: "var(--color-green)", margin: "0 0 2px 0" }}>Pedido en curso</p>
+                  <p style={{ fontSize: "13px", fontWeight: 900, color: "var(--tinta-verde)", margin: "0 0 2px 0" }}>Pedido en curso</p>
                   <p style={{ fontSize: "11px", color: "var(--text-muted)", margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {(function(){
                       const p = misPedidos.find(function(p){ return p.estatus === "en_camino"; });
@@ -540,7 +540,7 @@ export default function RepasDashboard(props: Props) {
                     })()}
                   </p>
                 </div>
-                <span style={{ fontSize: "11px", padding: "4px 10px", borderRadius: "8px", background: "rgba(34,197,94,0.2)", color: "var(--color-green)", fontWeight: 800, flexShrink: 0 }}>En camino</span>
+                <span style={{ fontSize: "11px", padding: "4px 10px", borderRadius: "8px", background: "rgba(34,197,94,0.2)", color: "var(--tinta-verde)", fontWeight: 800, flexShrink: 0 }}>En camino</span>
               </div>
             )}
 
@@ -665,7 +665,7 @@ export default function RepasDashboard(props: Props) {
                           style={{
                             fontSize: "15px",
                             fontWeight: 900,
-                            color: "var(--color-yellow)",
+                            color: "var(--tinta-amarilla)",
                             margin: "0 0 4px 0",
                           }}
                         >
@@ -798,7 +798,7 @@ export default function RepasDashboard(props: Props) {
                                   borderRadius: "10px",
                                   background: "rgba(59,130,246,0.12)",
                                   border: "1px solid rgba(59,130,246,0.2)",
-                                  color: "var(--color-blue)",
+                                  color: "var(--tinta-azul)",
                                   fontSize: "11px",
                                   fontWeight: 700,
                                   textDecoration: "none",
@@ -824,7 +824,7 @@ export default function RepasDashboard(props: Props) {
                                   flex: 2,
                                   padding: "12px",
                                   borderRadius: "12px",
-                                  background: "var(--color-green)",
+                                  background: "var(--boton-verde)",
                                   border: "none",
                                   color: "white",
                                   fontSize: "12px",
@@ -846,7 +846,7 @@ export default function RepasDashboard(props: Props) {
                                 borderRadius: "12px",
                                 background: "rgba(37,211,102,0.12)",
                                 border: "1px solid rgba(37,211,102,0.2)",
-                                color: "var(--color-green)",
+                                color: "var(--tinta-verde)",
                                 fontSize: "12px",
                                 fontWeight: 700,
                                 cursor: "pointer",
@@ -876,7 +876,7 @@ export default function RepasDashboard(props: Props) {
                               <p
                                 style={{
                                   fontSize: "11px",
-                                  color: "var(--color-yellow)",
+                                  color: "var(--tinta-amarilla)",
                                   fontWeight: 700,
                                   margin: 0,
                                 }}
@@ -904,7 +904,7 @@ export default function RepasDashboard(props: Props) {
                   style={{
                     width: "40px",
                     height: "40px",
-                    color: "var(--color-green)",
+                    color: "var(--tinta-verde)",
                     margin: "0 auto 12px",
                   }}
                 />
@@ -971,7 +971,7 @@ export default function RepasDashboard(props: Props) {
                         style={{
                           fontSize: "18px",
                           fontWeight: 900,
-                          color: "var(--color-yellow)",
+                          color: "var(--tinta-amarilla)",
                           margin: 0,
                         }}
                       >
@@ -1019,7 +1019,7 @@ export default function RepasDashboard(props: Props) {
                         width: "100%",
                         padding: "13px",
                         borderRadius: "14px",
-                        background: "var(--color-green)",
+                        background: "var(--boton-verde)",
                         border: "none",
                         color: "white",
                         fontSize: "13px",

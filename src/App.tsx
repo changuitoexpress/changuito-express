@@ -1,4 +1,5 @@
 /* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
+import { Changuito, Escena } from "./components/Changuito";
 import React, {
   lazy,
   Suspense,
@@ -92,6 +93,7 @@ export interface Toast {
   text: string;
   kind: "error" | "success" | "info";
 }
+type PestanaInicio = "tiendita" | "restaurantes" | "mandaditos";
 type Pantalla =
   | "dashboard"
   | "bazar"
@@ -122,7 +124,7 @@ function actualizarColorBarras(theme: Theme) {
   if (themeColor) {
     themeColor.setAttribute(
       "content",
-      theme === "dark" ? "#050507" : "#ffffff",
+      theme === "dark" ? "#06441B" : "#07792C",
     );
   }
 
@@ -204,17 +206,17 @@ function ToastRack(props: { toasts: Toast[] }) {
     error: {
       background: "var(--color-red-dim)",
       border: "1px solid var(--color-red)",
-      color: "var(--color-red)",
+      color: "var(--tinta-roja)",
     },
     success: {
       background: "var(--color-green-dim)",
       border: "1px solid var(--color-green)",
-      color: "var(--color-green)",
+      color: "var(--tinta-verde)",
     },
     info: {
       background: "var(--color-yellow-dim)",
       border: "1px solid var(--color-yellow)",
-      color: "var(--color-yellow)",
+      color: "var(--tinta-amarilla)",
     },
   };
   return (
@@ -241,7 +243,7 @@ function ToastRack(props: { toasts: Toast[] }) {
             style={{
               padding: "12px 16px",
               borderRadius: "14px",
-              fontSize: "13px",
+              fontSize: "14px",
               fontWeight: 600,
               boxShadow: "var(--shadow-float)",
               ...s[t.kind],
@@ -260,16 +262,22 @@ export function ThemeToggle(props: { theme: Theme; onToggle: () => void }) {
   const isDark = props.theme === "dark";
   return (
     <button
+      type="button"
       onClick={props.onToggle}
+      aria-label={isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
+      style={{ width: "48px", height: "44px", flexShrink: 0, display: "grid", placeItems: "center" }}
+    >
+    <span
       style={{
+        display: "block",
         width: "44px",
         height: "26px",
         borderRadius: "13px",
         position: "relative",
-        background: isDark ? "rgba(250,204,21,0.2)" : "rgba(0,0,0,0.12)",
+        background: isDark ? "#14231B" : "#FFFFFF",
         border: isDark
-          ? "1px solid rgba(250,204,21,0.4)"
-          : "1px solid rgba(0,0,0,0.15)",
+          ? "1px solid rgba(254,215,17,0.6)"
+          : "1px solid rgba(0,0,0,0.3)",
         flexShrink: 0,
       }}
     >
@@ -281,7 +289,7 @@ export function ThemeToggle(props: { theme: Theme; onToggle: () => void }) {
           width: "18px",
           height: "18px",
           borderRadius: "50%",
-          background: isDark ? "#facc15" : "#0a0a0f",
+          background: isDark ? "#FED711" : "#0a0a0f",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -294,6 +302,7 @@ export function ThemeToggle(props: { theme: Theme; onToggle: () => void }) {
           <Sun style={{ width: "10px", height: "10px", color: "white" }} />
         )}
       </span>
+    </span>
     </button>
   );
 }
@@ -337,88 +346,14 @@ function usePWAInstall() {
 
 function PWABanner(props: { onInstalar: () => void; onDescartar: () => void }) {
   return (
-    <div
-      style={{
-        position: "fixed",
-        bottom: "80px",
-        left: "50%",
-        transform: "translateX(-50%)",
-        width: "calc(100% - 32px)",
-        maxWidth: "448px",
-        zIndex: 950,
-        background: "#16161e",
-        border: "1px solid rgba(250,204,21,0.4)",
-        borderRadius: "20px",
-        padding: "14px 16px",
-        boxShadow: "0 8px 32px rgba(0,0,0,0.55)",
-        display: "flex",
-        alignItems: "center",
-        gap: "12px",
-      }}
-    >
-      <div
-        style={{
-          width: "42px",
-          height: "42px",
-          borderRadius: "13px",
-          background: "#ffffff",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          flexShrink: 0,
-          overflow: "hidden",
-        }}
-      >
-        <img src="/brand/changuito-256.webp" width={42} height={42} alt="" style={{ width: "42px", height: "42px", objectFit: "contain" }} />
+    <div className="ce-instalar" role="region" aria-label="Instalar la app">
+      <img src="/brand/changuito-256.webp" width={50} height={50} alt="" style={{ width: "50px", height: "50px", objectFit: "contain", flexShrink: 0 }} />
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <p style={{ fontSize: "15px", lineHeight: 1.2, fontWeight: 800 }}>Instala Changuito Express</p>
+        <p style={{ fontSize: "14px", lineHeight: 1.3, marginTop: "2px" }}>Ábrela directo desde tu pantalla.</p>
       </div>
-      <div style={{ flex: 1 }}>
-        <p
-          style={{
-            fontSize: "13px",
-            fontWeight: 900,
-            color: "#f0f0f8",
-            margin: "0 0 2px 0",
-          }}
-        >
-          Instalar Changuito Express
-        </p>
-        <p style={{ fontSize: "11px", color: "#55556a", margin: 0 }}>
-          Acceso rápido desde tu pantalla de inicio
-        </p>
-      </div>
-      <button
-        onClick={props.onInstalar}
-        style={{
-          padding: "8px 14px",
-          borderRadius: "12px",
-          background: "#facc15",
-          color: "#020617",
-          fontWeight: 900,
-          fontSize: "11px",
-          border: "none",
-          cursor: "pointer",
-          whiteSpace: "nowrap",
-        }}
-      >
-        Instalar
-      </button>
-      <button
-        onClick={props.onDescartar}
-        style={{
-          width: "28px",
-          height: "28px",
-          borderRadius: "50%",
-          background: "rgba(255,255,255,0.06)",
-          border: "none",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          cursor: "pointer",
-          flexShrink: 0,
-        }}
-      >
-        <X style={{ width: "14px", height: "14px", color: "#55556a" }} />
-      </button>
+      <button type="button" className="ce-press" onClick={props.onInstalar} style={{ minHeight: "44px", padding: "0 14px", borderRadius: "14px", background: "#FED711", color: "#14231B", fontWeight: 800, fontSize: "15px" }}>Instalar</button>
+      <button type="button" aria-label="Ahora no" onClick={props.onDescartar} style={{ width: "44px", height: "44px", display: "grid", placeItems: "center", color: "inherit", flexShrink: 0, marginRight: "-8px" }}><X size={19} /></button>
     </div>
   );
 }
@@ -442,8 +377,8 @@ function AuthScreen(props: {
   const [guestLoading, setGuestLoading] = useState(false);
   const [resendingConfirmation, setResendingConfirmation] = useState(false);
   const [focused, setFocused] = useState("");
-  const isDark = props.theme === "dark";
   const isLogin = mode === "login";
+  const [escritorio] = useState(function () { return window.matchMedia("(min-width: 761px)").matches; });
 
   async function handleGuestAccess() {
     if (guestLoading || loading || resendingConfirmation) return;
@@ -515,129 +450,89 @@ function AuthScreen(props: {
         setMode("recover-profile");
       } else if (result.status === "profile-completed") {
         props.onToast(
-          result.message ?? "Tu perfil quedó configurado. Ya podés iniciar sesión.",
+          result.message ?? "Tu perfil quedó configurado. Ya puedes iniciar sesión.",
           "success",
         );
         setMode("login");
       } else if (result.status === "registered") {
-        props.onToast(result.message ?? "Revisá tu email para confirmar.", "success");
+        props.onToast(result.message ?? "Revisa tu correo para confirmar.", "success");
       }
     } finally {
       setLoading(false);
     }
   }
 
-  const inputBg = isDark ? "rgba(5,26,16,0.56)" : "#f1f7f2";
-  const surface = isDark ? "#162b24" : "#ffffff";
-  const border = isDark ? "rgba(235,241,225,0.12)" : "rgba(33,55,57,0.12)";
+  const border = "var(--border-medium)";
   const fieldStyle: React.CSSProperties = {
     width: "100%",
     boxSizing: "border-box",
-    background: inputBg,
-    borderRadius: "13px",
-    padding: "14px 14px 14px 44px",
+    background: "var(--bg-base)",
+    borderRadius: "16px",
+    padding: "14px 14px 14px 46px",
     color: "var(--text-primary)",
-    fontSize: "14px",
+    fontSize: "16px",
     outline: "none",
-    minHeight: "52px",
-    transition: "border-color 160ms ease, background 160ms ease",
+    minHeight: "54px",
+    transition: "border-color 160ms ease",
   };
   const ib = function (f: string) {
-    return focused === f
-      ? "1px solid var(--color-blue)"
-      : isDark
-        ? "1px solid rgba(235,241,225,0.15)"
-        : "1px solid rgba(33,55,57,0.16)";
+    return focused === f ? "2px solid var(--tinta-verde)" : "2px solid var(--border-medium)";
   };
 
   return (
     <div
       className="auth-screen fade-in"
-      style={{
-        minHeight: "100dvh",
-        background: isDark ? "#0c1b17" : "#f3f8f4",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "clamp(18px, 4vw, 48px)",
-        position: "relative",
-        overflow: "hidden",
-        color: "var(--text-primary)",
-      }}
     >
       <style>{`
         .auth-screen, .auth-screen * { box-sizing: border-box; }
-        .auth-shell { position: relative; }
-        .auth-shell::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 6px; z-index: 1; background: linear-gradient(90deg,#159447 0% 25%,#F6C945 25% 50%,#E84844 50% 75%,#2979DA 75% 100%); }
+        .auth-screen { position: relative; min-height: 100dvh; display: flex; justify-content: center; background: #07792C; color: var(--text-primary); }
         .auth-screen button { font: inherit; }
-        .auth-screen button:focus-visible, .auth-screen input:focus-visible {
-          outline: 3px solid var(--color-blue) !important;
-          outline-offset: 3px;
-        }
-        .auth-shell { width: 100%; max-width: 1030px; display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(390px, .98fr); border-radius: 30px; overflow: hidden; box-shadow: 0 28px 90px rgba(15,35,39,.18); animation: auth-arrive .55s cubic-bezier(.2,.75,.25,1) both; }
-        .auth-story { position: relative; min-height: 660px; overflow: hidden; }
-        .auth-form-panel { padding: clamp(28px, 5vw, 58px); }
-        .auth-mobile-mark { display: none !important; }
-        .auth-field-label { display: block; margin: 0 0 7px 2px; color: var(--text-muted); font-size: 12px; font-weight: 700; letter-spacing: .02em; }
-        @keyframes auth-arrive { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-        @media (max-width: 760px) {
-          .auth-screen { align-items: flex-start !important; padding: 76px 16px 24px !important; }
-          .auth-shell { max-width: 490px; display: flex; flex-direction: column; border-radius: 24px; }
-          .auth-story { display: none !important; }
-          .auth-form-panel { padding: 24px clamp(20px, 6vw, 32px) 26px; }
-          .auth-mobile-mark { display: flex !important; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .auth-shell { animation: none; }
-          .auth-screen * { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+        .auth-screen button:focus-visible, .auth-screen input:focus-visible { outline: 3px solid var(--tinta-azul) !important; outline-offset: 2px; }
+        .auth-tema { position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); right: 16px; z-index: 10; }
+        .auth-shell { width: 100%; display: flex; flex-direction: column; }
+        .auth-story { flex-shrink: 0; min-height: 252px; padding: calc(18px + env(safe-area-inset-top, 0px)) 20px 74px; }
+        .auth-story h1 { width: 58%; margin: 34px 0 0; font-size: clamp(31px, 9.6vw, 42px); line-height: .96; }
+        .auth-lugar { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; font-weight: 750; }
+        .auth-texto { display: none; }
+        .auth-chango { position: absolute; right: -6px; bottom: 34px; }
+        @media (max-width: 760px) { .auth-story > .ce-via { display: none; } .auth-story > .ce-lomas { bottom: 8px; } }
+        .auth-form-panel { position: relative; z-index: 2; flex: 1; margin-top: -30px; padding: 24px 20px calc(26px + env(safe-area-inset-bottom, 0px)); border-radius: 30px 30px 0 0; background: var(--bg-card); }
+        .auth-form-panel::before { content: ""; display: block; width: 116px; height: 6px; margin: -6px 0 16px; border-radius: 6px; background: linear-gradient(90deg,#039D36 0 25%,#FED711 25% 50%,#F90109 50% 75%,#015AB4 75%); }
+        .auth-field-label { display: block; margin: 0 0 7px 2px; color: var(--text-secondary); font-size: 15px; font-weight: 700; }
+        @media (max-width: 760px) and (max-height: 700px) { .auth-story { min-height: 192px; padding-bottom: 48px; } .auth-story h1 { margin-top: 20px; font-size: 29px; } .auth-chango { bottom: 26px; transform: scale(.78); transform-origin: 100% 100%; } }
+        @media (min-width: 761px) {
+          .auth-screen { align-items: center; padding: 32px; }
+          .auth-shell { max-width: 1040px; min-height: 660px; display: grid; grid-template-columns: 1.05fr 1fr; border-radius: 34px; overflow: hidden; box-shadow: 0 24px 70px rgba(4,28,12,.4); }
+          .auth-story { padding: 40px; }
+          .auth-story h1 { width: 100%; margin-top: 48px; font-size: clamp(44px, 4.8vw, 62px); }
+          .auth-texto { display: block; max-width: 400px; margin: 18px 0 0; font-size: 17px; line-height: 1.5; }
+          .auth-chango { right: 0; bottom: 8px; }
+          .auth-form-panel { margin: 0; border-radius: 0; padding: 44px; }
         }
       `}</style>
-      <div
-        style={{ position: "absolute", top: "18px", right: "20px", zIndex: 10 }}
-      >
+      <div className="auth-tema">
         <ThemeToggle theme={props.theme} onToggle={props.onThemeToggle} />
       </div>
-      <main className="auth-shell" style={{ position: "relative", zIndex: 1, border: `1px solid ${border}` }}>
-        <section className="auth-story" aria-label="Changuito Express en Lomas y Puebla" style={{ background: "#F6C945", color: "#18353a", padding: "clamp(34px, 5vw, 58px)", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-          <div style={{ position: "absolute", inset: 0, opacity: .12, backgroundImage: "radial-gradient(circle, #18353a 1px, transparent 1.2px)", backgroundSize: "17px 17px", maskImage: "linear-gradient(135deg, black, transparent 74%)", pointerEvents: "none" }} />
-          <div style={{ position: "absolute", width: "330px", height: "330px", border: "1px solid rgba(24,53,58,.2)", borderRadius: "50%", right: "-126px", top: "104px", boxShadow: "0 0 0 34px rgba(24,53,58,.045), 0 0 0 68px rgba(24,53,58,.035)" }} />
-          <div style={{ position: "relative", zIndex: 1 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-              <img src={LOGO_SRC} srcSet={LOGO_SRCSET} sizes="64px" width={64} height={64} alt="Changuito Express" style={{ width: "64px", height: "64px", objectFit: "contain", filter: "drop-shadow(0 6px 10px rgba(24,53,58,.22))" }} />
-              <div style={{ fontSize: "13px", lineHeight: 1.1, fontWeight: 900, letterSpacing: ".11em" }}>CHANGUITO<br /><span style={{ fontWeight: 600, letterSpacing: ".2em" }}>EXPRESS</span></div>
-            </div>
-            <div style={{ marginTop: "clamp(65px, 10vh, 112px)", maxWidth: "400px" }}>
-              <p style={{ margin: "0 0 18px", textTransform: "uppercase", fontSize: "11px", letterSpacing: ".19em", fontWeight: 900 }}>LOMAS DE ANGELÓPOLIS · DE 9 AM A 11 PM</p>
-              <h1 style={{ margin: 0, fontSize: "clamp(38px, 5vw, 58px)", lineHeight: .98, letterSpacing: "-.055em", fontWeight: 900 }}>Todo Lomas, directo a tu puerta.</h1>
-              <p style={{ margin: "22px 0 0", maxWidth: "330px", fontSize: "15px", lineHeight: 1.65, color: "rgba(24,53,58,.84)" }}>Comida de tus lugares favoritos, el súper y tus mandados, sin salir de casa. Tú pide, nosotros te lo llevamos.</p>
-            </div>
-          </div>
-          <div style={{ position: "relative", zIndex: 1 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "9px", marginBottom: "16px", fontSize: "12px", fontWeight: 800 }}>
-              <MapPin size={16} /> LOMAS · PUEBLA
-            </div>
-            <div style={{ width: "100%", height: "1px", background: "rgba(24,53,58,.22)", marginBottom: "14px" }} />
-            <p style={{ margin: 0, fontSize: "12px", color: "rgba(24,53,58,.76)" }}>Hecho para moverse como se mueve tu comunidad.</p>
-          </div>
-        </section>
-        <section className="auth-form-panel" style={{ background: surface }}>
-          <div className="auth-mobile-mark" style={{ alignItems: "center", gap: "11px", marginBottom: "26px" }}>
-            <img src={LOGO_SRC} srcSet={LOGO_SRCSET} sizes="80px" width={80} height={80} alt="Changuito Express" style={{ width: "80px", height: "80px", objectFit: "contain", margin: "-12px -4px -12px -8px", filter: "drop-shadow(0 6px 10px rgba(0,0,0,.14))" }} />
-            <div style={{ fontSize: "12px", lineHeight: 1.15, fontWeight: 900, letterSpacing: ".1em" }}>CHANGUITO<br /><span style={{ letterSpacing: ".19em", fontWeight: 600 }}>EXPRESS</span></div>
-            <span style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "5px", color: "var(--text-muted)", fontSize: "10px", fontWeight: 800, letterSpacing: ".1em" }}><MapPin size={13} /> LOMAS</span>
-          </div>
-          <div style={{ marginBottom: "25px" }}>
-            <p style={{ margin: "0 0 8px", color: "#b87c13", fontSize: "11px", fontWeight: 900, letterSpacing: ".15em", textTransform: "uppercase" }}>{mode === "recover-profile" ? "Recupera tu perfil" : isLogin ? "Qué bueno verte" : "Una cuenta para tu barrio"}</p>
-            <h2 style={{ margin: 0, color: "var(--text-primary)", fontSize: "clamp(25px, 3vw, 31px)", letterSpacing: "-.045em", lineHeight: 1.1, fontWeight: 850 }}>{mode === "recover-profile" ? "Completa tus datos" : isLogin ? "Entra a Changuito" : "Crea tu cuenta"}</h2>
-            <p style={{ margin: "9px 0 0", color: "var(--text-muted)", fontSize: "13px", lineHeight: 1.5 }}>{mode === "recover-profile" ? "Confirma tu email y completa el perfil de tu cuenta." : isLogin ? "Pide lo que necesitas. Nosotros lo acercamos." : "Empieza con tus restaurantes y servicios favoritos."}</p>
+      <main className="auth-shell">
+        <Escena className="auth-story">
+          <p className="auth-lugar"><MapPin size={17} aria-hidden="true" /> Lomas de Angelópolis</p>
+          <h1 className="ce-display">Todo Lomas, directo a tu puerta</h1>
+          <p className="auth-texto">Comida de tus lugares favoritos, el súper y tus mandados, sin salir de casa. De 9 am a 11 pm.</p>
+          <Changuito size={escritorio ? 290 : 184} alt="Changuito Express" style={{ position: "absolute" }} className="auth-chango" />
+        </Escena>
+        <section className="auth-form-panel">
+          <div style={{ marginBottom: "18px" }}>
+            <h2 className="ce-display" style={{ margin: 0, fontSize: "30px" }}>{mode === "recover-profile" ? "Completa tus datos" : isLogin ? "Entra a Changuito" : "Crea tu cuenta"}</h2>
+            <p style={{ margin: "7px 0 0", color: "var(--text-secondary)", fontSize: "16px", lineHeight: 1.4 }}>{mode === "recover-profile" ? "Confirma tu correo y completa el perfil de tu cuenta." : isLogin ? "Pide lo que necesitas. Nosotros lo acercamos." : "Guarda tus direcciones y junta envíos gratis."}</p>
           </div>
           <div
             style={{
               display: "flex",
-              background: isDark ? "rgba(5,16,26,.55)" : "#f1eddf",
-              borderRadius: "14px",
+              background: "var(--bg-base)",
+              border: "1px solid var(--border-subtle)",
+              borderRadius: "18px",
               padding: "4px",
-              marginBottom: "22px",
+              marginBottom: "18px",
             }}
           >
             {(["login", "register"] as const).map(function (m) {
@@ -655,17 +550,14 @@ function AuthScreen(props: {
                     justifyContent: "center",
                     gap: "6px",
                     padding: "11px 9px",
-                    minHeight: "44px",
-                    borderRadius: "11px",
-                    fontSize: "12px",
-                    fontWeight: 900,
+                    minHeight: "48px",
+                    borderRadius: "14px",
+                    fontSize: "16px",
+                    fontWeight: 750,
                     letterSpacing: "0.01em",
                     background: active ? "var(--color-yellow)" : "transparent",
-                    color: active ? "#18353a" : "var(--text-muted)",
-                    boxShadow: active
-                      ? "0 3px 9px rgba(112,76,14,.15)"
-                      : "none",
-                    cursor: "pointer",
+                    color: active ? "#14231B" : "var(--text-secondary)",
+                                        cursor: "pointer",
                   }}
                   aria-pressed={active}
                 >
@@ -698,26 +590,27 @@ function AuthScreen(props: {
                   background: "var(--color-yellow-dim)",
                   border: "1px solid var(--color-yellow)",
                   color: "var(--text-primary)",
-                  fontSize: "12px",
+                  fontSize: "14px",
                   lineHeight: 1.5,
                 }}
               >
                 <p style={{ margin: "0 0 8px" }}>
                   No podemos comprobar el inicio de sesión en este momento.
                   Aunque tus credenciales sean correctas, no podremos abrir tu
-                  cuenta hasta que se restablezca la conexión. Podés reintentar
+                  cuenta hasta que se restablezca la conexión. Puedes reintentar
                   ahora.
                 </p>
                 <button
                   type="button"
                   onClick={props.onRetryAuthMonitoring}
                   style={{
-                    padding: "6px 10px",
-                    borderRadius: "10px",
-                    background: "#facc15",
+                    minHeight: "44px",
+                    padding: "6px 16px",
+                    borderRadius: "12px",
+                    background: "#FED711",
                     color: "#020617",
                     fontWeight: 800,
-                    fontSize: "12px",
+                    fontSize: "14px",
                   }}
                 >
                   Reintentar
@@ -728,12 +621,12 @@ function AuthScreen(props: {
               <p
                 style={{
                   color: "var(--text-muted)",
-                  fontSize: "12px",
+                  fontSize: "14px",
                   lineHeight: 1.5,
                   margin: "0 0 3px",
                 }}
               >
-                Confirmá tu email y completá estos datos para guardar tu perfil
+                Confirma tu correo y completa estos datos para guardar tu perfil
                 en la cuenta existente.
               </p>
             )}
@@ -747,10 +640,10 @@ function AuthScreen(props: {
                     left: "14px",
                     top: "50%",
                     transform: "translateY(-50%)",
-                    width: "15px",
-                    height: "15px",
+                    width: "19px",
+                    height: "19px",
                     color:
-                      focused === "nombre" ? "#b87c13" : "var(--text-muted)",
+                      focused === "nombre" ? "var(--tinta-verde)" : "var(--text-muted)",
                     pointerEvents: "none",
                   }}
                 />
@@ -788,9 +681,9 @@ function AuthScreen(props: {
                   left: "14px",
                   top: "50%",
                   transform: "translateY(-50%)",
-                  width: "15px",
-                  height: "15px",
-                  color: focused === "email" ? "#b87c13" : "var(--text-muted)",
+                  width: "19px",
+                  height: "19px",
+                  color: focused === "email" ? "var(--tinta-verde)" : "var(--text-muted)",
                   pointerEvents: "none",
                 }}
               />
@@ -827,9 +720,9 @@ function AuthScreen(props: {
                   left: "14px",
                   top: "50%",
                   transform: "translateY(-50%)",
-                  width: "15px",
-                  height: "15px",
-                  color: focused === "pass" ? "#b87c13" : "var(--text-muted)",
+                  width: "19px",
+                  height: "19px",
+                  color: focused === "pass" ? "var(--tinta-verde)" : "var(--text-muted)",
                   pointerEvents: "none",
                 }}
               />
@@ -856,35 +749,30 @@ function AuthScreen(props: {
                   paddingRight: "54px",
                 }}
               />
-              <button type="button" onClick={function () { setShowPassword(function (visible) { return !visible; }); }} aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"} aria-pressed={showPassword} style={{ position: "absolute", right: "5px", top: "5px", width: "42px", height: "42px", display: "grid", placeItems: "center", border: 0, borderRadius: "10px", background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}>
+              <button type="button" onClick={function () { setShowPassword(function (visible) { return !visible; }); }} aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"} aria-pressed={showPassword} style={{ position: "absolute", right: "5px", top: "5px", width: "44px", height: "44px", display: "grid", placeItems: "center", border: 0, borderRadius: "10px", background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}>
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
               </div>
-              <p style={{ margin: "7px 0 0 2px", color: "var(--text-muted)", fontSize: "11px" }}>Usa al menos 6 caracteres.</p>
+              <p style={{ margin: "7px 0 0 2px", color: "var(--text-muted)", fontSize: "14px" }}>Usa al menos 6 caracteres.</p>
             </div>
             <button
               type="submit"
               disabled={loading || resendingConfirmation}
               style={{
                 width: "100%",
-                background:
-                  loading || resendingConfirmation
-                    ? "rgba(250,204,21,0.5)"
-                    : "var(--color-green)",
+                background: "var(--boton-verde)",
+                opacity: loading || resendingConfirmation ? 0.7 : 1,
                 color: "#ffffff",
-                fontWeight: 900,
-                fontSize: "14px",
+                fontWeight: 800,
+                fontSize: "17px",
                 letterSpacing: "0.01em",
                 padding: "15px",
-                minHeight: "54px",
-                borderRadius: "13px",
+                minHeight: "56px",
+                borderRadius: "18px",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 gap: "8px",
-                boxShadow: loading || resendingConfirmation
-                  ? "none"
-                  : "0 8px 18px rgba(112,76,14,0.17)",
                 marginTop: "4px",
                 cursor:
                   loading || resendingConfirmation ? "not-allowed" : "pointer",
@@ -894,8 +782,8 @@ function AuthScreen(props: {
                 <span
                   className="spinner"
                   style={{
-                    borderTopColor: "#020617",
-                    borderColor: "rgba(2,6,23,0.25)",
+                    borderColor: "rgba(255,255,255,0.35)",
+                    borderTopColor: "#ffffff",
                   }}
                 />
               ) : isLogin ? (
@@ -929,17 +817,13 @@ function AuthScreen(props: {
               width: "100%",
               margin: "14px 0 0",
               padding: "12px",
-              minHeight: "48px",
-              borderRadius: "12px",
-              border: `1px solid ${border}`,
-              background: guestLoading
-                ? isDark
-                  ? "rgba(235,241,225,.04)"
-                  : "rgba(33,55,57,.04)"
-                : "transparent",
+              minHeight: "52px",
+              borderRadius: "18px",
+              border: `2px solid ${border}`,
+              background: "transparent",
               color: "var(--text-primary)",
-              fontSize: "13px",
-              fontWeight: 700,
+              fontSize: "16px",
+              fontWeight: 750,
               cursor:
                 guestLoading || loading || resendingConfirmation
                   ? "not-allowed"
@@ -959,10 +843,10 @@ function AuthScreen(props: {
                   display: "block",
                   margin: "12px auto 0",
                    padding: "8px",
-                   minHeight: "40px",
+                   minHeight: "44px",
                   background: "transparent",
                   color: "var(--text-muted)",
-                  fontSize: "12px",
+                  fontSize: "14px",
                   textDecoration: "underline",
                   cursor:
                     loading || resendingConfirmation ? "not-allowed" : "pointer",
@@ -989,14 +873,14 @@ function AuthScreen(props: {
                 display: "block",
                 margin: "16px auto 0",
                  padding: "8px",
-                 minHeight: "40px",
+                 minHeight: "44px",
                 background: "transparent",
-                color: "var(--text-muted)",
-                fontSize: "12px",
+                color: "var(--text-secondary)",
+                fontSize: "15px",
                 textDecoration: "underline",
               }}
             >
-              ¿Confirmaste tu email y te falta el perfil? Completalo acá
+              ¿Confirmaste tu correo y te falta el perfil? Complétalo aquí
             </button>
           )}
           {mode === "recover-profile" && (
@@ -1009,10 +893,10 @@ function AuthScreen(props: {
                 display: "block",
                 margin: "12px auto 0",
                 padding: "8px",
-                minHeight: "40px",
+                minHeight: "44px",
                 background: "transparent",
-                color: "var(--text-muted)",
-                fontSize: "12px",
+                color: "var(--text-secondary)",
+                fontSize: "15px",
                 textDecoration: "underline",
               }}
             >
@@ -1034,6 +918,11 @@ export default function App() {
   const [sessionExpiryWarning, setSessionExpiryWarning] = useState(false);
   const [booting, setBooting] = useState<boolean>(true);
   const [pantalla, setPantalla] = useState<Pantalla>("dashboard");
+  const [pestanaInicial, setPestanaInicial] = useState<PestanaInicio>("tiendita");
+  function irAlInicio(d?: string) {
+    setPestanaInicial(d === "restaurantes" || d === "mandaditos" ? d : "tiendita");
+    setPantalla("dashboard");
+  }
   const [mpNotice, setMpNotice] = useState<{
     status: "checking" | "pending" | "approved" | "test_approved" | "rejected" | "error";
     checkoutId: string;
@@ -1325,7 +1214,7 @@ export default function App() {
                       ? "No se pudo revisar el pago"
                       : "Verificando tu pago"}
               </strong>
-              <span style={{ display: "block", fontSize: "12px", color: "var(--text-secondary)", lineHeight: 1.45 }}>
+              <span style={{ display: "block", fontSize: "14px", color: "var(--text-secondary)", lineHeight: 1.45 }}>
                 {mpNotice.status === "approved"
                   ? "Tu pedido" + (mpNotice.orderCount === 1 ? " ya está registrado." : " ya están registrados.") +
                     (mpNotice.total ? " Total: $" + mpNotice.total.toFixed(2) + " MXN." : "")
@@ -1342,7 +1231,7 @@ export default function App() {
                   href={mpNotice.whatsappUrl}
                   target="_blank"
                   rel="noreferrer"
-                  style={{ display: "inline-block", marginTop: "9px", color: "var(--color-green)", fontSize: "12px", fontWeight: 800 }}
+                  style={{ display: "inline-block", marginTop: "9px", color: "var(--tinta-verde)", fontSize: "14px", fontWeight: 800 }}
                 >
                   Enviar el detalle del pedido por WhatsApp
                 </a>
@@ -1352,7 +1241,7 @@ export default function App() {
                   href={mpNotice.checkoutUrl}
                   target="_blank"
                   rel="noreferrer"
-                  style={{ display: "inline-block", marginTop: "9px", color: "var(--color-blue)", fontSize: "12px", fontWeight: 800 }}
+                  style={{ display: "inline-block", marginTop: "9px", color: "var(--tinta-azul)", fontSize: "14px", fontWeight: 800 }}
                 >
                   Volver a Mercado Pago
                 </a>
@@ -1397,7 +1286,7 @@ export default function App() {
             background: "var(--bg-card)",
             border: "1px solid var(--border-subtle)",
             color: "var(--text-primary)",
-            fontSize: "12px",
+            fontSize: "14px",
             fontWeight: 550,
             lineHeight: 1.4,
             boxShadow: "var(--shadow-float)",
@@ -1408,7 +1297,7 @@ export default function App() {
             style={{
               height: "4px",
               background:
-                "linear-gradient(90deg, #159447 0% 25%, #F6C945 25% 50%, #E84844 50% 75%, #2979DA 75% 100%)",
+                "linear-gradient(90deg, #039D36 0% 25%, #FED711 25% 50%, #F90109 50% 75%, #015AB4 75% 100%)",
             }}
           />
           <div style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 11px 10px 14px" }}>
@@ -1459,6 +1348,7 @@ export default function App() {
       >
       {pantalla === "dashboard" && (
         <Dashboard
+          pestanaInicial={pestanaInicial}
           session={session}
           theme={theme}
           onThemeToggle={toggle}
@@ -1516,8 +1406,8 @@ export default function App() {
           onVolver={function () {
             setPantalla("dashboard");
           }}
-          onIrDashboard={function () {
-            setPantalla("dashboard");
+          onIrDashboard={function (d) {
+            irAlInicio(d);
           }}
           onIrShopping={function () {
             setPantalla("shopping");
@@ -1536,8 +1426,8 @@ export default function App() {
           onVolver={function () {
             setPantalla("dashboard");
           }}
-          onIrDashboard={function () {
-            setPantalla("dashboard");
+          onIrDashboard={function (d) {
+            irAlInicio(d);
           }}
           onIrBazar={function () {
             setPantalla("bazar");
@@ -1567,8 +1457,8 @@ export default function App() {
           onVolver={function () {
             setPantalla("dashboard");
           }}
-          onIrDashboard={function () {
-            setPantalla("dashboard");
+          onIrDashboard={function (d) {
+            irAlInicio(d);
           }}
           onIrBazar={function () {
             setPantalla("bazar");

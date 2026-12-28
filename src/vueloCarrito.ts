@@ -19,7 +19,7 @@ function destinoVisible(): HTMLElement | null {
 }
 
 function chispas(x: number, y: number) {
-  ["#F6C52E", "#16A34A", "#E53935", "#2563EB", "#F6C52E", "#16A34A"].forEach(function (color, i) {
+  ["#FED711", "#039D36", "#F90109", "#015AB4", "#FED711", "#039D36"].forEach(function (color, i) {
     const p = document.createElement("i");
     p.style.cssText = "position:fixed;z-index:1300;pointer-events:none;width:8px;height:8px;border-radius:50%;left:" + (x - 4) + "px;top:" + (y - 4) + "px;background:" + color;
     document.body.appendChild(p);
@@ -48,7 +48,7 @@ function volar(origen: Origen) {
   const dentro = document.createElement("div");
   fuera.setAttribute("aria-hidden", "true");
   fuera.style.cssText = "position:fixed;z-index:1300;pointer-events:none;left:" + (x0 - lado / 2) + "px;top:" + (y0 - lado / 2) + "px;width:" + lado + "px;height:" + lado + "px";
-  dentro.style.cssText = "width:100%;height:100%;border-radius:50%;overflow:hidden;background:#fff;border:3px solid #16A34A;box-shadow:0 10px 22px rgba(0,0,0,.24)";
+  dentro.style.cssText = "width:100%;height:100%;border-radius:50%;overflow:hidden;background:#fff;border:3px solid #039D36;box-shadow:0 10px 22px rgba(0,0,0,.24)";
   if (origen.foto) {
     const img = document.createElement("img");
     img.src = origen.foto;
@@ -56,7 +56,7 @@ function volar(origen: Origen) {
     img.style.cssText = "width:100%;height:100%;object-fit:contain";
     dentro.appendChild(img);
   } else {
-    dentro.style.cssText += ";background:#16A34A;border-color:#F6C52E;display:grid;place-items:center;color:#fff";
+    dentro.style.cssText += ";background:#039D36;border-color:#FED711;display:grid;place-items:center;color:#fff";
     if (origen.icono) dentro.appendChild(origen.icono.cloneNode(true));
   }
   fuera.appendChild(dentro);

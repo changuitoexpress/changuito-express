@@ -1,7 +1,7 @@
 /* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Icono } from "./Icono";
-import { ArrowLeft, ImagePlus, LoaderCircle, Send, X } from "lucide-react";
+import { ArrowLeft, ImagePlus, LoaderCircle, Send, X, TriangleAlert } from "lucide-react";
+import { Changuito } from "./Changuito";
 import { supabase } from "../App";
 import type { AppSession, Theme } from "../App";
 import { clearFormDraft, readFormDraft, writeFormDraft } from "../formDrafts";
@@ -214,40 +214,40 @@ export default function PedidoChat(props: Props) {
   }
 
   return (
-    <div style={{ minHeight: "100dvh", background: "var(--bg-base)", color: "var(--text-primary)", fontFamily: "system-ui,sans-serif", maxWidth: "480px", margin: "0 auto", display: "flex", flexDirection: "column" }}>
-      <header style={{ position: "sticky", top: 0, zIndex: 2, background: "var(--bg-nav)", borderBottom: "1px solid var(--border-subtle)", padding: "14px 16px", display: "flex", alignItems: "center", gap: "12px" }}>
-        <button type="button" onClick={props.onBack} aria-label="Volver" style={{ width: 38, height: 38, border: 0, borderRadius: 12, background: "var(--border-subtle)", color: "var(--text-primary)", display: "grid", placeItems: "center", cursor: "pointer" }}>
-          <ArrowLeft size={18} />
+    <div style={{ minHeight: "100dvh", background: "var(--bg-base)", color: "var(--text-primary)", fontFamily: "var(--ce-texto)", maxWidth: "480px", margin: "0 auto", display: "flex", flexDirection: "column" }}>
+      <header style={{ position: "sticky", top: 0, zIndex: 2, background: "#07792C", color: "#ffffff", padding: "calc(12px + env(safe-area-inset-top, 0px)) 16px 12px", display: "flex", alignItems: "center", gap: "12px" }}>
+        <button type="button" onClick={props.onBack} aria-label="Volver" style={{ width: 48, height: 48, flexShrink: 0, border: "2px solid rgba(255,255,255,.4)", borderRadius: 15, background: "transparent", color: "inherit", display: "grid", placeItems: "center", cursor: "pointer" }}>
+          <ArrowLeft size={22} />
         </button>
         <div style={{ minWidth: 0 }}>
-          <p style={{ margin: 0, fontSize: 10, color: "var(--text-muted)", fontWeight: 800, textTransform: "uppercase", letterSpacing: ".1em" }}>Chat del pedido</p>
-          <h1 style={{ margin: 0, fontSize: 16, fontWeight: 900, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{props.pedido.negocio_nombre ?? "Pedido"}</h1>
+          <p style={{ margin: 0, fontSize: 14, fontWeight: 650 }}>Chat del pedido</p>
+          <h1 className="ce-display" style={{ margin: "2px 0 0", fontSize: 24, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{props.pedido.negocio_nombre ?? "Pedido"}</h1>
         </div>
       </header>
 
       <main aria-live="polite" style={{ flex: 1, overflowY: "auto", padding: "16px 14px 20px", display: "flex", flexDirection: "column", gap: 10 }}>
-        {error && <div role="alert" style={{ padding: 12, borderRadius: 12, background: "var(--color-red-dim)", color: "var(--color-red)", fontSize: 12 }}>{error}</div>}
-        {loading && <p style={{ textAlign: "center", color: "var(--text-muted)", fontSize: 13 }}>Cargando conversación…</p>}
+        {error && <div role="alert" style={{ padding: 12, borderRadius: 12, background: "var(--color-red-dim)", color: "var(--text-primary)", fontSize: 15, fontWeight: 650, display: "flex", gap: 8 }}><TriangleAlert size={19} aria-hidden="true" style={{ flexShrink: 0, color: "var(--tinta-roja)" }} />{error}</div>}
+        {loading && <p style={{ textAlign: "center", color: "var(--text-muted)", fontSize: 14 }}>Cargando conversación…</p>}
         {!loading && messages.length === 0 && !error && (
           <div style={{ margin: "auto", textAlign: "center", color: "var(--text-muted)", padding: 24 }}>
-            <p style={{ margin: "0 0 8px", color: "var(--color-green)" }}><Icono e="💬" size={30} /></p>
-            <p style={{ fontSize: 14, fontWeight: 800, color: "var(--text-primary)", margin: "0 0 4px" }}>Conversa sobre este pedido</p>
-            <p style={{ fontSize: 12, margin: 0 }}>Puedes enviar mensajes y fotos directamente.</p>
+            <div style={{ display: "grid", placeItems: "center", marginBottom: 12 }}><Changuito size={150} /></div>
+            <p style={{ fontSize: 18, fontWeight: 800, color: "var(--text-primary)", margin: "0 0 4px" }}>Conversa sobre este pedido</p>
+            <p style={{ fontSize: 14, margin: 0 }}>Puedes enviar mensajes y fotos directamente.</p>
           </div>
         )}
         {messages.map(function (message) {
           const mine = message.autor_id === ownId;
           return (
-            <article key={message.id} style={{ alignSelf: mine ? "flex-end" : "flex-start", width: "fit-content", maxWidth: "82%", padding: 10, borderRadius: mine ? "16px 16px 4px 16px" : "16px 16px 16px 4px", background: mine ? "var(--color-yellow)" : "var(--bg-card)", color: mine ? "#111827" : "var(--text-primary)", border: "1px solid var(--border-subtle)" }}>
-              <p style={{ margin: "0 0 4px", fontSize: 10, fontWeight: 800, opacity: .72 }}>{nombreAutor(message)}</p>
+            <article key={message.id} style={{ alignSelf: mine ? "flex-end" : "flex-start", width: "fit-content", maxWidth: "82%", padding: 10, borderRadius: mine ? "16px 16px 4px 16px" : "16px 16px 16px 4px", background: mine ? "var(--color-yellow)" : "var(--bg-card)", color: mine ? "#14231B" : "var(--text-primary)", border: "1px solid var(--border-subtle)" }}>
+              <p style={{ margin: "0 0 4px", fontSize: 14, fontWeight: 800, opacity: .8 }}>{nombreAutor(message)}</p>
               {message.signedUrl && (
                 <a href={message.signedUrl} target="_blank" rel="noreferrer" aria-label={message.adjunto_nombre ?? "Abrir imagen adjunta"}>
                   <img src={message.signedUrl} alt={message.adjunto_nombre ?? "Imagen del pedido"} style={{ display: "block", width: "100%", maxHeight: 260, objectFit: "contain", borderRadius: 9, marginBottom: message.texto ? 7 : 0 }} />
                 </a>
               )}
-              {message.adjunto_path && !message.signedUrl && <p style={{ margin: "0 0 6px", fontSize: 11 }}>No se pudo cargar la foto adjunta.</p>}
-              {message.texto && <p style={{ margin: "0 0 5px", fontSize: 13, lineHeight: 1.4, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{message.texto}</p>}
-              <time style={{ display: "block", fontSize: 9, opacity: .65, textAlign: "right" }}>{new Date(message.created_at).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}</time>
+              {message.adjunto_path && !message.signedUrl && <p style={{ margin: "0 0 6px", fontSize: 14 }}>No se pudo cargar la foto adjunta.</p>}
+              {message.texto && <p style={{ margin: "0 0 5px", fontSize: 16, lineHeight: 1.4, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{message.texto}</p>}
+              <time style={{ display: "block", fontSize: 14, opacity: .78, textAlign: "right" }}>{new Date(message.created_at).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}</time>
             </article>
           );
         })}
@@ -258,13 +258,13 @@ export default function PedidoChat(props: Props) {
         {image && (
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8, padding: 7, borderRadius: 12, background: "var(--bg-card)" }}>
             <img src={imagePreview} alt="Vista previa de la foto" style={{ width: 48, height: 48, objectFit: "cover", borderRadius: 8 }} />
-            <span style={{ flex: 1, minWidth: 0, fontSize: 11, color: "var(--text-secondary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{image.name}</span>
-            <button type="button" onClick={function () { setImage(null); if (imageInputRef.current) imageInputRef.current.value = ""; }} aria-label="Quitar foto" style={{ border: 0, background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}><X size={18} /></button>
+            <span style={{ flex: 1, minWidth: 0, fontSize: 14, color: "var(--text-secondary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{image.name}</span>
+            <button type="button" onClick={function () { setImage(null); if (imageInputRef.current) imageInputRef.current.value = ""; }} aria-label="Quitar foto" style={{ width: 44, height: 44, border: 0, background: "transparent", color: "var(--text-muted)", cursor: "pointer" }}><X size={18} /></button>
           </div>
         )}
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <input ref={imageInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/heic" onChange={function (event) { seleccionarImagen(event.target.files?.[0]); }} style={{ display: "none" }} />
-          <button type="button" onClick={function () { imageInputRef.current?.click(); }} disabled={sending} aria-label="Adjuntar foto" title="Adjuntar foto" style={{ width: 42, height: 42, flexShrink: 0, border: "1px solid var(--border-subtle)", borderRadius: 13, background: "var(--bg-card)", color: "var(--text-primary)", display: "grid", placeItems: "center", cursor: "pointer" }}><ImagePlus size={19} /></button>
+          <button type="button" onClick={function () { imageInputRef.current?.click(); }} disabled={sending} aria-label="Adjuntar foto" title="Adjuntar foto" style={{ width: 48, height: 48, flexShrink: 0, border: "1px solid var(--border-subtle)", borderRadius: 13, background: "var(--bg-card)", color: "var(--text-primary)", display: "grid", placeItems: "center", cursor: "pointer" }}><ImagePlus size={19} /></button>
           <textarea value={text} onChange={function (event) {
             const nextText = event.target.value;
             setText(nextText);
@@ -279,12 +279,12 @@ export default function PedidoChat(props: Props) {
                 clearFormDraft(ownId, courierChatDraftId(props.pedido.id));
               }
             }
-          }} onKeyDown={function (event) { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void enviarMensaje(); } }} rows={1} maxLength={1000} disabled={sending} placeholder="Escribe un mensaje…" aria-label="Escribe un mensaje" style={{ flex: 1, minWidth: 0, resize: "none", padding: "12px", borderRadius: 14, border: "1px solid var(--border-subtle)", outline: "none", background: isDark ? "rgba(255,255,255,0.05)" : "white", color: "var(--text-primary)", font: "inherit", fontSize: 13 }} />
-          <button type="button" onClick={function () { void enviarMensaje(); }} disabled={sending || (!text.trim() && !image)} aria-label="Enviar mensaje" style={{ width: 44, height: 44, flexShrink: 0, border: 0, borderRadius: 14, background: sending || (!text.trim() && !image) ? "var(--border-subtle)" : "var(--color-yellow)", color: "#111827", display: "grid", placeItems: "center", cursor: sending || (!text.trim() && !image) ? "not-allowed" : "pointer" }}>
+          }} onKeyDown={function (event) { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void enviarMensaje(); } }} rows={1} maxLength={1000} disabled={sending} placeholder="Escribe un mensaje…" aria-label="Escribe un mensaje" style={{ flex: 1, minWidth: 0, resize: "none", padding: "12px", borderRadius: 14, border: "1px solid var(--border-subtle)", outline: "none", background: isDark ? "rgba(255,255,255,0.05)" : "white", color: "var(--text-primary)", font: "inherit", fontSize: 16 }} />
+          <button type="button" onClick={function () { void enviarMensaje(); }} disabled={sending || (!text.trim() && !image)} aria-label="Enviar mensaje" style={{ width: 48, height: 48, flexShrink: 0, border: 0, borderRadius: 14, background: sending || (!text.trim() && !image) ? "var(--border-medium)" : "var(--boton-verde)", color: "#ffffff", display: "grid", placeItems: "center", cursor: sending || (!text.trim() && !image) ? "not-allowed" : "pointer" }}>
             {sending ? <LoaderCircle size={19} className="spin" /> : <Send size={18} />}
           </button>
         </div>
-        <p style={{ margin: "6px 0 0", color: "var(--text-muted)", fontSize: 10 }}>Fotos JPG, PNG, WebP o HEIC · máximo 5 MB</p>
+        <p style={{ margin: "6px 0 0", color: "var(--text-muted)", fontSize: 14 }}>Fotos JPG, PNG, WebP o HEIC · máximo 5 MB</p>
       </footer>
     </div>
   );

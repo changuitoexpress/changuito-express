@@ -93,7 +93,7 @@ function MetricaCard(props: { emoji: string; titulo: string; valor: string | num
     <div style={{ flex:1, minWidth:'140px', padding:'16px', borderRadius:'18px', background:'var(--bg-card)', border:'1px solid var(--border-subtle)', boxShadow:'var(--shadow-card)' }}>
       <p style={{ fontSize:'22px', margin:'0 0 8px 0' }}>{props.emoji}</p>
       <p style={{ fontSize:'11px', fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'0.08em', margin:'0 0 4px 0' }}>{props.titulo}</p>
-      <p style={{ fontSize:'24px', fontWeight:900, color: props.color ?? 'var(--color-yellow)', margin:'0 0 2px 0', lineHeight:1 }}>{props.valor}</p>
+      <p style={{ fontSize:'24px', fontWeight:900, color: props.color ?? 'var(--tinta-amarilla)', margin:'0 0 2px 0', lineHeight:1 }}>{props.valor}</p>
       {props.sub && <p style={{ fontSize:'11px', color:'var(--text-muted)', margin:0 }}>{props.sub}</p>}
     </div>
   );
@@ -454,13 +454,13 @@ export default function AdminGodMode(props: AdminProps) {
               <ArrowLeft style={{ width:'18px', height:'18px', color:'var(--text-primary)' }} />
             </button>
             <div>
-              <p style={{ fontSize:'10px', color:'var(--color-yellow)', fontWeight:900, textTransform:'uppercase', letterSpacing:'0.15em', margin:0 }}>⚡ GOD MODE</p>
+              <p style={{ fontSize:'10px', color:'var(--tinta-amarilla)', fontWeight:900, textTransform:'uppercase', letterSpacing:'0.15em', margin:0 }}>⚡ GOD MODE</p>
               <h1 style={{ fontSize:'18px', fontWeight:900, color:'var(--text-primary)', margin:0 }}>Panel de Control</h1>
             </div>
           </div>
           <div style={{ display:'flex', gap:'8px', alignItems:'center' }}>
             <button type="button" onClick={function () { setYarvisAbierto(true); }} aria-label="Abrir asistente YARVIS"
-              style={{ height:'36px', padding:'0 11px', borderRadius:'12px', background:'var(--color-yellow-dim)', color:'var(--color-yellow)', border:'1px solid rgba(250,204,21,.24)', display:'flex', alignItems:'center', justifyContent:'center', gap:'6px', cursor:'pointer', fontSize:'11px', fontWeight:850 }}>
+              style={{ height:'36px', padding:'0 11px', borderRadius:'12px', background:'var(--color-yellow-dim)', color:'var(--tinta-amarilla)', border:'1px solid rgba(250,204,21,.24)', display:'flex', alignItems:'center', justifyContent:'center', gap:'6px', cursor:'pointer', fontSize:'11px', fontWeight:850 }}>
               <Bot style={{ width:'16px', height:'16px' }} />
               <span>YARVIS</span>
             </button>
@@ -487,7 +487,7 @@ export default function AdminGodMode(props: AdminProps) {
 
         {error && (
           <div style={{ padding:'12px 14px', borderRadius:'12px', background:'var(--color-red-dim)', border:'1px solid rgba(239,68,68,0.3)', marginBottom:'16px' }}>
-            <p style={{ fontSize:'12px', color:'var(--color-red)', margin:0 }}>{error}</p>
+            <p style={{ fontSize:'12px', color:'var(--tinta-roja)', margin:0 }}>{error}</p>
           </div>
         )}
 
@@ -496,7 +496,7 @@ export default function AdminGodMode(props: AdminProps) {
             <AdminResumen totalClientes={metricas?.totalClientes ?? 0} negociosAbiertos={merchants.filter(function(m){ return estaAbiertoAhora(m); }).length} totalNegocios={merchants.length} />
             <button type="button" onClick={function(){ setTab('whatsapp'); }} style={{ width:'100%', display:'flex', alignItems:'center', justifyContent:'space-between', gap:'14px', marginTop:'16px', padding:'16px', borderRadius:'16px', border:'1px solid var(--border-subtle)', background:'var(--bg-card)', color:'var(--text-primary)', boxShadow:'var(--shadow-card)', cursor:'pointer', textAlign:'left' }}>
               <span style={{ display:'flex', alignItems:'center', gap:'12px' }}>
-                <span style={{ width:'38px', height:'38px', display:'grid', placeItems:'center', borderRadius:'12px', color:'var(--color-green)', background:'rgba(34,197,94,.12)' }}><MessageCircle style={{ width:'18px', height:'18px' }} /></span>
+                <span style={{ width:'38px', height:'38px', display:'grid', placeItems:'center', borderRadius:'12px', color:'var(--tinta-verde)', background:'rgba(34,197,94,.12)' }}><MessageCircle style={{ width:'18px', height:'18px' }} /></span>
                 <span><strong style={{ display:'block', fontSize:'13px', marginBottom:'3px' }}>Abrir WhatsApp CRM</strong><span style={{ fontSize:'11px', color:'var(--text-muted)' }}>Conversaciones de negocios y coordinación de repartidores</span></span>
               </span>
               <ArrowLeft style={{ width:'16px', height:'16px', transform:'rotate(180deg)', color:'var(--text-muted)' }} />
@@ -526,7 +526,7 @@ export default function AdminGodMode(props: AdminProps) {
                 const cfg    = ESTATUS_CONFIG[e];
                 return (
                   <button key={e} onClick={function(){ setFiltro(e); }}
-                    style={{ padding:'6px 14px', borderRadius:'20px', border:activo?'none':'1px solid var(--border-subtle)', background:activo?(cfg?.bg ?? 'var(--color-yellow-dim)'):'transparent', color:activo?(cfg?.color ?? 'var(--color-yellow)'):'var(--text-muted)', fontSize:'11px', fontWeight:activo?800:500, cursor:'pointer', whiteSpace:'nowrap' }}>
+                    style={{ padding:'6px 14px', borderRadius:'20px', border:activo?'none':'1px solid var(--border-subtle)', background:activo?(cfg?.bg ?? 'var(--color-yellow-dim)'):'transparent', color:activo?(cfg?.color ?? 'var(--tinta-amarilla)'):'var(--text-muted)', fontSize:'11px', fontWeight:activo?800:500, cursor:'pointer', whiteSpace:'nowrap' }}>
                     {e === 'todos' ? 'Todos' : (cfg?.label ?? e)}
                   </button>
                 );
@@ -571,7 +571,7 @@ export default function AdminGodMode(props: AdminProps) {
                       </p>
                     </div>
                     <div style={{ textAlign:'right', flexShrink:0 }}>
-                      <p style={{ fontSize:'14px', fontWeight:900, color:'var(--color-yellow)', margin:'0 0 3px 0' }}>${(pedido.total_pagar ?? 0).toFixed(0)}</p>
+                      <p style={{ fontSize:'14px', fontWeight:900, color:'var(--tinta-amarilla)', margin:'0 0 3px 0' }}>${(pedido.total_pagar ?? 0).toFixed(0)}</p>
                       <span style={{ fontSize:'9px', fontWeight:800, padding:'2px 8px', borderRadius:'8px', background:cfg.bg, color:cfg.color, textTransform:'uppercase' }}>{cfg.label}</span>
                     </div>
                     {pedido.estatus !== 'entregado' && pedido.estatus !== 'cancelado' && (
@@ -580,7 +580,7 @@ export default function AdminGodMode(props: AdminProps) {
                         aria-label={'Marcar pedido de ' + (pedido.negocio_nombre ?? 'negocio') + ' como entregado'}
                         title="Marcar entregado como administrador"
                         onClick={function(e){ e.stopPropagation(); confirmarEntregaAdmin(pedido.id, pedido.negocio_nombre); }}
-                        style={{ width:'34px', height:'34px', borderRadius:'11px', border:'1px solid rgba(34,197,94,.32)', background:'rgba(34,197,94,.13)', color:'var(--color-green)', display:'grid', placeItems:'center', cursor:'pointer', flexShrink:0 }}
+                        style={{ width:'34px', height:'34px', borderRadius:'11px', border:'1px solid rgba(34,197,94,.32)', background:'rgba(34,197,94,.13)', color:'var(--tinta-verde)', display:'grid', placeItems:'center', cursor:'pointer', flexShrink:0 }}
                       >
                         <CheckCircle style={{ width:'17px', height:'17px' }} />
                       </button>
@@ -621,7 +621,7 @@ export default function AdminGodMode(props: AdminProps) {
                         )}
                         <div style={{ display:'flex', gap:'6px', flexWrap:'wrap' }}>
                           {pedido.forma_pago && (
-                            <span style={{ fontSize:'11px', padding:'4px 10px', borderRadius:'8px', background:'var(--color-blue-dim)', color:'var(--color-blue)', fontWeight:700 }}>
+                            <span style={{ fontSize:'11px', padding:'4px 10px', borderRadius:'8px', background:'var(--color-blue-dim)', color:'var(--tinta-azul)', fontWeight:700 }}>
                               💳 {pedido.forma_pago}
                             </span>
                           )}
@@ -631,15 +631,15 @@ export default function AdminGodMode(props: AdminProps) {
                             </span>
                           )}
                           {pedido.pago_estado === 'aprobado' ? (
-                            <span style={{ fontSize:'11px', padding:'4px 10px', borderRadius:'8px', background:'var(--color-green-dim)', color:'var(--color-green)', fontWeight:700 }}>
+                            <span style={{ fontSize:'11px', padding:'4px 10px', borderRadius:'8px', background:'var(--color-green-dim)', color:'var(--tinta-verde)', fontWeight:700 }}>
                               ✓ Pago recibido · {pedido.pago_proveedor ?? 'en línea'}
                             </span>
                           ) : pedido.forma_pago === 'efectivo' ? (
-                            <span style={{ fontSize:'11px', padding:'4px 10px', borderRadius:'8px', background:'rgba(34,197,94,0.12)', color:'var(--color-green)', fontWeight:700 }}>
+                            <span style={{ fontSize:'11px', padding:'4px 10px', borderRadius:'8px', background:'rgba(34,197,94,0.12)', color:'var(--tinta-verde)', fontWeight:700 }}>
                               💵 Cobrar al entregar
                             </span>
                           ) : pedido.forma_pago ? (
-                            <span style={{ fontSize:'11px', padding:'4px 10px', borderRadius:'8px', background:'var(--color-yellow-dim)', color:'var(--color-yellow)', fontWeight:700 }}>
+                            <span style={{ fontSize:'11px', padding:'4px 10px', borderRadius:'8px', background:'var(--color-yellow-dim)', color:'var(--tinta-amarilla)', fontWeight:700 }}>
                               🔄 Pendiente transferencia
                             </span>
                           ) : null}
@@ -666,7 +666,7 @@ export default function AdminGodMode(props: AdminProps) {
                             🛵 Asignar repartidor
                           </p>
                           {pedido.repartidor_id && (
-                            <p style={{ fontSize:'11px', color:'var(--color-green)', fontWeight:700, margin:'0 0 8px 0' }}>
+                            <p style={{ fontSize:'11px', color:'var(--tinta-verde)', fontWeight:700, margin:'0 0 8px 0' }}>
                               ✓ Ya asignado · ID {pedido.repartidor_id.slice(0, 8)}…
                             </p>
                           )}
@@ -746,7 +746,7 @@ export default function AdminGodMode(props: AdminProps) {
           <div>
             {syncMsg && (
               <div style={{ padding:'8px 12px', borderRadius:'10px', background:'rgba(34,197,94,0.12)', border:'1px solid rgba(34,197,94,0.3)', marginBottom:'12px' }}>
-                <p style={{ fontSize:'12px', fontWeight:700, color:'var(--color-green)', margin:0 }}>{syncMsg}</p>
+                <p style={{ fontSize:'12px', fontWeight:700, color:'var(--tinta-verde)', margin:0 }}>{syncMsg}</p>
               </div>
             )}
             <div style={{ display:'flex', gap:'10px', marginBottom:'16px' }}>
@@ -789,9 +789,9 @@ export default function AdminGodMode(props: AdminProps) {
 
                   {[
                     { emoji:'📦', titulo:'Total pedidos',    valor:metricas.totalPedidos,      sub:'Hoy: '+metricas.pedidosHoy,             color:undefined },
-                    { emoji:'⏳', titulo:'Pendientes',       valor:metricas.pedidosPendientes, sub:'Requieren atención',                     color:'var(--color-red)' },
+                    { emoji:'⏳', titulo:'Pendientes',       valor:metricas.pedidosPendientes, sub:'Requieren atención',                     color:'var(--tinta-roja)' },
                     { emoji:'🏪', titulo:'Negocios',         valor:metricas.totalMerchants,    sub:metricas.merchantsAbiertos+' abiertos',   color:undefined },
-                    { emoji:'👥', titulo:'Clientes',         valor:metricas.totalClientes,     sub:'Registrados en app',                     color:'var(--color-green)' },
+                    { emoji:'👥', titulo:'Clientes',         valor:metricas.totalClientes,     sub:'Registrados en app',                     color:'var(--tinta-verde)' },
                   ].map(function(m, i){
                     return <MetricaCard key={i} emoji={m.emoji} titulo={m.titulo} valor={m.valor} sub={m.sub} color={m.color} />;
                   })}
@@ -822,8 +822,8 @@ export default function AdminGodMode(props: AdminProps) {
                 <div style={{ padding:'16px', borderRadius:'18px', background:'var(--bg-card)', border:'1px solid var(--border-subtle)', marginBottom:'16px' }}>
                   <p style={{ fontSize:'13px', fontWeight:800, color:'var(--text-primary)', margin:'0 0 12px 0' }}>💳 Estado de pagos (todos)</p>
                   {[
-                    { label:'💵 Efectivo (cobrar al repartidor)', key:'efectivo', color:'var(--color-green)' },
-                    { label:'🔄 Transferencia pendiente',         key:'transferencia', color:'var(--color-yellow)' },
+                    { label:'💵 Efectivo (cobrar al repartidor)', key:'efectivo', color:'var(--tinta-verde)' },
+                    { label:'🔄 Transferencia pendiente',         key:'transferencia', color:'var(--tinta-amarilla)' },
                   ].map(function(tp) {
                     const count = pedidos.filter(function(p){
                       return tp.key === 'efectivo' ? p.forma_pago === 'efectivo' : (p.forma_pago !== null && p.forma_pago !== 'efectivo');
@@ -847,7 +847,7 @@ export default function AdminGodMode(props: AdminProps) {
                 {solicitudes.filter(function(s){ return s.estado === 'pendiente'; }).length > 0 && (
                   <div style={{ marginBottom:'16px' }}>
                     <p style={{ fontSize:'13px', fontWeight:800, color:'var(--text-primary)', margin:'0 0 12px 0' }}>
-                      📋 Solicitudes de rol <span style={{ fontSize:'11px', padding:'2px 8px', borderRadius:'8px', background:'rgba(250,204,21,0.15)', color:'var(--color-yellow)', fontWeight:700 }}>{solicitudes.filter(function(s){ return s.estado === 'pendiente'; }).length}</span>
+                      📋 Solicitudes de rol <span style={{ fontSize:'11px', padding:'2px 8px', borderRadius:'8px', background:'rgba(250,204,21,0.15)', color:'var(--tinta-amarilla)', fontWeight:700 }}>{solicitudes.filter(function(s){ return s.estado === 'pendiente'; }).length}</span>
                     </p>
                     {solicitudes.filter(function(s){ return s.estado === 'pendiente'; }).map(function(sol){
                       return (
@@ -855,7 +855,7 @@ export default function AdminGodMode(props: AdminProps) {
                           <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:'8px' }}>
                             <div>
                               <p style={{ fontSize:'12px', fontWeight:800, color:'var(--text-primary)', margin:'0 0 2px 0' }}>{sol.email}</p>
-                              <p style={{ fontSize:'11px', color:'var(--color-yellow)', fontWeight:700, margin:0 }}>
+                              <p style={{ fontSize:'11px', color:'var(--tinta-amarilla)', fontWeight:700, margin:0 }}>
                                 {sol.rol_pedido === 'agente_inmuebles' ? '🏠 Agente Inmuebles' : '🚗 Agente Autos'}
                               </p>
                             </div>
@@ -866,12 +866,12 @@ export default function AdminGodMode(props: AdminProps) {
                           <div style={{ display:'flex', gap:'8px' }}>
                             <button onClick={function(){ resolverSolicitud(sol.id, 'aprobado'); }}
                               disabled={resolviendoSol === sol.id}
-                              style={{ flex:1, padding:'8px', borderRadius:'10px', border:'none', background:'rgba(34,197,94,0.15)', color:'var(--color-green)', fontSize:'12px', fontWeight:800, cursor:resolviendoSol === sol.id ? 'not-allowed':'pointer' }}>
+                              style={{ flex:1, padding:'8px', borderRadius:'10px', border:'none', background:'rgba(34,197,94,0.15)', color:'var(--tinta-verde)', fontSize:'12px', fontWeight:800, cursor:resolviendoSol === sol.id ? 'not-allowed':'pointer' }}>
                               {resolviendoSol === sol.id ? '...' : '✅ Aprobar'}
                             </button>
                             <button onClick={function(){ resolverSolicitud(sol.id, 'rechazado'); }}
                               disabled={resolviendoSol === sol.id}
-                              style={{ flex:1, padding:'8px', borderRadius:'10px', border:'none', background:'rgba(239,68,68,0.12)', color:'var(--color-red)', fontSize:'12px', fontWeight:800, cursor:resolviendoSol === sol.id ? 'not-allowed':'pointer' }}>
+                              style={{ flex:1, padding:'8px', borderRadius:'10px', border:'none', background:'rgba(239,68,68,0.12)', color:'var(--tinta-roja)', fontSize:'12px', fontWeight:800, cursor:resolviendoSol === sol.id ? 'not-allowed':'pointer' }}>
                               {resolviendoSol === sol.id ? '...' : '❌ Rechazar'}
                             </button>
                           </div>
@@ -882,13 +882,13 @@ export default function AdminGodMode(props: AdminProps) {
                 )}
                 {solicitudes.filter(function(s){ return s.estado === 'pendiente'; }).length === 0 && (
                   <div style={{ padding:'10px 14px', borderRadius:'12px', background:'rgba(34,197,94,0.06)', border:'1px solid rgba(34,197,94,0.15)', marginBottom:'16px' }}>
-                    <p style={{ fontSize:'12px', color:'var(--color-green)', fontWeight:700, margin:0 }}>✅ Sin solicitudes pendientes</p>
+                    <p style={{ fontSize:'12px', color:'var(--tinta-verde)', fontWeight:700, margin:0 }}>✅ Sin solicitudes pendientes</p>
                   </div>
                 )}
 
                 {/* Info del admin */}
                 <div style={{ padding:'14px 16px', borderRadius:'16px', background:'var(--color-yellow-dim)', border:'1px solid rgba(250,204,21,0.3)' }}>
-                  <p style={{ fontSize:'12px', fontWeight:700, color:'var(--color-yellow)', margin:'0 0 4px 0' }}>⚡ Administrador</p>
+                  <p style={{ fontSize:'12px', fontWeight:700, color:'var(--tinta-amarilla)', margin:'0 0 4px 0' }}>⚡ Administrador</p>
                   <p style={{ fontSize:'13px', color:'var(--text-primary)', margin:'0 0 2px 0' }}>{props.session.user.email}</p>
                   <p style={{ fontSize:'11px', color:'var(--text-muted)', margin:0 }}>Changuito Express · God Mode</p>
                 </div>

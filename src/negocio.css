@@ -1,0 +1,143 @@
+/* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
+/* Portada de cada negocio. Una sola estructura; los colores y la letra vienen de
+   merchantBrand.ts y el ambiente de .pn-<motivo>. Solo presentación. */
+.pn { --h1: min(12vw, 54px); --fig: min(56vw, 250px, 30vh); position: relative; isolation: isolate; overflow: hidden; background: var(--pn-fondo); color: var(--pn-tinta); text-align: center; }
+.pn-adorno { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.pn-adorno i, .pn-orilla { display: block; }
+.pn-top { position: relative; z-index: 2; display: grid; grid-template-columns: 76px minmax(0, 1fr) 76px; align-items: start; min-height: 88px; padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 0; }
+.pn-top > :last-child { justify-self: end; }
+.pn-volver { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 15px; background: var(--pn-fondo); color: var(--pn-tinta); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--pn-tinta) 40%, transparent); }
+.pn :focus-visible { outline-color: var(--pn-tinta); }
+.pn-letrero { position: relative; justify-self: center; max-width: 100%; margin-top: 16px; padding: 7px 13px 8px; border-radius: 10px; border: 2px solid #fff; background: #6B1A17; color: #fff; font-size: 14px; line-height: 1.2; transform-origin: 50% -30px; animation: pn-cuelga 1.4s cubic-bezier(.3,1.5,.5,1) both; }
+.pn-letrero b { display: block; font-size: 16px; }
+.pn-letrero.es-abierto { background: #07792C; }
+.pn-letrero::before, .pn-letrero::after { content: ""; position: absolute; bottom: 100%; width: 2px; height: 34px; background: color-mix(in srgb, var(--pn-tinta) 75%, transparent); }
+.pn-letrero::before { left: 20px; } .pn-letrero::after { right: 20px; }
+@keyframes pn-cuelga { from { transform: rotate(-9deg) translateY(-14px); opacity: 0; } 45% { transform: rotate(4deg); opacity: 1; } to { transform: none; } }
+.pn-arte { position: relative; display: flex; justify-content: center; align-items: center; padding: 8px 16px 0; }
+.pn-arte figure { position: relative; flex: none; margin: 0; width: var(--fig); }
+.pn-arte figure > img { width: 100%; height: auto; }
+.pn-txt { position: relative; display: flex; flex-direction: column; align-items: center; padding: 14px 20px 24px; }
+.pn-txt h1 { max-width: 13ch; font-family: var(--pn-letra); font-weight: var(--pn-peso); text-transform: var(--pn-caja); font-size: var(--h1); line-height: 1; letter-spacing: 0; color: var(--pn-titulo); overflow-wrap: break-word; }
+.pn-lema { margin-top: 10px; max-width: 34ch; font-size: 16px; line-height: 1.4; text-wrap: balance; }
+.pn-datos { margin-top: 6px; font-size: 15px; font-weight: 700; line-height: 1.4; color: var(--pn-dato); }
+.pn-cta { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; max-width: 340px; min-height: 54px; margin-top: 16px; border-radius: var(--pn-radio, 14px); background: var(--pn-boton); color: var(--pn-boton-tinta); font-size: 17px; font-weight: 750; }
+
+/* Sin identidad propia: el barrio de Changuito y el logo del negocio al centro */
+.pn-changuito .pn-arte figure, .pn-papel .pn-arte figure { --fig: min(38vw, 170px, 22vh); }
+.pn-changuito .pn-arte figure { aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #fff; border: 6px solid #FED711; display: grid; place-items: center; }
+.pn-changuito .pn-arte figure > img { height: 100%; object-fit: cover; }
+.pn-changuito .pn-arte figure > span { font-family: var(--ce-display); font-size: 64px; color: #07792C; }
+.pn-changuito .pn-adorno { background: radial-gradient(70% 90px at 18% 100%, #055E22 99%, transparent), radial-gradient(64% 124px at 86% 100%, #068030 99%, transparent), radial-gradient(circle at 84% 34%, #039D36 0 118px, transparent 119px); }
+.pn-changuito .pn-orilla { height: 10px; background: linear-gradient(90deg, #039D36 0 25%, #FED711 25% 50%, #F90109 50% 75%, #015AB4 75%); }
+
+/* Cemitas La Atómica: cartel de feria con sol que gira */
+.pn-poster { --h1: min(17vw, 78px); --pn-radio: 4px; }
+.pn-poster .pn-txt h1 { line-height: .98; text-shadow: 3px 3px 0 #1E0E08; }
+.mo-rayos { position: absolute; left: 50%; top: 50%; width: 1300px; height: 1300px; margin: -650px; border-radius: 50%; background: repeating-conic-gradient(#C01C15 0 8deg, #D7261E 8deg 16deg); animation: pn-gira 120s linear infinite; }
+@keyframes pn-gira { to { transform: rotate(1turn); } }
+.pn-poster .pn-arte figure { width: min(72vw, 320px, 46vh); margin: 4px 0 8px; transform: rotate(-3deg); border: 6px solid #FFF4E4; box-shadow: 7px 7px 0 #1E0E08; }
+.pn-poster .pn-orilla { height: 16px; background: repeating-linear-gradient(-55deg, #1E0E08 0 18px, #FFC93C 18px 36px); }
+
+/* Los Hijos del Maíz: la loma naranja y los granos */
+.pn-mazorca { --h1: min(14vw, 64px); --pn-radio: 18px; }
+.pn-mazorca .pn-arte { margin-top: -24px; padding: 0; }
+.pn-mazorca .pn-arte figure { width: min(96vw, 440px, 52vh); aspect-ratio: 100/62; overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 7% 93%, transparent); mask: linear-gradient(90deg, transparent, #000 7% 93%, transparent); }
+.pn-mazorca .pn-arte img { transform: translateY(-9.5%); }
+.pn-mazorca .pn-txt::before { content: ""; position: absolute; z-index: -1; left: 50%; top: -30px; width: 900px; height: 900px; margin-left: -450px; border-radius: 50%/90px; background: #FF6201; }
+.pn-mazorca .pn-txt h1 { -webkit-text-stroke: 8px #2A1B05; paint-order: stroke fill; line-height: 1.04; }
+.pn-mazorca .pn-orilla { position: relative; height: 46px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='46'%3E%3Crect width='38' height='46' fill='%23C97E06'/%3E%3Crect x='1.5' y='-12' width='35' height='30' rx='12' fill='%23FFC91F'/%3E%3Crect x='-17.5' y='20' width='35' height='30' rx='12' fill='%23FFD84F'/%3E%3Crect x='20.5' y='20' width='35' height='30' rx='12' fill='%23FFD84F'/%3E%3C/svg%3E") repeat-x; }
+
+/* Chuchos Special: noche y lumbre */
+.pn-nocturno { --h1: min(14vw, 64px); --pn-radio: 6px; }
+.pn-nocturno .pn-arte, .pn-queso .pn-arte, .pn-oro .pn-arte { mix-blend-mode: lighten; }
+.pn-nocturno .pn-arte { padding: 0; }
+.pn-nocturno .pn-arte figure { width: min(100vw, 460px, 58vh); aspect-ratio: 100/47; overflow: hidden; }
+.pn-nocturno .pn-arte img { position: absolute; left: -8%; top: 50%; width: 116%; max-width: none; transform: translateY(-50%); }
+.mo-lumbre { position: absolute; left: -20%; right: -20%; bottom: -34%; height: 78%; background: radial-gradient(50% 50% at 50% 60%, #B8480C 0, #A5170F 34%, rgba(110,14,10,.6) 58%, transparent 78%); animation: pn-lumbre 3.4s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+@keyframes pn-lumbre { to { transform: scaleY(1.14); opacity: .82; } }
+.mo-chispa { position: absolute; bottom: 4%; width: 5px; height: 5px; border-radius: 50%; background: #FFB347; animation: pn-chispa 5s linear infinite; }
+@keyframes pn-chispa { from { transform: none; opacity: 0; } 12% { opacity: 1; } to { transform: translate3d(26px, -420px, 0) scale(.3); opacity: 0; } }
+
+/* Gaspachos Morelianos: fruta en rodajas */
+.pn-fruta { --pn-radio: 999px; --h1: min(11.4vw, 50px); }
+.pn-fruta .pn-arte { mix-blend-mode: multiply; }
+.mo-rod { position: absolute; animation: pn-gira 60s linear infinite; }
+.mo-rod.r1 { width: 140px; right: -92px; top: 190px; } .mo-rod.r2 { width: 124px; left: -54px; top: 92px; animation-direction: reverse; } .mo-rod.r3 { width: 144px; left: -94px; top: 350px; }
+.pn-fruta .pn-orilla { height: 30px; background: radial-gradient(circle at 50% 0, var(--pn-fondo) 21px, transparent 21.6px) 0 -10px/42px 40px repeat-x, #4DAA1E; }
+
+/* Esquitos: feria de noche y papel picado */
+.pn-papel { --h1: min(16vw, 72px); --pn-radio: 16px; background: radial-gradient(2px 2px at 12% 30%, #fff, transparent), radial-gradient(1.5px 1.5px at 84% 26%, #fff, transparent), radial-gradient(1.5px 1.5px at 28% 62%, #fff9, transparent), radial-gradient(2px 2px at 92% 58%, #fff, transparent), radial-gradient(1.5px 1.5px at 6% 78%, #fffc, transparent), var(--pn-fondo); }
+.mo-papel { position: absolute; top: 96px; left: 50%; display: flex; gap: 5px; width: max-content; transform: translateX(-50%); }
+.mo-papel::before { content: ""; position: absolute; inset: 0 -50vw auto; height: 2px; background: #F2F7EC; }
+.mo-papel svg { width: 62px; height: auto; transform-origin: 50% 0; animation: pn-mece 3.2s ease-in-out infinite alternate; }
+@keyframes pn-mece { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+.pn-papel .pn-arte { padding-top: 78px; }
+.pn-papel .pn-arte figure { border-radius: 50%; overflow: hidden; background: #fefefe; box-shadow: 0 0 0 12px rgba(255,255,255,.09), 0 0 0 28px rgba(255,255,255,.05); }
+.pn-papel .pn-arte img { transform: scale(.86); }
+.pn-papel .pn-txt { padding-top: 30px; }
+
+/* Delicias Cabo San Lucas: claraboya, sol y marea */
+.pn-costa { --h1: min(14vw, 64px); --pn-radio: 12px; --fig: min(46vw, 200px, 26vh); }
+.pn-costa .pn-arte { z-index: 0; padding-bottom: 8px; }
+.pn-costa .pn-arte figure { aspect-ratio: 1; border-radius: 50%; border: 8px solid #F7EFE1; background: #fff; box-shadow: 0 0 0 6px #11A3A6; margin: 6px 0; }
+.pn-costa .pn-arte img { transform: scale(.8); border-radius: 50%; }
+.pn-costa .pn-arte figure::before { content: ""; position: absolute; z-index: -2; left: 46%; top: -24%; width: 96%; aspect-ratio: 1; border-radius: 50%; background: #F06D55; }
+.pn-costa .pn-arte figure::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 50%; background: #fff; }
+.pn-costa .pn-txt { padding-bottom: 84px; }
+.mo-olas { position: absolute; inset: auto 0 0; height: 70px; }
+.mo-olas svg { position: absolute; left: 0; bottom: -1px; width: 1600px; height: 100%; fill: #0E7F86; animation: pn-ola 14s linear infinite; }
+.mo-olas svg:nth-child(2) { fill: #11A3A6; height: 78%; animation-duration: 10s; animation-direction: reverse; }
+.mo-olas svg:nth-child(3) { fill: var(--bg-base); height: 46%; animation-duration: 18s; }
+@keyframes pn-ola { to { transform: translate3d(-50%, 0, 0); } }
+
+/* Philly Steak: noche y queso que escurre */
+.pn-queso { --h1: min(9.4vw, 42px); --pn-radio: 10px; }
+.pn-queso .pn-arte { margin: -26px 0 -40px; }
+.pn-queso .pn-arte figure { width: min(78vw, 340px, 42vh); }
+.pn-queso .pn-orilla { height: 74px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='74' preserveAspectRatio='none'%3E%3Cpath fill='%23F5B70A' d='M0 0h390v22c-10 0-12 8-12 16s-4 12-9 12-9-4-9-12-4-14-13-14-13 6-13 22v14c0 8-4 14-11 14s-11-6-11-14V44c0-12-5-18-14-18s-13 5-13 13-4 11-9 11-9-4-9-11-4-13-14-13-14 7-14 18v10c0 7-4 11-9 11s-9-4-9-11V42c0-11-6-17-16-17s-14 6-14 14-3 10-8 10-8-3-8-10-5-14-15-14-15 8-15 21v16c0 7-4 12-10 12s-10-5-10-12V44c0-12-5-19-15-19s-14 6-14 15-4 12-9 12-9-4-9-12-4-15-13-15-13 6-13 16-3 11-8 11-8-3-8-11S8 22 0 22Z'/%3E%3C/svg%3E") 50% 0/390px 74px repeat-x var(--bg-base); }
+
+/* Mila Café: el kiosko con su toldo y su barra */
+.pn-kiosko { --h1: min(12.4vw, 56px); --pn-radio: 12px; }
+.pn-kiosko .pn-arte { flex-direction: column; margin-top: 6px; padding: 60px 16px 0; background: #F7F1E1; border-bottom: 12px solid #A8642B; }
+.pn-kiosko .pn-arte::before { content: ""; position: absolute; inset: 0 0 auto; height: 46px; background: repeating-linear-gradient(90deg, #2F6A4B 0 39px, #FFFCF1 39px 78px); -webkit-mask: linear-gradient(#000 0 0) top/100% 27px no-repeat, radial-gradient(circle at 50% 0, #000 19.5px, transparent 20px) 0 27px/39px 20px repeat-x; mask: linear-gradient(#000 0 0) top/100% 27px no-repeat, radial-gradient(circle at 50% 0, #000 19.5px, transparent 20px) 0 27px/39px 20px repeat-x; }
+.pn-kiosko .pn-arte figure { width: min(44vw, 200px, 32vh); }
+.pn-barra { display: flex; justify-content: center; margin: 10px 0 -20px; }
+.pn-barra img { width: min(22vw, 96px); height: auto; border-radius: 50%; border: 4px solid #FFFCF1; margin: 0 -6px; }
+.pn-barra img:nth-child(even) { transform: translateY(10px); }
+.pn-kiosko .pn-txt { padding-top: 34px; }
+
+/* Tacos Trípoli: arco y lacería dorada */
+.pn-oro { --h1: min(12.6vw, 56px); --pn-radio: 3px; }
+.pn-oro .pn-adorno { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84' fill='none' stroke='%23C9962E' stroke-width='1.4'%3E%3Cpath d='M22 22h40v40H22zM42 13.7 70.3 42 42 70.3 13.7 42zM42 0v13.7M42 70.3V84M0 42h13.7M70.3 42H84M0 0l22 22M84 0 62 22M0 84l22-22M84 84 62 62'/%3E%3C/svg%3E") 50% 0/84px; opacity: .34; -webkit-mask: radial-gradient(80% 62% at 50% 40%, transparent 30%, #000); mask: radial-gradient(80% 62% at 50% 40%, transparent 30%, #000); }
+.pn-oro .pn-arte figure { --fig: min(52vw, 230px, 30vh); aspect-ratio: 1; display: grid; place-items: end center; }
+.pn-oro .pn-arte img { margin-bottom: -10%; }
+.mo-arco { position: absolute; inset: 0; width: 100%; height: 100%; color: #C9962E; }
+.pn-oro .pn-orilla { height: 9px; border-block: 2px solid #C9962E; padding: 2px 0; background: #C9962E content-box; }
+
+/* Los Cubiertos de la 43: mesa puesta y mantel a cuadros */
+.pn-mantel { background: linear-gradient(rgba(255,248,231,.085) 50%, transparent 0) 0 0/52px 52px, linear-gradient(90deg, rgba(255,248,231,.085) 50%, transparent 0) 0 0/52px 52px, var(--pn-fondo); }
+.pn-mantel .pn-arte { gap: 10px; }
+.pn-mantel .pn-arte figure { border-radius: 50%; border: 12px solid #FFFEFC; box-shadow: 0 0 0 1px #D9D2C2, 0 22px 34px -16px rgba(0,0,0,.65); }
+.pn-mantel .pn-arte figure img { border-radius: 50%; }
+.mo-cubierto { flex: none; height: min(42vw, 190px, 24vh); width: auto; color: #FFF8E7; filter: drop-shadow(0 8px 6px rgba(0,0,0,.4)); }
+.pn-mantel .pn-orilla { height: 13px; background: repeating-linear-gradient(90deg, #F5C531 0 26px, #FBF9F6 26px 52px); }
+
+/* Tintorería Yumikos: la lavadora con su muñeca en la puerta */
+.pn-burbujas { --h1: min(11.6vw, 52px); --pn-radio: 18px; background: radial-gradient(90% 46% at 50% 26%, #A63A80, transparent), var(--pn-fondo); }
+.pn-burbujas .pn-arte figure { width: min(54vw, 236px, 30vh); padding: 10px 14px 16px; border-radius: 24px 24px 16px 16px; background: linear-gradient(#FFFDFE, #F6E0EC); box-shadow: inset 0 -8px 0 #E7BFD6, 0 22px 36px -18px rgba(0,0,0,.6); }
+.bu-mandos { display: flex; align-items: center; gap: 8px; padding: 0 4px 10px; }
+.bu-mandos i { width: 12px; height: 12px; border-radius: 50%; background: #F27BC4; } .bu-mandos i:nth-child(2) { background: #C2368F; }
+.bu-mandos b { flex: 1; height: 14px; border-radius: 9px; background: #F0CFE2; } .bu-mandos i:last-child { width: 20px; height: 20px; }
+.bu-puerta { position: relative; aspect-ratio: 1; border-radius: 50%; border: 10px solid #EDCADD; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #D9A6C4; overflow: hidden; isolation: isolate; }
+.bu-puerta img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.04) translateY(2%); }
+.bu-puerta span { position: absolute; left: -40%; top: 86%; width: 180%; aspect-ratio: 1; border-radius: 43%; background: rgba(242,123,196,.5); animation: pn-gira 9s linear infinite; }
+.mo-burbuja { position: absolute; bottom: -50px; aspect-ratio: 1; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.55); background: radial-gradient(circle at 32% 30%, rgba(255,255,255,.75) 0 12%, rgba(255,255,255,.1) 24%); animation: pn-burbuja 8s linear infinite; }
+@keyframes pn-burbuja { from { transform: none; opacity: 0; } 10% { opacity: 1; } 85% { opacity: .8; } to { transform: translate3d(18px, -720px, 0); opacity: 0; } }
+.pn-burbujas .pn-orilla { height: 24px; background: radial-gradient(circle at 50% 100%, var(--bg-base) 20px, transparent 20.6px) 0 0/34px 24px repeat-x; }
+
+@media (max-width: 340px) { .pn-top { grid-template-columns: 56px minmax(0, 1fr) 56px; padding-inline: 10px; } }
+@media (prefers-reduced-motion: reduce) {
+  .pn-letrero, .pn-adorno *, .bu-puerta span { animation: none !important; }
+  .mo-chispa { opacity: .8; } .mo-chispa:nth-child(odd) { bottom: 22%; } .mo-burbuja { bottom: 12%; } .mo-burbuja:nth-child(even) { bottom: 44%; }
+}

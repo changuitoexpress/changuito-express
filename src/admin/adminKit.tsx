@@ -23,8 +23,8 @@ export function btn(kind: 'primary' | 'ghost' | 'danger' | 'green'): React.CSSPr
     cursor: 'pointer', border: 'none', whiteSpace: 'nowrap',
   };
   if (kind === 'primary') return { ...base, background: 'linear-gradient(135deg,#F6C945,#E8A81E)', color: '#1c1400' };
-  if (kind === 'green') return { ...base, background: 'var(--color-green)', color: '#fff' };
-  if (kind === 'danger') return { ...base, background: 'var(--color-red-dim)', color: 'var(--color-red)' };
+  if (kind === 'green') return { ...base, background: 'var(--boton-verde)', color: '#fff' };
+  if (kind === 'danger') return { ...base, background: 'var(--color-red-dim)', color: 'var(--tinta-roja)' };
   return { ...base, background: 'transparent', color: 'var(--text-muted)', border: '1px solid var(--border-subtle)' };
 }
 
@@ -86,7 +86,7 @@ export function PhotoPicker(props: { fotos: string[]; carpeta: string; onChange:
           </label>
         )}
       </div>
-      {err && <p style={{ fontSize: '11px', color: 'var(--color-red)', margin: '6px 0 0' }}>{err}</p>}
+      {err && <p style={{ fontSize: '11px', color: 'var(--tinta-roja)', margin: '6px 0 0' }}>{err}</p>}
     </div>
   );
 }
@@ -122,7 +122,7 @@ export function Aviso(props: { tipo: 'error' | 'ok'; texto: string }) {
   const ok = props.tipo === 'ok';
   return (
     <div role={ok ? 'status' : 'alert'} style={{ padding: '10px 14px', borderRadius: '12px', marginBottom: '12px', background: ok ? 'var(--color-green-dim)' : 'var(--color-red-dim)', border: '1px solid ' + (ok ? 'rgba(34,197,94,.3)' : 'rgba(239,68,68,.3)') }}>
-      <p style={{ margin: 0, fontSize: '12px', fontWeight: 700, color: ok ? 'var(--color-green)' : 'var(--color-red)' }}>{props.texto}</p>
+      <p style={{ margin: 0, fontSize: '12px', fontWeight: 700, color: ok ? 'var(--tinta-verde)' : 'var(--tinta-roja)' }}>{props.texto}</p>
     </div>
   );
 }

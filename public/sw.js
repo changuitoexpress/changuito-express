@@ -1,6 +1,6 @@
 /* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
-const CACHE = 'changuito-v3';
-const PRECACHE = ['/', '/brand/changuito-256.webp', '/brand/changuito-512.webp', '/brand/changuito-cara.webp', '/fonts/lilita-one.woff2'];
+const CACHE = 'changuito-v4';
+const PRECACHE = ['/', '/brand/changuito-256.webp', '/brand/changuito-512.webp', '/brand/changuito-cara.webp', '/fonts/lilita-one.woff2', '/fonts/dm-sans.woff2'];
 
 self.addEventListener('install', function(e) {
   e.waitUntil(

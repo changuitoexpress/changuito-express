@@ -1,0 +1,38 @@
+/* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
+/* Marco del logo de cada negocio y escaparate de la tarjeta. Los colores vienen
+   de merchantBrand.ts y el dibujo de ambientes.ts. Solo presentación. */
+.lm { position: relative; display: block; flex: none; }
+.lm > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* el borde del logo se deshace en su propio color y no se nota el recuadro */
+.lm-fundido > img { box-shadow: 0 0 12px 9px var(--mh); }
+.lm-difuso > img { -webkit-mask: radial-gradient(farthest-side, #000 82%, transparent); mask: radial-gradient(farthest-side, #000 82%, transparent); }
+.lm-luz { mix-blend-mode: lighten; }
+.lm-tinta { mix-blend-mode: multiply; }
+.lm-circulo > img { border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 4px #fff, 0 10px 22px -8px rgba(0,0,0,.45); }
+.lm-placa > img { padding: 7%; border-radius: 16px; background: #fff; box-shadow: 0 10px 22px -8px rgba(0,0,0,.5); }
+.lm-cartel > img { border-radius: 12px; object-fit: cover; box-shadow: 0 0 0 4px #fff, 0 12px 24px -8px rgba(0,0,0,.5); }
+.lm-icono { display: grid; place-items: center; border-radius: 50%; color: var(--mt); box-shadow: inset 0 0 0 4px var(--ma); }
+.lm-icono > svg { width: 54%; height: 54%; }
+
+/* Escaparate: el fondo del negocio con su dibujo, su logo y su cenefa */
+.ma-arte { position: relative; display: grid; place-items: center; overflow: hidden; isolation: isolate; }
+.ma-cenefa { display: block; }
+
+/* Portada de los negocios de marcas.ts */
+.pn-marca { --pn-radio: 16px; background: var(--pn-base); }
+.pn-marca .pn-escena { position: relative; isolation: isolate; overflow: hidden; background: var(--pn-dibujo), var(--pn-fondo); background-color: var(--pn-fondo); }
+.pn-marca .pn-arte { min-height: min(56vw, 230px, 30vh); padding: 16px 22px 26px; }
+.pn-marca .pn-volver { background: var(--pn-base); color: var(--pn-tinta); }
+.pn-marca .pn-txt { padding-top: 18px; }
+.pn-marca .pn-txt h1 { max-width: 100%; line-height: 1.08; text-wrap: balance; }
+.pn-marca .lm { animation: ma-llega .5s cubic-bezier(.2,1.3,.4,1) both; }
+@keyframes ma-llega { from { transform: scale(.86); opacity: 0; } }
+.pn-marca .pn-orilla { height: 10px; background: repeating-linear-gradient(90deg, var(--pn-a) 0 26px, var(--pn-b) 26px 52px); }
+
+/* Hoja de pedido por escrito: el letrero del negocio */
+.ma-hoja { display: grid; grid-template-columns: clamp(96px, 33vw, 128px) minmax(0, 1fr); margin: 0 -20px 18px; }
+.ma-hoja > .ma-arte { min-height: 128px; padding: 14px 8px; }
+.ma-hoja > .ma-nombre { display: flex; align-items: center; gap: 8px; padding: 14px 14px 14px 18px; }
+.ma-hoja > .ma-cenefa { grid-column: 1 / -1; }
+
+@media (prefers-reduced-motion: reduce) { .pn-marca .lm { animation: none; } }

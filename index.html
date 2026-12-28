@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#14784A" />
+    <meta name="theme-color" content="#07792C" />
     <meta name="description" content="Delivery y bazar vecinal — Lomas 1, 2, 3 y La Vista" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -14,6 +14,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="preload" as="image" href="/brand/changuito-512.webp" type="image/webp" imagesrcset="/brand/changuito-256.webp 256w, /brand/changuito-512.webp 512w" imagesizes="260px" fetchpriority="high" />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/lilita-one.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/dm-sans.woff2" crossorigin />
     <link rel="preconnect" href="https://pnkbjegziezjwpvcsykk.supabase.co" crossorigin />
     <title>Changuito Express</title>
     <script>
@@ -22,17 +23,17 @@
     <style>
       /* Apertura: el logotipo oficial avanza y se asienta. React sigue el mismo
          movimiento desde donde va (ver ChanguitoLoader). */
-      .ce-arranque { position: relative; min-height: 100vh; min-height: 100dvh; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #14784A; isolation: isolate; }
-      .ce-arranque::before { content: ""; position: absolute; z-index: -1; width: 520px; height: 520px; left: 50%; top: 50%; margin: -260px 0 0 -260px; border-radius: 50%; background: #1B8A57; }
+      .ce-arranque { position: relative; min-height: 100vh; min-height: 100dvh; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #07792C; isolation: isolate; }
+      .ce-arranque::before { content: ""; position: absolute; z-index: -1; width: 520px; height: 520px; left: 50%; top: 50%; margin: -260px 0 0 -260px; border-radius: 50%; background: #039D36; }
       .ce-arranque .ce-moto { position: relative; width: 260px; height: 260px; animation: ce-arranca .7s cubic-bezier(.22,.8,.3,1) backwards; animation-delay: var(--ce-t, 0ms); }
       .ce-arranque .ce-moto::before { content: ""; position: absolute; left: 8%; right: 8%; bottom: 0; height: 11%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.42), transparent); }
       .ce-arranque img { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; transform-origin: 50% 92%; animation: ce-espera 1.5s ease-in-out infinite; animation-delay: calc(var(--ce-t, 0ms) + 700ms); }
       .ce-arranque i { position: absolute; left: 0; right: 0; top: 50%; margin-top: 126px; z-index: -1; height: 30px; background: #14231B; border-top: 3px solid #FFF6E1; overflow: hidden; }
-      .ce-arranque i::after { content: ""; position: absolute; top: 11px; left: 0; width: calc(100% + 72px); height: 4px; background: repeating-linear-gradient(90deg, #F6C52E 0 34px, transparent 34px 72px); animation: ce-rueda .45s linear infinite; }
+      .ce-arranque i::after { content: ""; position: absolute; top: 11px; left: 0; width: calc(100% + 72px); height: 4px; background: repeating-linear-gradient(90deg, #FED711 0 34px, transparent 34px 72px); animation: ce-rueda .45s linear infinite; }
       @keyframes ce-arranca { 0% { transform: translateX(-90vw) rotate(-5deg); } 65% { transform: translateX(4%) rotate(2.5deg); } 100% { transform: none; } }
       @keyframes ce-espera { 0%,100% { transform: none; } 30% { transform: translateY(-2.2%) rotate(-1.1deg); } 65% { transform: translateY(-.6%) rotate(.9deg); } }
       @keyframes ce-rueda { to { transform: translateX(-72px); } }
-      [data-theme="dark"] .ce-arranque { background: #0B3B25; } [data-theme="dark"] .ce-arranque::before { background: #0F4B30; }
+      [data-theme="dark"] .ce-arranque { background: #06441B; } [data-theme="dark"] .ce-arranque::before { background: #07792C; }
       @media (prefers-reduced-motion: reduce) { .ce-arranque .ce-moto, .ce-arranque img, .ce-arranque i::after { animation: none; } }
     </style>
     <script>

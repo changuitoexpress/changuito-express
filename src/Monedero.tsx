@@ -15,7 +15,6 @@ export default function Monedero(props: Props) {
   const [monedero, setMonedero] = useState<any>(null);
   const [pedidosEntregados, setPedidosEntregados] = useState<number | null>(null);
   const [loading,  setLoading]  = useState(true);
-  const isDark = props.theme === 'dark';
   const userId = props.session.user?.id;
 
   useEffect(function() {
@@ -113,7 +112,7 @@ export default function Monedero(props: Props) {
     }}>
       {/* Encabezado */}
       <div style={{ display:'flex', alignItems:'center', gap:'8px', marginBottom:'12px' }}>
-        <Wallet style={{ width:'22px', height:'22px', color:'#F59E0B', flexShrink:0 }} />
+        <Wallet style={{ width:'22px', height:'22px', color:'var(--tinta-verde)', flexShrink:0 }} />
         <span className="ce-display" style={{ fontSize:'21px', color:'var(--text-primary)' }}>
           Mi Monedero Changuito
         </span>
@@ -125,13 +124,13 @@ export default function Monedero(props: Props) {
         {/* Cashback */}
         <div style={{
           padding:'13px 14px',
-          background: isDark ? 'rgba(255,255,255,0.05)' : '#FFF6E1',
+          background: '#FED711',
           borderRadius:'18px',
         }}>
-          <p style={{ fontSize:'13px', fontWeight:700, color:'var(--text-secondary)', margin:'0 0 5px 0' }}>
-            <Icono e="💰" size={12} style={{ color: "#F59E0B", marginRight: "4px", verticalAlign: "-2px" }} />Cashback
+          <p style={{ fontSize:'14px', fontWeight:700, color:'#14231B', margin:'0 0 5px 0' }}>
+            <Icono e="💰" size={12} style={{ color: "#14231B", marginRight: "4px", verticalAlign: "-2px" }} />Cashback
           </p>
-          <p style={{ fontSize:'25px', fontWeight:900, color: isDark ? '#F6C52E' : '#92400E', margin:0, lineHeight:1 }}>
+          <p style={{ fontSize:'25px', fontWeight:900, color: '#14231B', margin:0, lineHeight:1 }}>
             ${(monedero.saldo_cashback ?? 0).toFixed(2)}
           </p>
         </div>
@@ -139,16 +138,16 @@ export default function Monedero(props: Props) {
         {/* Envío gratis */}
         <div style={{
           padding:'13px 14px',
-          background: isDark ? 'rgba(34,197,94,0.12)' : '#EAF7EE',
+          background: '#07792C',
           borderRadius:'18px',
         }}>
-          <p style={{ fontSize:'13px', fontWeight:700, color:'var(--text-secondary)', margin:'0 0 5px 0' }}>
-            <Icono e="🚚" size={12} style={{ color: "#22C55E", marginRight: "4px", verticalAlign: "-2px" }} />Envío gratis
+          <p style={{ fontSize:'14px', fontWeight:700, color:'#ffffff', margin:'0 0 5px 0' }}>
+            <Icono e="🚚" size={12} style={{ color: "#FED711", marginRight: "4px", verticalAlign: "-2px" }} />Envío gratis
           </p>
-          <p style={{ fontSize:'18px', fontWeight:850, color: isDark ? '#4dff88' : '#15803D', margin:'0 0 2px 0', lineHeight:1.2 }}>
+          <p style={{ fontSize:'18px', fontWeight:850, color: '#ffffff', margin:'0 0 2px 0', lineHeight:1.2 }}>
             {envioGratis === null ? 'No disponible' : envioGratis.available ? '¡Disponible!' : envioGratis.remainingOrders + ' pedido' + (envioGratis.remainingOrders === 1 ? '' : 's')}
           </p>
-          <p style={{ fontSize:'12.5px', color:'var(--text-secondary)', margin:0 }}>
+          <p style={{ fontSize:'14px', color:'#ffffff', margin:0 }}>
             {envioGratis === null ? '—' : envioGratis.cycleCount} de cada 10
           </p>
         </div>
@@ -157,24 +156,24 @@ export default function Monedero(props: Props) {
       {/* Barra de progreso */}
       <div style={{ marginBottom:'8px' }}>
         <div style={{ display:'flex', justifyContent:'space-between', marginBottom:'4px' }}>
-          <span style={{ fontSize:'12.5px', color:'var(--text-secondary)', fontWeight:600 }}>
+          <span style={{ fontSize:'14px', color:'var(--text-secondary)', fontWeight:600 }}>
             {envioGratis === null ? 'Progreso no disponible' : envioGratis.available ? 'Envío gratis disponible' : 'Progreso al próximo envío gratis'}
           </span>
-          <span style={{ fontSize:'12.5px', color: isDark ? '#4dff88' : '#15803D', fontWeight:800 }}>{envioGratis === null ? '—' : envioGratis.progressPercent + '%'}</span>
+          <span style={{ fontSize:'14px', color: 'var(--tinta-verde)', fontWeight:800 }}>{envioGratis === null ? '—' : envioGratis.progressPercent + '%'}</span>
         </div>
         <div style={{ height:'9px', borderRadius:'9px', background:'var(--border-subtle)', overflow:'hidden' }}>
           <div style={{
             height:'100%',
             width: (envioGratis === null ? 0 : envioGratis.progressPercent) + '%',
             borderRadius:'3px',
-            background:'linear-gradient(90deg,#22c55e,#16a34a)',
+            background:'#039D36',
             transition:'width 0.6s ease',
           }} />
         </div>
       </div>
 
-      <p style={{ fontSize:'12.5px', color:'var(--text-secondary)', margin:0, lineHeight:1.45 }}>
-        <Icono e="🎁" size={12} style={{ color: "var(--color-green)", marginRight: "4px", verticalAlign: "-2px" }} />Cada 10 pedidos entregados = envío gratis · <Icono e="💎" size={12} style={{ color: "var(--color-blue)", marginRight: "4px", verticalAlign: "-2px" }} />Compras seleccionadas = 5-10% cashback
+      <p style={{ fontSize:'14px', color:'var(--text-secondary)', margin:0, lineHeight:1.45 }}>
+        <Icono e="🎁" size={12} style={{ color: "var(--tinta-verde)", marginRight: "4px", verticalAlign: "-2px" }} />Cada 10 pedidos entregados = envío gratis · <Icono e="💎" size={12} style={{ color: "var(--tinta-azul)", marginRight: "4px", verticalAlign: "-2px" }} />Compras seleccionadas = 5-10% cashback
       </p>
     </div>
   );
