@@ -6,6 +6,7 @@ import {
   ChevronDown, ChevronUp, LogOut, Star, Package
 } from 'lucide-react';
 import { supabase, ThemeToggle } from './App';
+import { sumarComisiones } from './comisiones.js';
 import type { AppSession, Theme } from './App';
 import AdminResumen from './admin/AdminResumen';
 import AdminCatalogo from './admin/AdminCatalogo';
@@ -57,7 +58,6 @@ interface Metricas {
   pedidosPendientes: number;
 }
 
-const COMISION_PCT = 0.15;
 
 function estaAbiertoAhora(m: any): boolean {
   if (m.hora_apertura && m.hora_cierre) {
@@ -144,9 +144,9 @@ export default function AdminGodMode(props: AdminProps) {
       const hoyISO = hoy.toISOString();
 
       const [rTodos, rHoy, rMerch, rClientes] = await Promise.all([
-        supabase.from('pedidos').select('id, total_pagar, estatus, created_at'),
+        supabase.from('pedidos').select('id, total_pagar, subtotal, costo_envio, ganancia_admin, negocio_id, estatus, created_at'),
         supabase.from('pedidos').select('id, total_pagar').gte('created_at', hoyISO),
-        supabase.from('merchants').select('id, is_open'),
+        supabase.from('merchants').select('id, is_open, commission'),
         supabase.from('perfiles').select('id'),
       ]);
 
@@ -156,13 +156,18 @@ export default function AdminGodMode(props: AdminProps) {
 
       const ingresoTotal = todos.reduce(function(a: number, p: any){ return a + (p.total_pagar ?? 0); }, 0);
       const ingresoHoy   = hoyData.reduce(function(a: number, p: any){ return a + (p.total_pagar ?? 0); }, 0);
+      // Comisión real: la tasa de cada negocio sobre lo vendido, sin el envío.
+      const tasas: Record<string, unknown> = {};
+      merch.forEach(function(m: any){ tasas[m.id] = m.commission; });
+      const cobrables = todos.filter(function(p: any){ return p.estatus !== 'cancelado'; });
+      const reparto = sumarComisiones(cobrables, tasas);
       setMetricas({
         totalPedidos:      todos.length,
         pedidosHoy:        hoyData.length,
         ingresoTotal,
         ingresoHoy,
-        comisionTotal:     Math.round(ingresoTotal * COMISION_PCT * 100) / 100,
-        ingresosNetos:     Math.round(ingresoTotal * (1 - COMISION_PCT) * 100) / 100,
+        comisionTotal:     reparto.comision,
+        ingresosNetos:     reparto.negocio,
         totalMerchants:    merch.length,
         merchantsAbiertos: merch.filter(function(m: any){ return m.is_open; }).length,
         totalClientes:     (rClientes.data ?? []).length,
@@ -782,7 +787,7 @@ export default function AdminGodMode(props: AdminProps) {
                     <p style={{ fontSize:'32px', fontWeight:900, color:'#020617', margin:'0 0 4px 0' }}>${metricas.ingresoTotal.toLocaleString('es-MX')}</p>
                     <p style={{ fontSize:'13px', color:'rgba(2,6,23,0.6)', margin:'0 0 6px 0' }}>Hoy: ${metricas.ingresoHoy.toLocaleString('es-MX')}</p>
                     <div style={{ display:'flex', gap:'12px', flexWrap:'wrap' }}>
-                      <span style={{ fontSize:'10px', fontWeight:800, color:'rgba(2,6,23,0.55)' }}>Comisión (15%): ${metricas.comisionTotal.toLocaleString('es-MX')}</span>
+                      <span style={{ fontSize:'10px', fontWeight:800, color:'rgba(2,6,23,0.55)' }}>Comisión Changuito: ${metricas.comisionTotal.toLocaleString('es-MX')}</span>
                       <span style={{ fontSize:'10px', fontWeight:800, color:'rgba(2,6,23,0.55)' }}>Neto negocios: ${metricas.ingresosNetos.toLocaleString('es-MX')}</span>
                     </div>
                   </div>
