@@ -661,6 +661,7 @@ export default function WhatsAppCrm({ isAdmin }: Props) {
                         {message.kind === "unsupported" && <p className="wa-crm__bubble-body">Tipo de mensaje no compatible{message.body ? `: ${message.body}` : "."}</p>}
                         {message.kind === "text" && message.body && <p className="wa-crm__bubble-body">{message.body}</p>}
                         <div className="wa-crm__bubble-meta">
+                          {outgoing && !message.actor_id && <span>ChanguiBot</span>}
                           <time dateTime={message.created_at}>{shortTime(message.created_at)}</time>
                           <span aria-label={`Estado: ${friendlyStatus(message.status)}`} title={friendlyStatus(message.status)}>{failed ? <AlertCircle size={11} /> : outgoing && message.status.toLowerCase() === "read" ? <CheckCheck size={11} /> : <Check size={11} />} {friendlyStatus(message.status)}</span>
                         </div>

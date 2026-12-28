@@ -60,6 +60,8 @@ Las dos variables Supabase `VITE_` existentes son las públicas que ya usa la ap
 | `WHATSAPP_GRAPH_VERSION` | Versión habilitada de Graph; por defecto `v27.0` |
 | `WHATSAPP_TEST_PHONE_NUMBER_ID` | Phone Number ID del número de prueba de Meta, no el teléfono ni el WABA ID |
 | `WHATSAPP_ALLOWED_RECIPIENTS` | Teléfonos internacionales autorizados para la prueba, separados por comas, solo dígitos con código de país |
+| `WHATSAPP_BOT_ENABLED` | Opcional. `true` enciende ChanguiBot en el número de prueba; cualquier otro valor lo deja apagado |
+| `GEMINI_API_KEY` | La misma clave del servidor que ya usa ChanguiBot en la app; la necesita el bot de WhatsApp |
 | `WHATSAPP_ACCESS_TOKEN` | Token de prueba obtenido en Meta; puede caducar |
 | `WHATSAPP_APP_SECRET` | App Secret de la misma aplicación Meta; valida firmas POST |
 | `WHATSAPP_VERIFY_TOKEN` | Cadena privada elegida para la verificación inicial del webhook |
@@ -171,3 +173,54 @@ alojamiento; la bandeja conserva la autenticación de la aplicación.
 - [Mensajes y ventana de atención](https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/send-messages)
 - [Inicio con Cloud API](https://developers.facebook.com/docs/whatsapp/cloud-api/get-started)
 - [Webhooks](https://developers.facebook.com/docs/whatsapp/cloud-api/webhooks)
+
+## ChanguiBot por WhatsApp (fase de prueba)
+
+Se activa solo con `WHATSAPP_BOT_ENABLED=true` en el servidor, además de la
+configuración de prueba de arriba y `GEMINI_API_KEY`. Sin esa variable, el
+CRM se comporta exactamente igual que antes. Sigue bloqueado al número de
+prueba de Meta y a la lista `WHATSAPP_ALLOWED_RECIPIENTS`.
+
+Recorrido para el cliente (todo por WhatsApp, sin cuenta en la app):
+
+1. Escribe lo que quiere. ChanguiBot (el mismo modelo del asistente de la app)
+   arma una propuesta con IDs del catálogo; el servidor calcula precios con
+   `products` y `merchants`, nunca con el modelo.
+2. Responde **SÍ** → el bot pide la dirección → pide forma de pago
+   (efectivo o transferencia) → muestra el resumen final.
+3. Con el **SÍ** final, el servidor vuelve a revisar precios y disponibilidad.
+   Si algo cambió, muestra la propuesta otra vez y no crea nada.
+4. Si todo coincide, `whatsapp_crear_pedidos` crea un pedido `pendiente` por
+   negocio con `canal='whatsapp'`, `detalle` (productos, envío estimado y
+   teléfono del cliente) y lo liga a la conversación en `whatsapp_pedidos`.
+   El envío es estimado: $50 base + $15 por negocio extra (máximo 4 negocios).
+5. El pedido aparece en **Disponibles** de los repartidores. Cuando uno lo toma,
+   el trigger `whatsapp_pedido_tomado` le asigna la conversación (queda en el
+   historial de asignaciones) y el repartidor habla directo con el cliente
+   desde su pestaña WhatsApp. El bot deja de contestar en esa conversación.
+6. Cada cambio de estatus hecho desde el panel del repartidor o God Mode llama
+   `POST /api/whatsapp/crm?action=notify`, que avisa al cliente una sola vez
+   por etapa (preparando, en camino, entregado, cancelado).
+
+Reglas de seguridad del bot:
+
+- Nada se crea sin un "sí" explícito; las respuestas del modelo nunca llevan
+  precios ni IDs.
+- Cada mensaje entrante se contesta una sola vez (nonce determinista por
+  `wamid`); los reintentos de Meta no duplican respuestas ni pedidos.
+- Si alguien del equipo tiene la conversación asignada, o escribió en ella en las
+  últimas 2 horas, el bot no contesta.
+  Si el cliente pide "una persona" o "asesor", el bot se pausa 12 horas.
+- Los avisos de estatus solo salen dentro de la ventana de 24 horas; fuera de
+  ella se informa que hace falta una plantilla aprobada (no se gestionan aquí).
+
+SQL: bloque aditivo `WHATSAPP_BOT_BEGIN` … `WHATSAPP_BOT_END` dentro de
+`supabase_admin_upgrade.sql`, después del bloque del CRM. Agrega la columna
+`pedidos.detalle` si no existe, las tablas `whatsapp_bot_estado` y
+`whatsapp_pedidos`, dos RPC solo para el backend y el trigger. Prueba
+transaccional: `tests/whatsappBot.database.sql`. Prueba simulada del flujo:
+`node --test tests/whatsappBot.test.js`.
+
+Antes de aplicarlo en la base real, confirmar que `pedidos.cliente_id` y
+`pedidos.cliente_email` aceptan NULL y que `canal` acepta `'whatsapp'`; el
+bot crea pedidos sin cuenta de cliente.

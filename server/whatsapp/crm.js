@@ -2,6 +2,7 @@ import { configStatus, errorReply, fail, MAX_PHOTO, parseJson, rawBody, requireT
 import { authenticate, CONVERSATION_SELECT, db, getConversation, rpc, saveImage, signedImage } from "./store.js";
 import { sendToMeta, uploadToMeta, verifyTestSender } from "./meta.js";
 import { retryEvents } from "./webhook.js";
+import { avisarEstatus } from "./bot.js";
 
 const limiter = new Map();
 function limit(actor) {
@@ -130,6 +131,17 @@ export async function handleWhatsAppCrm(req, res) {
     const body = parseJson(await rawBody(req));
     if (action === "send") {
       sendJson(res, 200, await sendMessage(body, actor));
+      return;
+    }
+    if (action === "notify") {
+      // Called by the app after a courier/admin changes an order's status.
+      const pedidoId = uuid(body.pedidoId);
+      if (!configStatus().configured) { sendJson(res, 200, { sent: false, reason: "WhatsApp de prueba sin configurar." }); return; }
+      if (!actor.isAdmin) {
+        const rows = await db("pedidos?select=repartidor_id&id=eq." + pedidoId + "&limit=1");
+        if (rows?.[0]?.repartidor_id !== actor.id) throw fail(403, "Este pedido no está asignado a ti.");
+      }
+      sendJson(res, 200, await avisarEstatus(requireTestConfig(), pedidoId));
       return;
     }
     if (!actor.isAdmin) throw fail(403, "Solo el administrador puede asignar, archivar o reintentar eventos.");

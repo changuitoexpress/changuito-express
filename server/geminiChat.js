@@ -58,7 +58,7 @@ async function readRequestBody(req) {
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
 }
 
-function sanitizeCatalog(items) {
+export function sanitizeCatalog(items) {
   if (!Array.isArray(items)) return [];
   return items.slice(0, MAX_CATALOG_ITEMS).flatMap(function (item) {
     if (!item || typeof item !== "object") return [];
@@ -149,6 +149,125 @@ function validateModelResult(modelResult, catalog) {
   };
 }
 
+// Shared by the in-app assistant and the WhatsApp test channel. Returns a
+// validated proposal (catalog IDs and quantities only) or a user-safe error.
+export async function consultarChanguiBot({ apiKey, message, catalog, history = [], draft = [], channelNote = "", timeoutMs = 40_000 }) {
+  const prompt = [
+    "Eres ChanguiBot, asistente de pedidos de Changuito Express en México.",
+    "Habla español mexicano, de forma amable, clara y breve.",
+    "Debes orientar, identificar productos y ayudar a preparar una propuesta.",
+    "Selecciona productos exclusivamente por su ID interno del CATALOGO. No inventes nombres, precios, disponibilidad ni negocios.",
+    "Los IDs son secretos internos de la integración: jamás los muestres, pronuncies ni escribas en reply. Usa nombres comerciales en el texto; conserva IDs solo en el campo estructurado productId.",
+    "No escribas precios en tu texto: la aplicación los calcula con el catálogo real.",
+    "Mantén reply en una o dos frases cortas, como una persona atendiendo por chat. La propuesta completa ya aparece en pantalla: no repitas toda la lista del pedido ni vuelvas a resumirla al final.",
+    "Cuando el cliente esté ajustando el pedido, responde solo al cambio o haz una pregunta concreta. No cierres la conversación mientras el cliente pueda querer agregar o cambiar algo.",
+    "Devuelve en items la propuesta COMPLETA del pedido, no solo los cambios. Conserva el borrador salvo que el cliente lo quite, cancele o corrija.",
+    "Si el pedido es ambiguo, no agregues un producto por suposición: explica qué falta y devuelve items vacío o conserva el borrador existente.",
+    "No agregues nada al carrito ni confirmes la compra. La aplicación espera confirmación explícita del cliente.",
+    "Puedes preparar una sola propuesta con productos de varios negocios y la aplicación los organizará por negocio dentro del mismo carrito.",
+    "Incluye todos los negocios que el cliente haya mencionado con claridad. No excluyas artículos solo porque provienen de negocios distintos.",
+    "Si hay productos repetidos con el mismo nombre en diferentes negocios y el cliente no especificó cuál, pregunta por el negocio antes de agregar ese producto. No adivines.",
+    "En reply usa nombres comerciales solo cuando ayuden a aclarar; nunca enumeres IDs, JSON ni códigos internos.",
+    "Si el mensaje pide algo que no existe en el catálogo, dilo con claridad y sugiere opciones reales del mismo negocio cuando las haya.",
+    "No pidas ni repitas datos sensibles, direcciones, contraseñas ni números de tarjeta.",
+    ...(channelNote ? [channelNote] : []),
+    "",
+    "CATALOGO:",
+    JSON.stringify(catalog),
+    "",
+    "HISTORIAL RECIENTE:",
+    JSON.stringify(history),
+    "",
+    "BORRADOR ACTUAL (IDs y cantidades):",
+    JSON.stringify(draft),
+    "",
+    "MENSAJE NUEVO DEL CLIENTE:",
+    message,
+  ].join("\n");
+
+  let response;
+  try {
+    response = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
+        },
+        signal: AbortSignal.timeout(timeoutMs),
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: "Interpreta pedidos con cuidado y devuelve solo el JSON solicitado." }],
+          },
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.2,
+            maxOutputTokens: 900,
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "OBJECT",
+              properties: {
+                reply: { type: "STRING" },
+                items: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: {
+                      productId: { type: "STRING" },
+                      quantity: { type: "INTEGER" },
+                    },
+                    required: ["productId", "quantity"],
+                  },
+                },
+              },
+              required: ["reply", "items"],
+            },
+          },
+        }),
+      },
+    );
+  } catch (error) {
+    console.error("Gemini request connection error", error?.name ?? "UnknownError");
+    return { ok: false, status: 504, error: "ChanguiBot tardó demasiado. Intenta enviar tu pedido otra vez." };
+  }
+
+  if (!response.ok) {
+    let providerStatus = "UNKNOWN";
+    let providerMessage = "";
+    try {
+      const details = await response.json();
+      providerStatus = String(details?.error?.status ?? "UNKNOWN");
+      providerMessage = String(details?.error?.message ?? "")
+        .replaceAll(apiKey, "[redacted]")
+        .slice(0, 280);
+    } catch {}
+    console.error("Gemini API request failed", response.status, providerStatus, providerMessage);
+    return {
+      ok: false,
+      status: response.status === 429 ? 429 : 502,
+      error: response.status === 429
+        ? "ChanguiBot llegó a su límite temporal. Intenta de nuevo en un momento."
+        : "No pude consultar a ChanguiBot. Intenta de nuevo.",
+    };
+  }
+
+  let result;
+  try {
+    const data = await response.json();
+    const text = data?.candidates?.[0]?.content?.parts
+      ?.map(function (part) { return part.text ?? ""; })
+      .join("")
+      .trim();
+    result = validateModelResult(JSON.parse(text), catalog);
+  } catch {
+    return { ok: false, status: 502, error: "No pude entender la respuesta del asistente. Intenta otra vez." };
+  }
+
+
+  return { ok: true, result };
+}
+
 export async function handleGeminiChatRequest(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
@@ -226,123 +345,7 @@ export async function handleGeminiChatRequest(req, res) {
     });
   }
 
-  const prompt = [
-    "Eres ChanguiBot, asistente de pedidos de Changuito Express en México.",
-    "Habla español mexicano, de forma amable, clara y breve.",
-    "Debes orientar, identificar productos y ayudar a preparar una propuesta.",
-    "Selecciona productos exclusivamente por su ID interno del CATALOGO. No inventes nombres, precios, disponibilidad ni negocios.",
-    "Los IDs son secretos internos de la integración: jamás los muestres, pronuncies ni escribas en reply. Usa nombres comerciales en el texto; conserva IDs solo en el campo estructurado productId.",
-    "No escribas precios en tu texto: la aplicación los calcula con el catálogo real.",
-    "Mantén reply en una o dos frases cortas, como una persona atendiendo por chat. La propuesta completa ya aparece en pantalla: no repitas toda la lista del pedido ni vuelvas a resumirla al final.",
-    "Cuando el cliente esté ajustando el pedido, responde solo al cambio o haz una pregunta concreta. No cierres la conversación mientras el cliente pueda querer agregar o cambiar algo.",
-    "Devuelve en items la propuesta COMPLETA del pedido, no solo los cambios. Conserva el borrador salvo que el cliente lo quite, cancele o corrija.",
-    "Si el pedido es ambiguo, no agregues un producto por suposición: explica qué falta y devuelve items vacío o conserva el borrador existente.",
-    "No agregues nada al carrito ni confirmes la compra. La aplicación espera confirmación explícita del cliente.",
-    "Puedes preparar una sola propuesta con productos de varios negocios y la aplicación los organizará por negocio dentro del mismo carrito.",
-    "Incluye todos los negocios que el cliente haya mencionado con claridad. No excluyas artículos solo porque provienen de negocios distintos.",
-    "Si hay productos repetidos con el mismo nombre en diferentes negocios y el cliente no especificó cuál, pregunta por el negocio antes de agregar ese producto. No adivines.",
-    "En reply usa nombres comerciales solo cuando ayuden a aclarar; nunca enumeres IDs, JSON ni códigos internos.",
-    "Si el mensaje pide algo que no existe en el catálogo, dilo con claridad y sugiere opciones reales del mismo negocio cuando las haya.",
-    "No pidas ni repitas datos sensibles, direcciones, contraseñas ni números de tarjeta.",
-    "",
-    "CATALOGO:",
-    JSON.stringify(catalog),
-    "",
-    "HISTORIAL RECIENTE:",
-    JSON.stringify(history),
-    "",
-    "BORRADOR ACTUAL (IDs y cantidades):",
-    JSON.stringify(draft),
-    "",
-    "MENSAJE NUEVO DEL CLIENTE:",
-    message,
-  ].join("\n");
-
-  let response;
-  try {
-    response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey,
-        },
-        signal: AbortSignal.timeout(40_000),
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: "Interpreta pedidos con cuidado y devuelve solo el JSON solicitado." }],
-          },
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.2,
-            maxOutputTokens: 900,
-            responseMimeType: "application/json",
-            responseSchema: {
-              type: "OBJECT",
-              properties: {
-                reply: { type: "STRING" },
-                items: {
-                  type: "ARRAY",
-                  items: {
-                    type: "OBJECT",
-                    properties: {
-                      productId: { type: "STRING" },
-                      quantity: { type: "INTEGER" },
-                    },
-                    required: ["productId", "quantity"],
-                  },
-                },
-              },
-              required: ["reply", "items"],
-            },
-          },
-        }),
-      },
-    );
-  } catch (error) {
-    console.error("Gemini request connection error", error?.name ?? "UnknownError");
-    return sendJson(res, 504, {
-      error: "ChanguiBot tardó demasiado. Intenta enviar tu pedido otra vez.",
-    });
-  }
-
-  if (!response.ok) {
-    let providerStatus = "UNKNOWN";
-    let providerMessage = "";
-    try {
-      const details = await response.json();
-      providerStatus = String(details?.error?.status ?? "UNKNOWN");
-      providerMessage = String(details?.error?.message ?? "")
-        .replaceAll(apiKey, "[redacted]")
-        .slice(0, 280);
-    } catch {}
-    console.error("Gemini API request failed", response.status, providerStatus, providerMessage);
-    return sendJson(
-      res,
-      response.status === 429 ? 429 : 502,
-      {
-        error:
-          response.status === 429
-            ? "ChanguiBot llegó a su límite temporal. Intenta de nuevo en un momento."
-            : "No pude consultar a ChanguiBot. Intenta de nuevo.",
-      },
-    );
-  }
-
-  let result;
-  try {
-    const data = await response.json();
-    const text = data?.candidates?.[0]?.content?.parts
-      ?.map(function (part) { return part.text ?? ""; })
-      .join("")
-      .trim();
-    result = validateModelResult(JSON.parse(text), catalog);
-  } catch {
-    return sendJson(res, 502, {
-      error: "No pude entender la respuesta del asistente. Intenta otra vez.",
-    });
-  }
-
-  return sendJson(res, 200, result);
+  const outcome = await consultarChanguiBot({ apiKey, message, catalog, history, draft });
+  if (!outcome.ok) return sendJson(res, outcome.status, { error: outcome.error });
+  return sendJson(res, 200, outcome.result);
 }

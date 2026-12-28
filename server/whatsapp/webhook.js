@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { assertSafeSender, errorReply, fail, normalizePhone, parseJson, rawBody, requireTestConfig, safeEqual, sendJson, verifySignature } from "./config.js";
 import { db, rpc, saveImage } from "./store.js";
 import { downloadMetaImage } from "./meta.js";
+import { responderConBot } from "./bot.js";
 
 function tagged(error, reason) {
   if (error && typeof error === "object") error.webhookReason = reason;
@@ -115,6 +116,9 @@ async function processPayload(payload, config) {
       throw error;
     }
   }
+  // ChanguiBot answers text messages only when WHATSAPP_BOT_ENABLED=true and
+  // nobody from the team has taken the conversation. Idempotent per message.
+  if (kind === "text") await responderConBot(config, message);
 }
 export async function processEvent(id, config) {
   const events = await db("whatsapp_webhook_events?id=eq." + encodeURIComponent(id) + "&limit=1");

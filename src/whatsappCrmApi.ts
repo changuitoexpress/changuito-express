@@ -53,6 +53,11 @@ export async function whatsappGet<T>(action: string, params: Record<string, stri
 export async function whatsappPost<T>(action: string, body: Record<string, unknown>): Promise<T> {
   return request<T>("POST", action, body);
 }
+// Tells the WhatsApp customer about a status change of an order that came
+// from WhatsApp. Best effort: the server ignores app orders and never resends.
+export function avisarEstatusWhatsApp(pedidoId: string): void {
+  whatsappPost("notify", { pedidoId }).catch(function () {});
+}
 async function request<T>(method: string, action: string, data: Record<string, unknown>): Promise<T> {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) throw new Error("Inicia sesión para abrir el CRM.");
