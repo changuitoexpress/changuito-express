@@ -3085,7 +3085,7 @@ export default function Dashboard(props: DashboardProps) {
     });
   }
 
-  function abrirMandadito(merchant: Merchant) {
+  function abrirMandadito(merchant: Merchant, pedido?: string) {
     const savedText = readFormDraft<unknown>(
       props.session.user.id,
       writtenOrderDraftId(merchant.id),
@@ -3098,12 +3098,26 @@ export default function Dashboard(props: DashboardProps) {
       WRITTEN_ORDER_ACTIVE_DRAFT_ID,
       { merchantId: merchant.id },
     );
-    const text = typeof savedText === "string" ? savedText : "";
+    const guardado = typeof savedText === "string" ? savedText : "";
+    // Lo que ya había escrito el cliente se conserva; el pedido nuevo va debajo.
+    const text = !pedido || guardado.includes(pedido)
+      ? guardado
+      : guardado.trim() ? guardado.trimEnd() + "\n" + pedido : pedido;
     writeFormDraft(props.session.user.id, writtenOrderDraftId(merchant.id), text);
     setTextoMandadito(
       text,
     );
     setModalMandadito(merchant);
+  }
+
+  function pedirMandaditoPorChat(merchantId: string, texto: string): boolean {
+    const merchant = merchants.find(function (candidate) {
+      return candidate.id === merchantId && candidate.category?.toLowerCase() === "mandaditos";
+    });
+    if (!merchant) return false;
+    setChanguiAbierto(false);
+    abrirMandadito(merchant, texto);
+    return true;
   }
 
   function cambiarTextoMandadito(texto: string) {
@@ -4640,6 +4654,7 @@ export default function Dashboard(props: DashboardProps) {
               }),
             );
           }}
+          onMandaditoRequest={pedirMandaditoPorChat}
           abierto={changuiAbierto}
           onCerrar={function () {
             setChanguiAbierto(false);

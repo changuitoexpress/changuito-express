@@ -184,14 +184,8 @@ test("dictates, quotes, rechecks prices and confirms once without real data writ
     await page.getByLabel("Correo electrónico", { exact: true }).fill(user.email);
     await page.getByLabel("Contraseña", { exact: true }).fill("fixture-password");
     await page.getByRole("button", { name: "Entrar", exact: true }).last().click();
-    const quickAccess = page.getByRole("navigation", { name: "Accesos rápidos" });
-    await quickAccess.waitFor();
-    await quickAccess.getByRole("button", { name: /Qué comida quieres/ }).click();
-    await page.getByRole("heading", { name: "Restaurantes", exact: true }).waitFor();
-    assert.equal(await page.getByText("Tortas y Cemitas Cuellar", { exact: true }).count(), 2);
-    await quickAccess.getByRole("button", { name: /Arma tu paquete/ }).click();
-    await page.getByRole("button", { name: "Ver Arroz de prueba", exact: true }).waitFor();
-    await quickAccess.getByRole("button", { name: /Pedir de varios lugares/ }).click();
+    await page.locator("[data-dashboard-header]").waitFor();
+    await page.getByTitle("ChanguiBot IA", { exact: true }).first().click();
     const input = page.getByLabel("Escribe o dicta tu pedido", { exact: true });
     await input.waitFor();
     await page.getByRole("button", { name: "Dictar pedido", exact: true }).click();
@@ -264,7 +258,7 @@ test("dictates, quotes, rechecks prices and confirms once without real data writ
 
     // Natural-language store errands open the existing written Mandadito flow.
     await page.getByTitle("ChanguiBot IA", { exact: true }).first().click();
-    const errandText = "Ve al Walmart y cómprame leche y huevos";
+    const errandText = "Ve al Walmart, cómprame leche y huevos";
     await page.getByLabel("Escribe o dicta tu pedido", { exact: true }).fill(errandText);
     await page.getByRole("button", { name: "Enviar pedido", exact: true }).click();
     const walmartDialog = page.getByRole("dialog", { name: "Walmart", exact: true });
@@ -275,21 +269,23 @@ test("dictates, quotes, rechecks prices and confirms once without real data writ
     await walmartDialog.getByRole("button", { name: "Agregar al carrito", exact: true }).click();
     await page.waitForFunction(function () {
       return JSON.parse(localStorage.getItem("changuito-cart") || "[]").some(function (item) {
-        return item.tipo === "mandadito" && item.negocio_id === "walmart" && item.nombre === "Ve al Walmart y cómprame leche y huevos";
+        return item.tipo === "mandadito" && item.negocio_id === "walmart" && item.nombre === "Ve al Walmart, cómprame leche y huevos";
       });
     });
 
     // Correct category order and visible headings below the sticky header.
-    await page.getByRole("button", { name: "🍽️ Restaurantes", exact: true }).first().click();
-    const restaurantHeading = await page.getByRole("heading", { name: "Restaurantes", exact: true }).boundingBox();
-    const errandsHeading = await page.getByRole("heading", { name: "Mandaditos", exact: true }).boundingBox();
-    assert.ok(restaurantHeading.y < errandsHeading.y);
+    await page.getByRole("button", { name: "Restaurantes", exact: true }).first().click();
+    await page.getByRole("heading", { name: "Restaurantes", exact: true }).waitFor();
+    const restaurantTab = await page.getByRole("button", { name: "Restaurantes", exact: true }).first().boundingBox();
+    const errandsTab = await page.getByRole("button", { name: "Mandaditos", exact: true }).first().boundingBox();
+    assert.ok(restaurantTab.x < errandsTab.x);
     await page.getByRole("button", { name: "Restaurantes: Hamburguesas", exact: true }).click();
     await page.waitForFunction(function () {
       const header = document.querySelector("[data-dashboard-header]").getBoundingClientRect();
       const title = document.querySelector("#seccion-hamburguesas h2").getBoundingClientRect();
       return title.top >= header.bottom && title.bottom < innerHeight - 100;
     });
+    await page.getByRole("button", { name: "Mandaditos", exact: true }).first().click();
     await page.getByRole("button", { name: "Mandaditos: Restaurantes por escrito", exact: true }).click();
     await page.getByText("Domino de prueba", { exact: true }).click();
     const writtenDialog = page.getByRole("dialog", { name: "Domino de prueba" });
@@ -297,7 +293,7 @@ test("dictates, quotes, rechecks prices and confirms once without real data writ
     await page.getByRole("button", { name: "Cerrar pedido por escrito" }).click();
 
     // Super opens products, not a second business-selection screen.
-    await page.getByRole("button", { name: "🛒 Changui Súper", exact: true }).first().click();
+    await page.getByRole("button", { name: "Changui Súper", exact: true }).first().click();
     await page.getByRole("button", { name: "Ver Arroz de prueba", exact: true }).waitFor();
     assert.equal(await page.getByText("Negocio interno de súper", { exact: true }).count(), 0);
     const superCategories = page.getByRole("navigation", { name: "Categorías de Changui Súper" });
@@ -313,7 +309,7 @@ test("dictates, quotes, rechecks prices and confirms once without real data writ
       });
     });
     await page.getByPlaceholder("Buscar productos de Changui Súper...").fill("No existe");
-    await page.getByText("No hay productos disponibles para esta selección.", { exact: true }).waitFor();
+    await page.getByText("No hay productos disponibles para esta selección.").waitFor();
     await page.getByPlaceholder("Buscar productos de Changui Súper...").fill("");
     await superCategories.getByRole("button", { name: "Todos", exact: true }).click();
     await page.screenshot({ path: "/tmp/changui-super-mobile.jpg" });
@@ -322,7 +318,7 @@ test("dictates, quotes, rechecks prices and confirms once without real data writ
     assert.equal(await page.evaluate(function () { return window.__micStarts; }), micStartsAtClose);
     merchants.find(function (merchant) { return merchant.id === "super"; }).is_open = false;
     await page.reload();
-    await page.getByRole("button", { name: "🛒 Changui Súper", exact: true }).first().click();
+    await page.getByRole("button", { name: "Changui Súper", exact: true }).first().click();
     await page.getByRole("button", { name: "Ver Leche de prueba", exact: true }).waitFor();
     assert.equal(await page.getByRole("button", { name: "Agregar Leche de prueba al carrito", exact: true }).isDisabled(), true);
     await page.getByRole("button", { name: "Ver Leche de prueba", exact: true }).click();

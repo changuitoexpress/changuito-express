@@ -6,6 +6,7 @@ import { supabase } from "./supabase";
 import type { AppSession, Theme } from "./App";
 import { useVoiceConversation } from "./hooks/useVoiceConversation";
 import { tienePrecioConfirmado } from "./priceGuard";
+import { detectarComerciosMandadito } from "./detectarMandadito.js";
 
 interface ItemCarrito {
   id: string;
@@ -70,28 +71,6 @@ function normalizar(texto: string): string {
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .trim();
-}
-
-function detectarComerciosMandadito(texto: string, negocios: Negocio[]): Negocio[] {
-  const mensaje = normalizar(texto);
-  if (!/\b(?:ve|vete|vayas|ir|pasa|pasate|compra|comprame|comprar|compras|trae|traeme|consigue|consigueme|encarga|encargar|mandame)\b/.test(mensaje)) {
-    return [];
-  }
-  const palabrasGenericas = new Set([
-    "mandadito", "mandaditos", "tienda", "tiendas", "supermercado",
-    "supermercados", "servicio", "de", "del", "la", "el", "los", "las",
-  ]);
-  return negocios.filter(function (negocio) {
-    if (normalizar(negocio.category ?? "") !== "mandaditos") return false;
-    const palabrasNombre = normalizar(negocio.name)
-      .split(/\s+/)
-      .filter(function (palabra) {
-        return palabra.length >= 3 && !palabrasGenericas.has(palabra);
-      });
-    return palabrasNombre.some(function (palabra) {
-      return mensaje.split(/\s+/).includes(palabra);
-    });
-  });
 }
 
 function esConfirmacion(texto: string): boolean {
@@ -348,13 +327,24 @@ export default function ChanguiAssistant(props: Props) {
     const comerciosMandadito = detectarComerciosMandadito(texto, negocios);
     if (comerciosMandadito.length > 1) {
       agregarMensajeBot(
-        "Encontré varios negocios de Mandaditos con ese nombre. Abre Mandaditos y elige el negocio exacto para guardar tu encargo.",
+        comerciosMandadito.length > 3
+          ? "Encontré varios negocios. Dime el nombre exacto de uno y te abro el encargo."
+          : "Encontré " + comerciosMandadito.map(function (comercio) { return comercio.name; }).join(", ").replace(/, ([^,]*)$/, " y $1") + ". Pídeme uno a la vez y te abro cada encargo.",
       );
       return;
     }
     if (comerciosMandadito.length === 1) {
       const comercio = comerciosMandadito[0];
-      if (props.onMandaditoRequest?.(comercio.id, texto)) return;
+      if (props.onMandaditoRequest?.(comercio.id, texto)) {
+        // Queda escrito para cuando vuelva al chat; no se lee en voz alta porque el chat se cierra.
+        setMensajes(function (prev) {
+          return [
+            ...prev,
+            { id: "b-" + Date.now(), rol: "bot", texto: "Te abrí el encargo de " + comercio.name + " con lo que me pediste. Revísalo y agrégalo al carrito.", hora: horaActual() },
+          ];
+        });
+        return;
+      }
       agregarMensajeBot("No pude abrir el encargo. Intenta elegir el negocio desde Mandaditos.");
       return;
     }
