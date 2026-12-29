@@ -275,6 +275,8 @@ async function decidir({ text, wamid, conversation, estado, consultar }) {
       costo_envio: i === 0 ? resumen.envio : 0,
       total_pagar: Math.round((g.subtotal + (i === 0 ? resumen.envio : 0)) * 100) / 100,
       detalle: detallePedido(g, i === 0 ? resumen.envio : 0, conversation),
+      // Same shape the app checkout stores, so God Mode and the business panel list the products.
+      items_detalle: g.lineas.map(l => ({ nombre: l.name, cantidad: l.quantity, importe: l.subtotal })),
     }));
     return {
       crear: { p_conversation: conversation.id, p_wamid: wamid, p_pedidos: pedidos, p_direccion: guardar.direccion, p_forma_pago: guardar.forma_pago },

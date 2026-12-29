@@ -145,6 +145,10 @@ test("full WhatsApp order: proposal, address, payment, confirmation and order cr
   assert.equal(pedido.p_pedidos[0].total_pagar, 130);
   assert.equal(pedido.p_pedidos[0].subtotal, 80);
   assert.equal(pedido.p_pedidos[0].costo_envio, 50);
+  assert.deepEqual(pedido.p_pedidos[0].items_detalle, [
+    { nombre: "Taco de pastor", cantidad: 2, importe: 50 },
+    { nombre: "Agua de horchata", cantidad: 1, importe: 30 },
+  ]);
   assert.match(pedido.p_pedidos[0].detalle, /2 × Taco de pastor/);
   assert.match(pedido.p_pedidos[0].detalle, /\+15555550123/);
   assert.match(state.sent[4], /quedó registrado por \$130/);

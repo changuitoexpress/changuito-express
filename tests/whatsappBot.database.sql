@@ -20,7 +20,7 @@ BEGIN
   IF NOT (public.whatsapp_bot_reserve_send(c,n,'Hola')->>'existing')::boolean THEN RAISE EXCEPTION 'nonce not idempotent'; END IF;
   -- Orders: one per business, idempotent per confirming message.
   res := public.whatsapp_crear_pedidos(c,'fixture-bot-si1:'||n,jsonb_build_array(
-    jsonb_build_object('negocio_id',neg1,'negocio_nombre','Los Cubiertos','subtotal',95,'costo_envio',50,'total_pagar',145,'detalle','1 × Taco'),
+    jsonb_build_object('negocio_id',neg1,'negocio_nombre','Los Cubiertos','subtotal',95,'costo_envio',50,'total_pagar',145,'detalle','1 × Taco','items_detalle',jsonb_build_array(jsonb_build_object('nombre','Taco','cantidad',1,'importe',95))),
     jsonb_build_object('negocio_id',neg2,'negocio_nombre','Tortillería','subtotal',30,'costo_envio',0,'total_pagar',30,'detalle','1 kg')),
     'Calle Uno 5, Lomas','efectivo');
   IF jsonb_array_length(res->'pedidos')<>2 THEN RAISE EXCEPTION 'expected 2 orders'; END IF;
@@ -40,6 +40,8 @@ BEGIN
       jsonb_build_object('negocio_id',neg1,'negocio_nombre','X','total_pagar',1,'detalle','x')),'Calle Uno 5','tarjeta');
     RAISE EXCEPTION 'bad payment accepted';
   EXCEPTION WHEN raise_exception THEN IF SQLERRM='bad payment accepted' THEN RAISE; END IF; END;
+  IF (SELECT sum(jsonb_array_length(items_detalle)) FROM public.pedidos p JOIN public.whatsapp_pedidos w ON w.pedido_id=p.id WHERE w.origen_wamid='fixture-bot-si1:'||n)<>1
+    THEN RAISE EXCEPTION 'items_detalle not stored'; END IF;
   IF (SELECT sum(costo_envio) FROM public.pedidos p JOIN public.whatsapp_pedidos w ON w.pedido_id=p.id WHERE w.origen_wamid='fixture-bot-si1:'||n)<>50
     THEN RAISE EXCEPTION 'shipping not stored'; END IF;
   BEGIN

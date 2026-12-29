@@ -1001,6 +1001,8 @@ ALTER TABLE public.pedidos ADD COLUMN IF NOT EXISTS detalle text;
 -- comisión se calcula sobre el subtotal (sin envío).
 ALTER TABLE public.pedidos ADD COLUMN IF NOT EXISTS subtotal numeric;
 ALTER TABLE public.pedidos ADD COLUMN IF NOT EXISTS costo_envio numeric;
+-- Mismo formato que el checkout de la app: [{nombre, cantidad, importe}].
+ALTER TABLE public.pedidos ADD COLUMN IF NOT EXISTS items_detalle jsonb NOT NULL DEFAULT '[]'::jsonb;
 CREATE TABLE IF NOT EXISTS public.whatsapp_bot_estado (
   conversation_id uuid PRIMARY KEY REFERENCES public.whatsapp_conversaciones(id),
   etapa text NOT NULL DEFAULT 'armando'
@@ -1073,9 +1075,10 @@ BEGIN
     v_sub := coalesce((v_item->>'subtotal')::numeric,v_total);
     v_envio := coalesce((v_item->>'costo_envio')::numeric,0);
     IF v_sub<0 OR v_envio<0 OR v_sub+v_envio<>v_total THEN RAISE EXCEPTION 'Total no válido'; END IF;
-    INSERT INTO public.pedidos(negocio_id,negocio_nombre,subtotal,costo_envio,total_pagar,estatus,canal,forma_pago,direccion,detalle)
+    IF jsonb_typeof(coalesce(v_item->'items_detalle','[]'::jsonb))<>'array' THEN RAISE EXCEPTION 'Detalle de productos no válido'; END IF;
+    INSERT INTO public.pedidos(negocio_id,negocio_nombre,subtotal,costo_envio,total_pagar,estatus,canal,forma_pago,direccion,detalle,items_detalle)
       VALUES((v_item->>'negocio_id')::uuid,left(v_item->>'negocio_nombre',160),v_sub,v_envio,v_total,'pendiente','whatsapp',
-        p_forma_pago,left(trim(p_direccion),200),left(v_item->>'detalle',2000))
+        p_forma_pago,left(trim(p_direccion),200),left(v_item->>'detalle',2000),coalesce(v_item->'items_detalle','[]'::jsonb))
       RETURNING id INTO v_id;
     INSERT INTO public.whatsapp_pedidos(pedido_id,conversation_id,origen_wamid) VALUES(v_id,p_conversation,p_wamid);
     v_ids := v_ids || v_id;
