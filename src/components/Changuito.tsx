@@ -41,7 +41,7 @@ export function Portada(props: { etiqueta: string; titulo: string; texto: string
       <div style={{ position: "relative", zIndex: 1, width: "56%" }}>
         <p style={{ margin: 0, fontSize: "14px", fontWeight: 800, color: "var(--ce-etiqueta, #FFF6E1)" }}>{props.etiqueta}</p>
         <Titulo className="ce-display" style={{ margin: "6px 0 8px", fontSize: "clamp(34px, 10.6vw, 44px)", lineHeight: 0.95, overflowWrap: "normal" }}>{props.titulo}</Titulo>
-        <p style={{ margin: 0, fontSize: "14px", lineHeight: 1.45, color: "var(--ce-crema)", opacity: 0.94 }}>{props.texto}</p>
+        <p style={{ margin: 0, maxWidth: "max(44vw - 12px, min(100vw, 480px) - 240px)", fontSize: "14px", lineHeight: 1.45, textWrap: "balance", color: "var(--ce-crema)", opacity: 0.94 }}>{props.texto}</p>
       </div>
       <Arte pieza={props.pieza} style={{ position: "absolute", zIndex: -1, right: "-14px", bottom: "24px", width: "min(56%, 226px)" }} />
       <Changuito size={98} style={{ position: "absolute", right: "44%", bottom: "2px" }} />

@@ -242,6 +242,8 @@ export default function SuperCatalog(props: Props) {
     setCategory(pasillo);
     requestAnimationFrame(function () { scrollToSectionHeading("super-products-heading"); });
   }
+  // Mientras alguien busca, la portada y el monedero dejan su lugar a los resultados.
+  const buscando = props.search.trim() !== "";
   const mostrarEscaparate = !loading && !error && category === "Todos" && !props.search.trim() && destacados.length > 1;
 
   function irASlide(index: number) {
@@ -263,7 +265,11 @@ export default function SuperCatalog(props: Props) {
   }
 
   const flecha: React.CSSProperties = { width: "44px", height: "44px", borderRadius: "999px", display: "grid", placeItems: "center", background: "var(--bg-card)", color: "var(--text-primary)", border: "1px solid var(--border-subtle)", boxShadow: "var(--shadow-soft)" };
-  const fondoFoto = "var(--ce-photo-bg, #F6F7F8)";
+  // Las fotos del catálogo traen fondo blanco: sobre blanco no se les ve marco.
+  function fondoFoto(product: Product) {
+    if (parseImageUrls(product.image_url).length === 0) return { background: "var(--ce-photo-bg)" } as React.CSSProperties;
+    return { background: "#ffffff", "--shimmer-a": "#eef0f2", "--shimmer-b": "#f8f9fa" } as React.CSSProperties;
+  }
 
   function tarjetaProducto(product: Product, ancho?: string) {
     const photos = parseImageUrls(product.image_url);
@@ -271,7 +277,7 @@ export default function SuperCatalog(props: Props) {
     const priced = tienePrecioConfirmado(product.price);
     return <article key={product.id} className="ce-card-press" style={{ ...(ancho ? { width: ancho } : {}), background: "var(--bg-card)", borderRadius: "24px", overflow: "hidden", border: "1px solid var(--border-subtle)", boxShadow: "var(--shadow-soft)", display: "flex", flexDirection: "column" }}>
       <button aria-label={"Ver " + product.name} onClick={function () { setDetail(product); }} style={{ width: "100%", textAlign: "left", color: "var(--text-primary)" }}>
-        <div style={{ position: "relative", aspectRatio: "1 / 1", background: fondoFoto, display: "grid", placeItems: "center", fontSize: "46px", padding: photos.length > 0 ? "8px" : 0 }}>
+        <div style={{ position: "relative", aspectRatio: "1 / 1", ...fondoFoto(product), display: "grid", placeItems: "center", fontSize: "46px", padding: photos.length > 0 ? "8px" : 0 }}>
           {photos.length > 0 ? <SmartImg src={photos[0]} alt={product.name} fit="contain" fallback={<span aria-label="Sin fotografía" role="img" style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "#14784A", background: "#F6C62F" }}><Icono e="🛒" size={52} strokeWidth={1.7} /></span>} /> : <span aria-label="Sin fotografía" role="img" style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "#14784A", background: "#F6C62F" }}><Icono e="🛒" size={52} strokeWidth={1.7} /></span>}
         </div>
         <h3 style={{ padding: "12px 12px 0", fontSize: "14px", lineHeight: 1.35, fontWeight: 700, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", minHeight: "calc(14px * 1.35 * 2 + 12px)" }}>{product.name}</h3>
@@ -287,9 +293,9 @@ export default function SuperCatalog(props: Props) {
 
   return (
     <section aria-label="Catálogo de Changui Súper" style={{ padding: "18px 16px 45px" }}>
-      <div style={{ margin: "-20px -16px 0" }}>
-        <Portada como="h1" pieza="super" etiqueta="Tu súper, sin vueltas" titulo="Changui Súper" texto="Elige tus productos aquí. Nosotros te los acercamos." />
-      </div>
+      {!buscando && <div style={{ margin: "-20px -16px 0" }}>
+        <Portada como="h1" pieza="super" etiqueta="Tu súper, sin vueltas" titulo="Changui Súper" texto="Elige y te lo llevamos a tu puerta." />
+      </div>}
 
       {mostrarEscaparate && <section aria-roledescription="carrusel" aria-label="Destacados del Súper" style={{ marginTop: "24px" }}>
         <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: "12px", marginBottom: "12px" }}>
@@ -306,7 +312,7 @@ export default function SuperCatalog(props: Props) {
           {destacados.map(function (product, index) {
             const closed = isClosed(props.merchants.find(function (merchant) { return merchant.id === product.merchant_id; }));
             return <article key={product.id} aria-roledescription="diapositiva" aria-label={(index + 1) + " de " + destacados.length + ": " + product.name} className="ce-card-press" style={{ width: "calc(100% - 52px)", maxWidth: "360px", display: "grid", gridTemplateColumns: "clamp(104px, 35vw, 138px) 1fr", borderRadius: "26px", overflow: "hidden", background: "var(--bg-card)", border: "1px solid var(--border-subtle)", boxShadow: "var(--shadow-soft)" }}>
-              <button aria-label={"Ver " + product.name} onClick={function () { setDetail(product); }} style={{ height: "172px", background: fondoFoto, padding: "10px" }}>
+              <button aria-label={"Ver " + product.name} onClick={function () { setDetail(product); }} style={{ height: "172px", ...fondoFoto(product), padding: "10px" }}>
                 <SmartImg src={parseImageUrls(product.image_url)[0]} alt={product.name} fit="contain" eager={index < 2} fallback={<span style={{ color: "var(--tinta-verde)" }}><Icono e="🛒" size={34} strokeWidth={1.8} /></span>} />
               </button>
               <div style={{ padding: "14px 14px 14px 12px", display: "flex", flexDirection: "column", minWidth: 0 }}>
@@ -326,7 +332,7 @@ export default function SuperCatalog(props: Props) {
           })}
         </div>
       </section>}
-      {props.wallet && <div style={{ margin: "0 -16px" }}>{props.wallet}</div>}
+      {!buscando && props.wallet && <div style={{ margin: "0 -16px" }}>{props.wallet}</div>}
 
       {!loading && !error && <nav data-section-access-nav aria-label="Categorías de Changui Súper" style={{ position: "sticky", top: props.stickyTop, zIndex: 45, display: "flex", overflowX: "auto", gap: "8px", margin: "8px -16px 0", padding: "10px 16px", background: "var(--bg-nav)", backdropFilter: "blur(18px)", WebkitBackdropFilter: "blur(18px)", borderBottom: "1px solid var(--border-subtle)" }}>
         {categories.map(function (item) {

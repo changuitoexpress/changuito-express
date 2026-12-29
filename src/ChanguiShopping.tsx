@@ -61,7 +61,7 @@ export function ProductImageCarousel(props: { urls: string[]; alt: string; vacio
   }
   const btn = { position:'absolute' as const, top:'50%', transform:'translateY(-50%)', width:'44px', height:'44px', borderRadius:'50%', border:'none', background:'rgba(0,0,0,0.58)', color:'white', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' };
   return (
-    <div style={{ position:'relative', height:'250px', borderRadius:'18px', background:'#F5F5F5', marginBottom:'16px', overflow:'hidden' }}>
+    <div style={{ position:'relative', height:'250px', borderRadius:'18px', background:'#ffffff', marginBottom:'16px', overflow:'hidden' }}>
       <img src={urls[actual]} alt={props.alt + ' - foto ' + (actual + 1)} style={{ width:'100%', height:'100%', objectFit:'contain' }} />
       {urls.length > 1 && (
         <>

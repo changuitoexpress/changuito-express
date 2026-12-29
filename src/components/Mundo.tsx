@@ -12,7 +12,7 @@ export type NombreMundo = "carton" | "toldo" | "guia" | "camino" | "casas" | "ca
 const PIEZA: Record<NombreMundo, PiezaArte> = { carton: "cajas", toldo: "puesto", guia: "guia", camino: "auto", casas: "casas", cartera: "monedero" };
 
 export function Mundo(props: { mundo: NombreMundo; children: React.ReactNode }) {
-  return <div className={"mu mu-" + props.mundo + " ce-pantalla"}>{props.children}</div>;
+  return <div className={"mu mu-" + props.mundo + " ce-pantalla ce-columna"}>{props.children}</div>;
 }
 
 export function Cabecera(props: { mundo: NombreMundo; titulo: string; texto: string; onVolver: () => void; tema: React.ReactNode; accion?: React.ReactNode }) {

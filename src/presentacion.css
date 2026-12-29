@@ -33,6 +33,8 @@
   --ce-display: "Archivo Changuito", "Arial Black", system-ui, sans-serif;
   --ce-cielo: linear-gradient(180deg, #0B4FA8 0%, #1E7ACB 42%, #62B6EA 78%, #D3F0FB 100%);
   --ce-ciudad: url("/arte/lomas-dia.webp");
+  --ce-ciudad-ancha: url("/arte/lomas-ancha-dia.webp");
+  --ce-suelo: #1C2326;
   --ce-cta: #14784A;
   --ce-cta-tinta: #ffffff;
 }
@@ -40,6 +42,8 @@
   --ce-hondo: #0B3D28;
   --ce-cielo: linear-gradient(180deg, #061539 0%, #0E2A6B 58%, #3B3C9A 100%);
   --ce-ciudad: url("/arte/lomas-noche.webp");
+  --ce-ciudad-ancha: url("/arte/lomas-ancha-noche.webp");
+  --ce-suelo: #05060F;
   --ce-loma: #14784A;
   --ce-loma-2: #07281A;
   --ce-camino: #050807;
@@ -110,6 +114,17 @@
 .ce-via::after { content: ""; position: absolute; top: 11px; left: 0; width: calc(100% + 72px); height: 4px; background: repeating-linear-gradient(90deg, var(--ce-sol) 0 34px, transparent 34px 72px); animation: ce-camino .42s linear 3; }
 .ce-via.ce-sin-fin::after { animation-iteration-count: infinite; }
 @keyframes ce-camino { from { transform: none; } to { transform: translateX(-72px); } }
+
+/* ── Computadora: la app va al centro y Lomas a los lados ──
+   La imagen solo se descarga en pantallas anchas. Un navegador sin :has() se
+   queda con el fondo liso de siempre. */
+@media (min-width: 760px) {
+  body:has(.ce-columna)::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--ce-ciudad-ancha) 50% 100% / max(1500px, 100%) auto no-repeat, linear-gradient(0deg, var(--ce-suelo) 30px, transparent 0), var(--ce-cielo); }
+  body:has(.ce-columna) { background: transparent; }
+  html:has(.ce-columna) { background: var(--ce-suelo); }
+  .ce-columna { box-shadow: 0 0 0 1px rgba(8,15,30,.08), 0 0 60px rgba(8,15,30,.32); }
+  .ce-columna .ce-columna { box-shadow: none; }
+}
 
 /* ── Esqueletos brillantes en toda la app ── */
 .skeleton { background: linear-gradient(100deg, var(--shimmer-a) 30%, var(--shimmer-b) 50%, var(--shimmer-a) 70%); background-size: 250% 100%; animation: ce-shimmer 1.3s linear infinite; }

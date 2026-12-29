@@ -21,9 +21,10 @@
       try { var t = localStorage.getItem('changuito-theme'); document.documentElement.setAttribute('data-theme', t === 'dark' || t === 'light' ? t : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')); } catch (e) {}
     </script>
     <style>
+      body { margin: 0; }
       /* Apertura: el logotipo oficial avanza y se asienta. React sigue el mismo
          movimiento desde donde va (ver ChanguitoLoader). */
-      .ce-arranque { position: relative; min-height: 100vh; min-height: 100dvh; overflow: hidden; display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg, #0B4FA8 0%, #1E7ACB 38%, #62B6EA 68%, #D3F0FB 100%); isolation: isolate; }
+      .ce-arranque { position: relative; min-height: 100vh; min-height: 100dvh; overflow: hidden; display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg, transparent calc(50% + 140px), #1E9158 0, #0E5A37 100%), radial-gradient(58% 74px at 16% calc(50% + 140px), #14784A 99%, transparent), radial-gradient(52% 54px at 82% calc(50% + 140px), #14784A 99%, transparent), linear-gradient(180deg, #0B4FA8 0%, #1E7ACB 30%, #62B6EA 52%, #D3F0FB 68%); isolation: isolate; }
       .ce-arranque::before { content: ""; position: absolute; z-index: -1; width: 520px; height: 520px; left: 50%; top: 50%; margin: -260px 0 0 -260px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,246,225,.75), rgba(255,246,225,0)); }
       .ce-arranque .ce-moto { position: relative; width: 260px; height: 260px; animation: ce-arranca .7s cubic-bezier(.22,.8,.3,1) backwards; animation-delay: var(--ce-t, 0ms); }
       .ce-arranque .ce-moto::before { content: ""; position: absolute; left: 8%; right: 8%; bottom: 0; height: 11%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.42), transparent); }
@@ -33,7 +34,7 @@
       @keyframes ce-arranca { 0% { transform: translateX(-90vw) rotate(-5deg); } 65% { transform: translateX(4%) rotate(2.5deg); } 100% { transform: none; } }
       @keyframes ce-espera { 0%,100% { transform: none; } 30% { transform: translateY(-2.2%) rotate(-1.1deg); } 65% { transform: translateY(-.6%) rotate(.9deg); } }
       @keyframes ce-rueda { to { transform: translateX(-72px); } }
-      [data-theme="dark"] .ce-arranque { background: linear-gradient(180deg, #061539 0%, #0E2A6B 58%, #3B3C9A 100%); } [data-theme="dark"] .ce-arranque::before { background: radial-gradient(closest-side, rgba(120,150,255,.4), rgba(120,150,255,0)); }
+      [data-theme="dark"] .ce-arranque { background: linear-gradient(180deg, transparent calc(50% + 140px), #0E5A37 0, #07281A 100%), radial-gradient(58% 74px at 16% calc(50% + 140px), #0A4029 99%, transparent), radial-gradient(52% 54px at 82% calc(50% + 140px), #0A4029 99%, transparent), linear-gradient(180deg, #061539 0%, #0E2A6B 40%, #3B3C9A 68%); } [data-theme="dark"] .ce-arranque::before { background: radial-gradient(closest-side, rgba(120,150,255,.4), rgba(120,150,255,0)); }
       @media (prefers-reduced-motion: reduce) { .ce-arranque .ce-moto, .ce-arranque img, .ce-arranque i::after { animation: none; } }
     </style>
     <script>

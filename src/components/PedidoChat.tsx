@@ -214,8 +214,8 @@ export default function PedidoChat(props: Props) {
   }
 
   return (
-    <div style={{ minHeight: "100dvh", background: "var(--bg-base)", color: "var(--text-primary)", fontFamily: "var(--ce-texto)", maxWidth: "480px", margin: "0 auto", display: "flex", flexDirection: "column" }}>
-      <header style={{ position: "sticky", top: 0, zIndex: 2, background: "#14784A", color: "#ffffff", padding: "calc(12px + env(safe-area-inset-top, 0px)) 16px 12px", display: "flex", alignItems: "center", gap: "12px" }}>
+    <div className="ce-columna" style={{ minHeight: "100dvh", background: "var(--bg-base)", color: "var(--text-primary)", fontFamily: "var(--ce-texto)", maxWidth: "480px", margin: "0 auto", display: "flex", flexDirection: "column" }}>
+      <header style={{ position: "sticky", top: 0, zIndex: 2, background: "var(--ce-hondo)", color: "#ffffff", padding: "calc(12px + env(safe-area-inset-top, 0px)) 16px 12px", display: "flex", alignItems: "center", gap: "12px" }}>
         <button type="button" onClick={props.onBack} aria-label="Volver" style={{ width: 48, height: 48, flexShrink: 0, border: "2px solid rgba(255,255,255,.4)", borderRadius: 15, background: "transparent", color: "inherit", display: "grid", placeItems: "center", cursor: "pointer" }}>
           <ArrowLeft size={22} />
         </button>

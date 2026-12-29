@@ -814,7 +814,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
 
   return (
     <div
-      className="theme-transition ce-pantalla"
+      className="theme-transition ce-pantalla ce-columna"
       data-theme={isDark ? "dark" : undefined}
       style={{
         minHeight: "100vh",

@@ -15,8 +15,12 @@ Solo presentación. No cambia pedidos, pagos, precios, cuentas, base de datos, f
 | Encabezados de sección | dibujos planos en SVG | piezas 3D: tienda, casas, cajas, puesto, guía, auto, monedero | `public/arte`, `Changuito.tsx` (`Arte`), `Mundo.tsx` |
 | Anuncios de Restaurantes | siempre el logotipo | cada anuncio con su pieza: logotipo, chef, maqueta de Lomas, puesto | `src/Dashboard.tsx` (`Banner`) |
 | Nombres de pasillos del Súper | se cortaban con «…» | se leen completos | `src/components/SuperCatalog.tsx` |
+| Buscar en el Súper | los resultados quedaban debajo de la portada y el monedero | al escribir, los resultados salen primero | `src/components/SuperCatalog.tsx` (`buscando`) |
+| Fotos de productos | marco gris alrededor de la foto | fondo blanco, sin marco, en claro y oscuro | `SuperCatalog.tsx` (`fondoFoto`), `src/ChanguiShopping.tsx` |
+| Computadora | la app al centro con franjas vacías | la ciudad de Lomas a los lados, de día o de noche | `src/presentacion.css` (`.ce-columna`), `public/arte/lomas-ancha-*` |
+| Panel del negocio | letra del sistema, textos de 9 a 13 px, emojis | encabezado verde, letra de la app, textos de 14 px o más, íconos propios | `src/DashboardNegocio.tsx` |
 
-Único texto modificado: el anuncio «LOMAS 1 ● 2 ● 3 ● LA VISTA» dice «Lomas 1, 2, 3 y La Vista». En teléfono, la entrada ya no repite «Lomas de Angelópolis» arriba del título.
+Textos modificados: en la portada del Súper dice «Elige y te lo llevamos a tu puerta.» para no encimarse con el dibujo. En el panel del negocio, los estados salen con mayúscula («En camino») y «Contactar a Changuito». El anuncio «LOMAS 1 ● 2 ● 3 ● LA VISTA» dice «Lomas 1, 2, 3 y La Vista». En teléfono, la entrada ya no repite «Lomas de Angelópolis» arriba del título.
 
 ## Reglas para seguir trabajando
 
@@ -25,6 +29,7 @@ Solo presentación. No cambia pedidos, pagos, precios, cuentas, base de datos, f
 - **Lilita One** sigue en `public/fonts` porque siete negocios la usan. No la borres.
 - **Changuito:** siempre como imagen oficial; nunca se dibuja en código.
 - **Pieza 3D nueva:** WebP transparente de 480 px de ancho en `public/arte`, y su nombre y alto en `PiezaArte` y `MEDIDAS_ARTE` (`Changuito.tsx`).
+- **Pantalla nueva de 480 px:** ponle la clase `ce-columna` a su contenedor para que en computadora salga la ciudad a los lados. La imagen solo se descarga desde 760 px de ancho.
 - **Títulos:** clase `ce-display`. La fuente incluye español completo; un símbolo raro sale con otra letra.
 - **Caché:** `public/sw.js` pasó a `changuito-v5`. Si cambias un archivo de la lista `PRECACHE`, sube el número.
 
@@ -33,8 +38,11 @@ Solo presentación. No cambia pedidos, pagos, precios, cuentas, base de datos, f
 - Tipos y compilación sin errores.
 - 74 de 75 pruebas pasan (72 directas y 2 de navegador con su servidor levantado). La que falta, `changuiAssistant.browser.test.js`, espera un menú «Accesos rápidos» que ya no existe en la app y falla igual en `main`.
 - Las pruebas de navegador necesitan Chromium en `/repl/tools/bin/chromium` y la app en `127.0.0.1:5173`.
-- Vista en 320, 360, 390 y 1366 px, en claro y oscuro, con sesión de invitado simulada, catálogo real en solo lectura y toda escritura bloqueada.
+- Pedido completo simulado en la app original y en esta, sin mandar nada: uno del Súper, un mandadito y uno de dos negocios. Lo que se guarda y el mensaje de WhatsApp salen idénticos.
+- Vista en 320, 360, 390, 430, 820, 1024, 1366 y 1920 px, en claro y oscuro, con sesión de invitado simulada, catálogo real en solo lectura y toda escritura bloqueada.
 - Contraste revisado en las seis secciones, sin desborde horizontal.
 - Primera carga: de 220 a 292 KB.
 
-Falta probar en un teléfono real y hacer un pedido de prueba completo antes de publicar.
+Falta probar en un teléfono real y hacer un pedido de prueba verdadero antes de publicar.
+
+Pendiente: el panel del repartidor (`src/RepasDashboard.tsx`) tomó los colores nuevos, pero conserva su acomodo, su letra y sus emojis de antes.

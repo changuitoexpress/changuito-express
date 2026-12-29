@@ -3851,6 +3851,7 @@ export default function Dashboard(props: DashboardProps) {
 
   return (
     <div
+      className="ce-columna"
       data-seccion={tabActiva}
       style={{
         minHeight: "100vh",
