@@ -13,12 +13,20 @@ export function Changuito(props: { size: number; sinFin?: boolean; quieto?: bool
   );
 }
 
-// Fondo de la portada: sol, lomas y camino. El contenido va encima.
-export function Escena(props: { children: React.ReactNode; className?: string; sinFin?: boolean; style?: React.CSSProperties }) {
+// Piezas 3D propias de la marca (las mismas de la página web), en public/arte.
+export type PiezaArte = "super" | "cajas" | "puesto" | "guia" | "auto" | "casas" | "monedero" | "maqueta" | "chef" | "clienta";
+const MEDIDAS_ARTE: Record<PiezaArte, number> = { super: 349, cajas: 340, puesto: 368, guia: 528, auto: 233, casas: 318, monedero: 374, maqueta: 487, chef: 762, clienta: 762 };
+export function Arte(props: { pieza: PiezaArte; className?: string; style?: React.CSSProperties }) {
+  return <img className={"ce-arte" + (props.className ? " " + props.className : "")} src={"/arte/" + props.pieza + ".webp"} width={480} height={MEDIDAS_ARTE[props.pieza]} alt="" aria-hidden="true" decoding="async" style={props.style} />;
+}
+
+// Fondo de la portada. Con `cielo`, la entrada de Lomas en 3D (de día o de
+// noche según el tema); sin él, el color de la sección. El contenido va encima.
+export function Escena(props: { children: React.ReactNode; className?: string; cielo?: boolean; sinFin?: boolean; style?: React.CSSProperties }) {
   return (
-    <div className={"ce-escena " + (props.className ?? "")} style={props.style}>
-      <span className="ce-sol" aria-hidden="true" />
-      <span className="ce-lomas" aria-hidden="true" />
+    <div className={"ce-escena " + (props.cielo ? "ce-cielo " : "") + (props.className ?? "")} style={props.style}>
+      <span className={props.cielo ? "ce-ciudad" : "ce-sol"} aria-hidden="true" />
+      {!props.cielo && <span className="ce-lomas" aria-hidden="true" />}
       <span className={"ce-via" + (props.sinFin ? " ce-sin-fin" : "")} aria-hidden="true" />
       {props.children}
     </div>
@@ -26,16 +34,17 @@ export function Escena(props: { children: React.ReactNode; className?: string; s
 }
 
 // Portada de una sección (Súper, Mandaditos).
-export function Portada(props: { etiqueta: string; titulo: string; texto: string; como?: "h1" | "h2" }) {
+export function Portada(props: { etiqueta: string; titulo: string; texto: string; pieza: PiezaArte; como?: "h1" | "h2" }) {
   const Titulo = props.como ?? "h2";
   return (
-    <Escena style={{ padding: "14px 20px 58px", minHeight: "232px", borderRadius: "0 0 32px 32px" }}>
+    <Escena style={{ padding: "14px 20px 58px", minHeight: "262px", borderRadius: "0 0 32px 32px" }}>
       <div style={{ position: "relative", zIndex: 1, width: "56%" }}>
         <p style={{ margin: 0, fontSize: "14px", fontWeight: 800, color: "var(--ce-etiqueta, #FFF6E1)" }}>{props.etiqueta}</p>
         <Titulo className="ce-display" style={{ margin: "6px 0 8px", fontSize: "clamp(34px, 10.6vw, 44px)", lineHeight: 0.95, overflowWrap: "normal" }}>{props.titulo}</Titulo>
         <p style={{ margin: 0, fontSize: "14px", lineHeight: 1.45, color: "var(--ce-crema)", opacity: 0.94 }}>{props.texto}</p>
       </div>
-      <Changuito size={186} style={{ position: "absolute", right: "-8px", bottom: "4px" }} />
+      <Arte pieza={props.pieza} style={{ position: "absolute", zIndex: -1, right: "-14px", bottom: "24px", width: "min(56%, 226px)" }} />
+      <Changuito size={98} style={{ position: "absolute", right: "44%", bottom: "2px" }} />
     </Escena>
   );
 }

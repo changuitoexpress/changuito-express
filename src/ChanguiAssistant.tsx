@@ -539,7 +539,7 @@ export default function ChanguiAssistant(props: Props) {
           display: "flex",
           alignItems: "center",
           gap: "12px",
-          background: "#FED711",
+          background: "#F6C62F",
           color: "#14231B",
           borderBottom: "1px solid var(--border-subtle)",
           flexShrink: 0,
@@ -553,7 +553,7 @@ export default function ChanguiAssistant(props: Props) {
             display: "grid",
             placeItems: "center",
             fontSize: "27px",
-            background: "#FED711",
+            background: "#F6C62F",
             boxShadow: "0 5px 15px rgba(224,165,38,.28)",
           }}
           aria-hidden="true"
@@ -652,7 +652,7 @@ export default function ChanguiAssistant(props: Props) {
                     width: "30px",
                     height: "30px",
                     borderRadius: "11px",
-                    background: "#FED711",
+                    background: "#F6C62F",
                     display: "grid",
                     placeItems: "center",
                     fontSize: "17px",

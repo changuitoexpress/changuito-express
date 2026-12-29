@@ -31,3 +31,7 @@ La marca usa verde, amarillo, rojo y azul, y el usuario quiere ver los cuatro ac
 - **Letra:** mínimo 14 px. Única excepción: los rótulos de la barra inferior, porque son seis en 320 px.
 - **WhatsApp:** los enlaces de contacto salen de `src/enlaceWhatsApp.ts`, siempre con la solicitud escrita. Los mensajes de pedido y pago no pasan por ahí.
 - **Encabezado del inicio:** al bajar se recoge el saludo (`SALUDO_QUE_SE_RECOGE`); `src/sectionScroll.ts` descuenta ese alto.
+
+## Paleta y arte de la web (rediseño posterior)
+
+Los `--color-*` ya no son los exactos del logotipo: el dueño pidió los tonos más suaves de la página web, con azul más oscuro. Títulos en Archivo cursiva 850, piezas 3D en `public/arte` y entrada de Lomas de día y de noche. Detalle y reglas en `docs/rediseno-visual.md`.

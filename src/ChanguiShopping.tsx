@@ -191,7 +191,7 @@ export default function ChanguiShopping(props: Props) {
               <p style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: "4px 10px", marginBottom: "12px" }}>
                 <span className="mu-precio" style={{ fontSize: "28px" }}>${detalle.precio.toLocaleString("es-MX")}</span>
                 {detalle.precio_original && detalle.precio_original > detalle.precio && <s style={{ fontSize: "17px", color: "var(--text-muted)" }}>${detalle.precio_original.toLocaleString("es-MX")}</s>}
-                {descuento(detalle) && <span style={{ padding: "3px 9px", borderRadius: "8px", background: "#D9000D", color: "#ffffff", fontSize: "14px", fontWeight: 800 }}>-{descuento(detalle)}%</span>}
+                {descuento(detalle) && <span style={{ padding: "3px 9px", borderRadius: "8px", background: "#CF2128", color: "#ffffff", fontSize: "14px", fontWeight: 800 }}>-{descuento(detalle)}%</span>}
               </p>
               <button type="button" className="mu-boton wa ce-press" style={{ minHeight: "56px", fontSize: "17px" }} onClick={function () { abrirWhatsApp(detalle); }}><MessageCircle size={20} aria-hidden="true" /> Ordenar por WhatsApp</button>
             </div>

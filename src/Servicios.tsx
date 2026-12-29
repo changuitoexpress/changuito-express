@@ -97,7 +97,7 @@ export default function Servicios(props: ServiciosProps) {
   }
   function ficha(s: Servicio, tam: number) {
     return (
-      <span style={{ position: "relative", width: tam + "px", height: tam + "px", flexShrink: 0, display: "grid", placeItems: "center", overflow: "hidden", borderRadius: "18px", background: "#FED711", color: "#14231B" }}>
+      <span style={{ position: "relative", width: tam + "px", height: tam + "px", flexShrink: 0, display: "grid", placeItems: "center", overflow: "hidden", borderRadius: "18px", background: "#F6C62F", color: "#14231B" }}>
         {s.imagen_url ? <SmartImg src={s.imagen_url} alt="" fallback={<Icono e={EMOJI_SERV[s.categoria] ?? "🔧"} size={tam * 0.46} />} /> : <Icono e={EMOJI_SERV[s.categoria] ?? "🔧"} size={tam * 0.46} />}
       </span>
     );
@@ -128,7 +128,7 @@ export default function Servicios(props: ServiciosProps) {
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: "block", fontSize: "17px", lineHeight: 1.2, fontWeight: 800 }}>{s.nombre}</span>
                     <span className="mu-nota" style={{ display: "block", marginTop: "3px" }}>{s.categoria}{precios(s) ? " · " + precios(s) : ""}</span>
-                    {s.calificacion != null && <span style={{ display: "flex", alignItems: "center", gap: "4px", marginTop: "3px", fontSize: "14px", fontWeight: 750 }}><Star size={15} fill="#FED711" color="#8A6D00" strokeWidth={1.5} aria-hidden="true" />{Number(s.calificacion).toFixed(1)}</span>}
+                    {s.calificacion != null && <span style={{ display: "flex", alignItems: "center", gap: "4px", marginTop: "3px", fontSize: "14px", fontWeight: 750 }}><Star size={15} fill="#F6C62F" color="#8A6D00" strokeWidth={1.5} aria-hidden="true" />{Number(s.calificacion).toFixed(1)}</span>}
                   </span>
                 </button>
                 {acciones(s)}

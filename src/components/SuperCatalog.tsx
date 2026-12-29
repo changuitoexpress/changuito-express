@@ -64,7 +64,7 @@ function SeccionCarrusel(props: { titulo: string; cantidad: number; onVerTodo: (
     <section ref={seccionRef} aria-label={props.titulo} aria-roledescription="carrusel" style={{ marginBottom: "26px" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", marginBottom: "10px" }}>
         <div style={{ minWidth: 0 }}>
-          <h3 className="ce-display" style={{ fontSize: "23px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{props.titulo}</h3>
+          <h3 className="ce-display" style={{ fontSize: "clamp(18px, 5.4vw, 22px)" }}>{props.titulo}</h3>
           <p style={{ fontSize: "14px", color: "var(--text-muted)", marginTop: "2px" }}>{props.cantidad} {props.cantidad === 1 ? "producto" : "productos"}</p>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "6px", flexShrink: 0 }}>
@@ -272,7 +272,7 @@ export default function SuperCatalog(props: Props) {
     return <article key={product.id} className="ce-card-press" style={{ ...(ancho ? { width: ancho } : {}), background: "var(--bg-card)", borderRadius: "24px", overflow: "hidden", border: "1px solid var(--border-subtle)", boxShadow: "var(--shadow-soft)", display: "flex", flexDirection: "column" }}>
       <button aria-label={"Ver " + product.name} onClick={function () { setDetail(product); }} style={{ width: "100%", textAlign: "left", color: "var(--text-primary)" }}>
         <div style={{ position: "relative", aspectRatio: "1 / 1", background: fondoFoto, display: "grid", placeItems: "center", fontSize: "46px", padding: photos.length > 0 ? "8px" : 0 }}>
-          {photos.length > 0 ? <SmartImg src={photos[0]} alt={product.name} fit="contain" fallback={<span aria-label="Sin fotografía" role="img" style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "#07792C", background: "#FED711" }}><Icono e="🛒" size={52} strokeWidth={1.7} /></span>} /> : <span aria-label="Sin fotografía" role="img" style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "#07792C", background: "#FED711" }}><Icono e="🛒" size={52} strokeWidth={1.7} /></span>}
+          {photos.length > 0 ? <SmartImg src={photos[0]} alt={product.name} fit="contain" fallback={<span aria-label="Sin fotografía" role="img" style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "#14784A", background: "#F6C62F" }}><Icono e="🛒" size={52} strokeWidth={1.7} /></span>} /> : <span aria-label="Sin fotografía" role="img" style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "#14784A", background: "#F6C62F" }}><Icono e="🛒" size={52} strokeWidth={1.7} /></span>}
         </div>
         <h3 style={{ padding: "12px 12px 0", fontSize: "14px", lineHeight: 1.35, fontWeight: 700, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", minHeight: "calc(14px * 1.35 * 2 + 12px)" }}>{product.name}</h3>
         {closed && <p style={{ padding: "4px 12px 0", fontSize: "14px", color: "var(--text-secondary)" }}>Cerrado por ahora</p>}
@@ -280,7 +280,7 @@ export default function SuperCatalog(props: Props) {
       <div style={{ marginTop: "auto", display: "flex", gap: "6px", justifyContent: "space-between", alignItems: "center", padding: "10px 12px 12px" }}>
         {priced ? <strong className="ce-price" style={{ fontSize: "17px", fontWeight: 900 }}>{money(Number(product.price))}</strong> :
           <span style={{ fontSize: "14px", fontWeight: 800, color: "var(--text-secondary)", lineHeight: 1.3 }}>{PRECIO_POR_CONFIRMAR}</span>}
-        {priced && <button className="ce-press" disabled={adding || closed} aria-label={"Agregar " + product.name + " al carrito"} onClick={function () { void add(product); }} style={{ width: "44px", height: "44px", flexShrink: 0, borderRadius: "50%", display: "grid", placeItems: "center", cursor: closed || adding ? "not-allowed" : "pointer", background: closed ? "var(--border-medium)" : "var(--ce-verde)", color: closed ? "var(--text-secondary)" : "#fff", boxShadow: closed ? "none" : "0 6px 14px rgba(3,157,54,.28)" }}><Plus size={20} /></button>}
+        {priced && <button className="ce-press" disabled={adding || closed} aria-label={"Agregar " + product.name + " al carrito"} onClick={function () { void add(product); }} style={{ width: "44px", height: "44px", flexShrink: 0, borderRadius: "50%", display: "grid", placeItems: "center", cursor: closed || adding ? "not-allowed" : "pointer", background: closed ? "var(--border-medium)" : "var(--ce-verde)", color: closed ? "var(--text-secondary)" : "#fff", boxShadow: closed ? "none" : "0 6px 14px rgba(20,120,74,.28)" }}><Plus size={20} /></button>}
       </div>
     </article>;
   }
@@ -288,13 +288,13 @@ export default function SuperCatalog(props: Props) {
   return (
     <section aria-label="Catálogo de Changui Súper" style={{ padding: "18px 16px 45px" }}>
       <div style={{ margin: "-20px -16px 0" }}>
-        <Portada como="h1" etiqueta="Tu súper, sin vueltas" titulo="Changui Súper" texto="Elige tus productos aquí. Nosotros te los acercamos." />
+        <Portada como="h1" pieza="super" etiqueta="Tu súper, sin vueltas" titulo="Changui Súper" texto="Elige tus productos aquí. Nosotros te los acercamos." />
       </div>
 
       {mostrarEscaparate && <section aria-roledescription="carrusel" aria-label="Destacados del Súper" style={{ marginTop: "24px" }}>
         <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: "12px", marginBottom: "12px" }}>
           <div>
-            <h2 className="ce-display" style={{ fontSize: "27px" }}>Destacados del Súper</h2>
+            <h2 className="ce-display" style={{ fontSize: "clamp(19px, 6vw, 25px)" }}>Destacados del Súper</h2>
             <p style={{ fontSize: "14px", color: "var(--text-secondary)", marginTop: "3px" }}>Uno de cada pasillo</p>
           </div>
           <div style={{ display: "flex", gap: "8px" }}>
@@ -314,7 +314,7 @@ export default function SuperCatalog(props: Props) {
                 <h3 style={{ fontSize: "16px", lineHeight: 1.3, marginTop: "4px", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{product.name}</h3>
                 <div style={{ marginTop: "auto", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
                   <strong className="ce-price" style={{ fontSize: "20px", fontWeight: 900 }}>{money(Number(product.price))}</strong>
-                  <button className="ce-press" disabled={adding || closed} aria-label={"Agregar " + product.name + " al carrito"} onClick={function () { void add(product); }} style={{ width: "48px", height: "48px", flexShrink: 0, borderRadius: "50%", display: "grid", placeItems: "center", background: closed ? "var(--border-medium)" : "var(--ce-verde)", color: closed ? "var(--text-secondary)" : "#fff", boxShadow: closed ? "none" : "0 8px 16px rgba(3,157,54,.32)", cursor: closed || adding ? "not-allowed" : "pointer" }}><Plus size={20} /></button>
+                  <button className="ce-press" disabled={adding || closed} aria-label={"Agregar " + product.name + " al carrito"} onClick={function () { void add(product); }} style={{ width: "48px", height: "48px", flexShrink: 0, borderRadius: "50%", display: "grid", placeItems: "center", background: closed ? "var(--border-medium)" : "var(--ce-verde)", color: closed ? "var(--text-secondary)" : "#fff", boxShadow: closed ? "none" : "0 8px 16px rgba(20,120,74,.32)", cursor: closed || adding ? "not-allowed" : "pointer" }}><Plus size={20} /></button>
                 </div>
               </div>
             </article>;
@@ -335,7 +335,7 @@ export default function SuperCatalog(props: Props) {
             setCategory(item);
             requestAnimationFrame(function () { scrollToSectionHeading("super-products-heading"); });
           }} style={{ minHeight: "44px", padding: "0 16px", whiteSpace: "nowrap", borderRadius: "999px", border: "1px solid " + (activo ? "var(--ce-verde)" : "var(--border-subtle)"),
-            background: activo ? "var(--ce-verde)" : "var(--bg-card)", color: activo ? "#fff" : "var(--text-primary)", fontWeight: activo ? 800 : 650, fontSize: "14px", boxShadow: activo ? "0 6px 14px rgba(3,157,54,.25)" : "none" }}>{item}</button>;
+            background: activo ? "var(--ce-verde)" : "var(--bg-card)", color: activo ? "#fff" : "var(--text-primary)", fontWeight: activo ? 800 : 650, fontSize: "14px", boxShadow: activo ? "0 6px 14px rgba(20,120,74,.25)" : "none" }}>{item}</button>;
         })}
       </nav>}
       <h2 id="super-products-heading" className="ce-display" style={{ fontSize: "30px", margin: "22px 0 5px" }}>{category === "Todos" ? (vistaSecciones ? "Todo el Súper por pasillo" : "Todos los productos") : category}</h2>

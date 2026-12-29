@@ -21,7 +21,7 @@ export default function ChanguitoLoader(props: { label?: string; fullScreen?: bo
       <div className="ce-moto">
         <img src={LOGO_SRC} srcSet={LOGO_SRCSET} sizes="260px" width={260} height={260} alt="" aria-hidden="true" decoding="async" />
       </div>
-      {props.label && <p style={{ position: "absolute", top: "calc(50% + 176px)", color: "#FFF6E1", fontSize: "15px", fontWeight: 700, textAlign: "center", padding: "0 24px" }}>{props.label}</p>}
+      {props.label && <p style={{ position: "absolute", top: "calc(50% + 176px)", color: "var(--text-primary)", fontSize: "15px", fontWeight: 700, textAlign: "center", padding: "0 24px" }}>{props.label}</p>}
     </div>
   );
 }

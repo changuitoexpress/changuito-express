@@ -72,12 +72,12 @@ export interface MerchantBrand {
 }
 
 export const BRAND_DEFAULT: MerchantBrand = {
-  hero: "#07792C",
+  hero: "#14784A",
   heroInk: "#FFF6E1",
-  primary: "#07792C",
+  primary: "#14784A",
   primaryInk: "#ffffff",
-  accent: "#FED711",
-  accent2: "#F90109",
+  accent: "#F6C62F",
+  accent2: "#D9232A",
   paper: null,
   card: null,
   ink: null,
@@ -85,22 +85,22 @@ export const BRAND_DEFAULT: MerchantBrand = {
   line: null,
   titulo: "#FFF6E1",
   dato: "#FFFFFF",
-  boton: "#FED711",
+  boton: "#F6C62F",
   botonInk: "#14231B",
   motivo: "changuito",
   logo: null,
   noche: false,
-  display: "'Lilita One', 'Arial Rounded MT Bold', sans-serif",
-  displayWeight: 400,
+  display: "'Archivo Changuito', 'Arial Black', sans-serif",
+  displayWeight: 850,
   displayCase: "none",
   archivo: null,
   marco: "propio",
   razon: 1,
   giro: null,
-  base: "#07792C",
+  base: "#14784A",
   ancho: 0.54,
-  ambiente: ambienteDe("estrellas", "#FED711", "#F90109", "#07792C", "#07792C", false),
-  vitrina: "#07792C",
+  ambiente: ambienteDe("estrellas", "#F6C62F", "#D9232A", "#14784A", "#14784A", false),
+  vitrina: "#14784A",
   hecha: true,
   custom: false,
 };
@@ -305,8 +305,8 @@ const GIROS: [RegExp, Giro, Motivo][] = [
   [/vino|licor/, "vino", "luces"], [/fruta|verdura/, "fruta", "hojas"], [/tienda|tiendita|super|abarrote|conveniencia/, "tienda", "mercado"],
 ];
 const PALETAS: [string, string, string, string, string][] = [
-  ["#07792C", "#FFFFFF", "#FED711", "#FED711", "#FFFFFF"], ["#D9000D", "#FFFFFF", "#FED711", "#FED711", "#FFFFFF"],
-  ["#FED711", "#14231B", "#07792C", "#D9000D", "#07792C"], ["#015AB4", "#FFFFFF", "#FED711", "#FED711", "#FFFFFF"],
+  ["#14784A", "#FFFFFF", "#F6C62F", "#F6C62F", "#FFFFFF"], ["#CF2128", "#FFFFFF", "#F6C62F", "#F6C62F", "#FFFFFF"],
+  ["#F6C62F", "#14231B", "#14784A", "#CF2128", "#14784A"], ["#0B4FA8", "#FFFFFF", "#F6C62F", "#F6C62F", "#FFFFFF"],
 ];
 const armadas: Record<string, MerchantBrand> = {};
 
