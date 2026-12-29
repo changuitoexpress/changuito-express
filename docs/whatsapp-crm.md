@@ -204,6 +204,16 @@ Recorrido para el cliente (todo por WhatsApp, sin cuenta en la app):
 
 Reglas de seguridad del bot:
 
+- El catálogo del bot sigue las reglas de la app, copiadas en
+  `server/whatsapp/reglasCatalogo.js`: solo negocios abiertos (`horarioNegocio.ts`),
+  precios mayores a $0 (`priceGuard.ts`) y sin productos ocultos
+  (`productOptions.ts`). Una prueba compara la copia con los archivos `.ts`.
+  Se vuelve a revisar en el sí final.
+- Los productos con salsa incluida (Wings Army) piden las salsas antes de la
+  dirección; van en el nombre del producto: «2 × Alitas x6 (Buffalo, BBQ Clásica) ($240)».
+- Si Meta rechaza una respuesta del bot, el reintento del mismo evento manda el
+  mismo texto otra vez. Un envío sin confirmación (`unknown`) no se repite.
+
 - Nada se crea sin un "sí" explícito; las respuestas del modelo nunca llevan
   precios ni IDs.
 - Cada mensaje entrante se contesta una sola vez (nonce determinista por

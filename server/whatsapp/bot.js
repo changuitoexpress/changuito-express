@@ -9,13 +9,15 @@ import { getOrderTrackingStage } from "../../src/orderTracking.js";
 import { fail, uuid } from "./config.js";
 import { db, rpc } from "./store.js";
 import { sendToMeta, verifyTestSender } from "./meta.js";
+import { esProductoOculto, negocioAbierto, resumenSalsas, salsasPorUnidad, SALSAS_WINGS_ARMY, tienePrecioConfirmado } from "./reglasCatalogo.js";
 
 export const COSTO_ENVIO_BASE = 50;
 export const COSTO_NEGOCIO_EXTRA = 15;
 export const MAX_NEGOCIOS = 4;
 const HUMANO_PAUSA_MS = 12 * 60 * 60 * 1000;
 const HUMANO_RECIENTE_MS = 2 * 60 * 60 * 1000;
-const ETAPAS = ["armando", "direccion", "pago", "confirmar", "en_curso", "humano"];
+const ETAPAS = ["armando", "salsas", "direccion", "pago", "confirmar", "en_curso", "humano"];
+const MAX_CATALOGO = 2000;
 
 export function botEnabled() {
   return process.env.WHATSAPP_BOT_ENABLED === "true";
@@ -61,19 +63,54 @@ function dinero(n) {
   return "$" + (Number.isInteger(v) ? String(v) : v.toFixed(2));
 }
 
-export async function cargarCatalogo() {
+// Same rules as the app: only open businesses, confirmed prices (> 0) and
+// products that are not hidden. Ordered and paged past the in-app 600 limit.
+export async function cargarCatalogo(ahora = new Date()) {
   const [products, merchants] = await Promise.all([
-    db("products?select=id,merchant_id,name,price&is_available=eq.true&limit=600"),
-    db("merchants?select=id,name&limit=300"),
+    db("products?select=id,merchant_id,name,price&is_available=eq.true&order=id.asc&limit=" + MAX_CATALOGO),
+    db("merchants?select=*&limit=500"),
   ]);
-  const nombres = new Map((merchants ?? []).map(m => [String(m.id), m.name]));
-  return sanitizeCatalog((products ?? []).map(p => ({
-    id: String(p.id),
-    merchantId: String(p.merchant_id),
-    name: p.name,
-    price: Number(p.price),
-    merchantName: nombres.get(String(p.merchant_id)) ?? "Negocio local",
-  })));
+  const abiertos = new Map((merchants ?? []).filter(m => negocioAbierto(m, ahora)).map(m => [String(m.id), m.name]));
+  return sanitizeCatalog((products ?? [])
+    .filter(p => abiertos.has(String(p.merchant_id)) && tienePrecioConfirmado(p.price) && !esProductoOculto(p.id))
+    .map(p => ({
+      id: String(p.id),
+      merchantId: String(p.merchant_id),
+      name: p.name,
+      price: Number(p.price),
+      merchantName: abiertos.get(String(p.merchant_id)) || "Negocio local",
+    })), MAX_CATALOGO);
+}
+
+function salsasValidas(productId, quantity, salsas) {
+  const porUnidad = salsasPorUnidad(productId);
+  if (!porUnidad) return undefined;
+  if (!Array.isArray(salsas) || salsas.length !== porUnidad * quantity) return null;
+  return salsas.every(s => SALSAS_WINGS_ARMY.includes(s)) ? salsas : null;
+}
+function nombreConSalsas(linea) {
+  return linea.salsas ? linea.name + " (" + resumenSalsas(linea.salsas) + ")" : linea.name;
+}
+// Reads sauce names in order, e.g. "2 buffalo y una de mango".
+export function leerSalsas(texto) {
+  const n = normalizar(texto);
+  const claves = [["buffalo", "Buffalo"], ["bufalo", "Buffalo"], ["bbq", "BBQ Clásica"], ["barbecue", "BBQ Clásica"], ["mango", "Mango Habanero"]];
+  const numeros = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6 };
+  const palabras = n.split(" ");
+  const salsas = [];
+  palabras.forEach((p, i) => {
+    const clave = claves.find(([k]) => p === k || p.startsWith(k));
+    if (!clave) return;
+    let cuantas = 1;
+    for (const previa of [palabras[i - 1], palabras[i - 2]]) {
+      if (!previa) continue;
+      if (/^\d{1,2}$/.test(previa)) { cuantas = Number(previa); break; }
+      if (numeros[previa]) { cuantas = numeros[previa]; break; }
+      if (previa !== "de" && previa !== "salsa" && previa !== "salsas") break;
+    }
+    for (let k = 0; k < Math.min(cuantas, 40); k++) salsas.push(clave[1]);
+  });
+  return salsas;
 }
 
 // Prices always come from the current catalog, never from the model.
@@ -90,7 +127,8 @@ export function armarResumen(borrador, catalog) {
     }
     const g = grupos.get(product.merchantId);
     const subtotal = Math.round(product.price * quantity * 100) / 100;
-    g.lineas.push({ productId: product.id, name: product.name, quantity, price: product.price, subtotal });
+    const salsas = salsasValidas(product.id, quantity, item.salsas);
+    g.lineas.push({ productId: product.id, name: product.name, quantity, price: product.price, subtotal, salsas: salsas || undefined, faltanSalsas: salsas === null });
     g.subtotal = Math.round((g.subtotal + subtotal) * 100) / 100;
   }
   const lista = Array.from(grupos.values());
@@ -101,7 +139,8 @@ export function armarResumen(borrador, catalog) {
     subtotal: Math.round(subtotal * 100) / 100,
     envio,
     total: Math.round((subtotal + envio) * 100) / 100,
-    borrador: lista.flatMap(g => g.lineas.map(l => ({ productId: l.productId, quantity: l.quantity }))),
+    borrador: lista.flatMap(g => g.lineas.map(l => ({ productId: l.productId, quantity: l.quantity, ...(l.salsas ? { salsas: l.salsas } : {}) }))),
+    faltanSalsas: lista.flatMap(g => g.lineas.filter(l => l.faltanSalsas)),
   };
 }
 
@@ -109,7 +148,7 @@ export function textoResumen(resumen) {
   const partes = [];
   for (const g of resumen.grupos) {
     partes.push("*" + g.merchantName + "*");
-    for (const l of g.lineas) partes.push("• " + l.quantity + " × " + l.name + " — " + dinero(l.subtotal));
+    for (const l of g.lineas) partes.push("• " + l.quantity + " × " + nombreConSalsas(l) + " — " + dinero(l.subtotal));
   }
   partes.push("");
   partes.push("Productos: " + dinero(resumen.subtotal));
@@ -119,7 +158,7 @@ export function textoResumen(resumen) {
 }
 
 function detallePedido(grupo, envio, conversation) {
-  const lineas = grupo.lineas.map(l => l.quantity + " × " + l.name + " (" + dinero(l.subtotal) + ")");
+  const lineas = grupo.lineas.map(l => l.quantity + " × " + nombreConSalsas(l) + " (" + dinero(l.subtotal) + ")");
   if (envio > 0) lineas.push("Envío estimado: " + dinero(envio) + " (confírmalo según el fraccionamiento)");
   const nombre = conversation.contact?.display_name ? conversation.contact.display_name + " · " : "";
   lineas.push("Cliente por WhatsApp: " + nombre + "+" + conversation.contact?.phone);
@@ -201,6 +240,21 @@ function mensajeEstatus(pedido) {
   return "✅ Tu pedido" + negocio + " fue entregado. ¡Gracias por pedir con Changuito Express!";
 }
 
+function preguntaSalsas(linea) {
+  const n = salsasPorUnidad(linea.productId) * linea.quantity;
+  return "Para " + linea.quantity + " × " + linea.name + " elige " + (n === 1 ? "tu salsa" : n + " salsas") + ": " +
+    SALSAS_WINGS_ARMY.join(", ") + ". Por ejemplo: \"" + (n === 1 ? "Buffalo" : "1 Buffalo y " + (n - 1) + " Mango") + "\".";
+}
+// After the proposal is accepted: pick any required sauces, then address.
+function siguienteTrasSalsas(guardar, resumen) {
+  const linea = resumen.faltanSalsas[0];
+  if (linea) return { text: preguntaSalsas(linea), estado: { ...guardar, etapa: "salsas", borrador: resumen.borrador } };
+  return {
+    text: "Perfecto. ¿A qué dirección te lo llevamos? Escribe calle, número y fraccionamiento.",
+    estado: { ...guardar, etapa: "direccion", borrador: resumen.borrador },
+  };
+}
+
 const NOTA_CANAL = "El cliente escribe por WhatsApp. Debajo de tu respuesta se agrega automáticamente el resumen con precios reales; no lo repitas. Cuando la propuesta esté lista, el sistema le pide responder SÍ.";
 
 // Decides the reply for one inbound text. Pure with respect to Meta: it reads
@@ -213,24 +267,33 @@ async function decidir({ text, wamid, conversation, estado, consultar }) {
     if (pausa < HUMANO_PAUSA_MS) return null;
     Object.assign(guardar, ESTADO_INICIAL); etapa = "armando";
   }
+  if (conversation.assigned_to) return null; // Alguien del equipo tomó la conversación.
+  if (pideHumano(text)) {
+    return { text: "Claro, te comunico con alguien del equipo. En un momento te escriben por aquí.", estado: { ...guardar, etapa: "humano" } };
+  }
   if (etapa === "en_curso") {
     const pedidos = await pedidosLigados(conversation.id);
     const activos = pedidos.filter(p => { const s = getOrderTrackingStage(p.estatus); return s >= 0 && s < 3; });
     if (activos.length) {
-      if (conversation.assigned_to) return null; // El repartidor ya atiende esta conversación.
       return { text: activos.map(mensajeEstatus).join("\n"), estado: guardar };
     }
     Object.assign(guardar, ESTADO_INICIAL); etapa = "armando";
-  }
-  if (conversation.assigned_to) return null; // Alguien del equipo tomó la conversación.
-
-  if (pideHumano(text)) {
-    return { text: "Claro, te comunico con alguien del equipo. En un momento te escriben por aquí.", estado: { ...guardar, etapa: "humano" } };
   }
   if (esCancelacion(text) && (etapa !== "armando" || guardar.borrador.length)) {
     return { text: "Listo, cancelé la propuesta. Cuando quieras pedir algo, escríbeme.", estado: { ...ESTADO_INICIAL } };
   }
 
+  if (etapa === "salsas") {
+    const catalog = await cargarCatalogo();
+    const resumen = armarResumen(guardar.borrador, catalog);
+    const linea = resumen.faltanSalsas[0];
+    if (!linea) return siguienteTrasSalsas(guardar, resumen);
+    const necesarias = salsasPorUnidad(linea.productId) * linea.quantity;
+    const elegidas = leerSalsas(text);
+    if (elegidas.length !== necesarias) return { text: preguntaSalsas(linea), estado: { ...guardar, borrador: resumen.borrador } };
+    const borrador = resumen.borrador.map(i => i.productId === linea.productId ? { ...i, salsas: elegidas } : i);
+    return siguienteTrasSalsas({ ...guardar, borrador }, armarResumen(borrador, catalog));
+  }
   if (etapa === "direccion") {
     const direccion = String(text).trim();
     if (direccion.length < 6 || direccion.length > 200) {
@@ -261,10 +324,11 @@ async function decidir({ text, wamid, conversation, estado, consultar }) {
     }
     if (resumen.faltantes.length || JSON.stringify(resumen.borrador) !== antes) {
       return {
-        text: "El catálogo cambió y actualicé tu propuesta:\n\n" + textoResumen(resumen) + "\n\n¿La confirmo así? Responde *SÍ*.",
+        text: "Algo cambió desde tu propuesta (un negocio cerró o un producto ya no está disponible). La actualicé:\n\n" + textoResumen(resumen) + "\n\n¿La confirmo así? Responde *SÍ*.",
         estado: { ...guardar, borrador: resumen.borrador },
       };
     }
+    if (resumen.faltanSalsas.length) return siguienteTrasSalsas(guardar, resumen);
     if (resumen.grupos.length > MAX_NEGOCIOS) {
       return { text: "Puedo juntar hasta " + MAX_NEGOCIOS + " negocios en un pedido. ¿Quitamos alguno?", estado: { ...guardar, etapa: "armando" } };
     }
@@ -276,7 +340,7 @@ async function decidir({ text, wamid, conversation, estado, consultar }) {
       total_pagar: Math.round((g.subtotal + (i === 0 ? resumen.envio : 0)) * 100) / 100,
       detalle: detallePedido(g, i === 0 ? resumen.envio : 0, conversation),
       // Same shape the app checkout stores, so God Mode and the business panel list the products.
-      items_detalle: g.lineas.map(l => ({ nombre: l.name, cantidad: l.quantity, importe: l.subtotal })),
+      items_detalle: g.lineas.map(l => ({ nombre: nombreConSalsas(l), cantidad: l.quantity, importe: l.subtotal })),
     }));
     return {
       crear: { p_conversation: conversation.id, p_wamid: wamid, p_pedidos: pedidos, p_direccion: guardar.direccion, p_forma_pago: guardar.forma_pago },
@@ -288,12 +352,7 @@ async function decidir({ text, wamid, conversation, estado, consultar }) {
   if (etapa === "armando" && esConfirmacion(text) && guardar.borrador.length) {
     const catalog = await cargarCatalogo();
     const resumen = armarResumen(guardar.borrador, catalog);
-    if (resumen.grupos.length) {
-      return {
-        text: "Perfecto. ¿A qué dirección te lo llevamos? Escribe calle, número y fraccionamiento.",
-        estado: { ...guardar, etapa: "direccion", borrador: resumen.borrador },
-      };
-    }
+    if (resumen.grupos.length) return siguienteTrasSalsas(guardar, resumen);
   }
 
   // Cualquier otro mensaje: ChanguiBot ajusta la propuesta con el catálogo real.
@@ -325,11 +384,14 @@ export async function responderConBot(config, inbound, deps = {}) {
   const text = String(inbound.body ?? "").trim();
   if (!text || !inbound.wa_message_id) return { skipped: "empty" };
   const nonce = nonceFrom("bot:" + inbound.wa_message_id);
-  const already = await db("whatsapp_mensajes?select=id&client_nonce=eq." + nonce + "&limit=1");
-  if (already?.length) return { skipped: "answered" };
+  const already = await db("whatsapp_mensajes?select=id,status,body&client_nonce=eq." + nonce + "&limit=1");
+  if (already?.length && already[0].status !== "failed") return { skipped: "answered" };
   const conversation = await leerConversacion(inbound.conversation_id);
   if (conversation.phone_number_id !== config.numberId) throw fail(403, "La conversación pertenece a otro canal.");
   if (!config.allowed.has(conversation.contact?.phone)) return { skipped: "not_allowed" };
+  // Meta rejected the earlier reply (for example after the order was created):
+  // send the same text again instead of deciding anew. "unknown" is never resent.
+  if (already?.length) return { sent: await enviarComoBot(config, conversation, nonce, already[0].body), resent: true };
   // If someone from the team wrote in this chat recently, let them handle it.
   const desde = encodeURIComponent(new Date(Date.now() - HUMANO_RECIENTE_MS).toISOString());
   const humano = await db("whatsapp_mensajes?select=id&conversation_id=eq." + conversation.id +
@@ -346,7 +408,7 @@ export async function responderConBot(config, inbound, deps = {}) {
     if (!created?.ok) throw fail(503, "No se pudo registrar el pedido de WhatsApp.");
   }
   const historial = [...estado.historial, { role: "user", text: text.slice(0, 700) }, { role: "bot", text: decision.text.slice(0, 700) }];
-  await guardarEstado(conversation.id, { ...decision.estado, historial: decision.estado.etapa === "armando" || decision.estado.etapa === "direccion" || decision.estado.etapa === "pago" || decision.estado.etapa === "confirmar" ? historial : [] });
+  await guardarEstado(conversation.id, { ...decision.estado, historial: decision.estado.etapa === "armando" || decision.estado.etapa === "salsas" || decision.estado.etapa === "direccion" || decision.estado.etapa === "pago" || decision.estado.etapa === "confirmar" ? historial : [] });
   const sent = await enviarComoBot(config, conversation, nonce, decision.text.slice(0, 4096));
   return { sent, etapa: decision.estado.etapa, created: Boolean(decision.crear) };
 }

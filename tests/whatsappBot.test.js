@@ -1,6 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { armarResumen, avisarEstatus, esConfirmacion, formaPagoDe, nonceFrom, pideHumano, responderConBot } from "../server/whatsapp/bot.js";
+import { armarResumen, avisarEstatus, esConfirmacion, formaPagoDe, leerSalsas, nonceFrom, pideHumano, responderConBot } from "../server/whatsapp/bot.js";
+import * as reglas from "../server/whatsapp/reglasCatalogo.js";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import ts from "typescript";
 import { uuid } from "../server/whatsapp/config.js";
 
 const ids = {
@@ -30,11 +36,12 @@ function harness(t, overrides = {}) {
     for (const [k, v] of Object.entries(previous)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
   });
   const state = {
-    sent: [], nonces: new Map(), estado: null, created: [], links: [], products: catalog.map(p => ({ ...p })),
+    sent: [], nonces: new Map(), failed: new Set(), estado: null, created: [], links: [], products: catalog.map(p => ({ ...p })),
     conversation: { id: ids.conversation, assigned_to: null, status: "abierta", phone_number_id: config.numberId,
       contact: { phone: "15555550123", display_name: "Vecina" } },
     pedido: { id: ids.pedido, estatus: "en_camino", negocio_nombre: "Los Cubiertos", repartidor_id: ids.courier },
     sender: "+1 555 555 0000",
+    merchants: [{ id: ids.neg1, name: "Los Cubiertos", is_open: true }, { id: ids.neg2, name: "Tortillería", is_open: true }],
   };
   const json = (x, status = 200) => new Response(JSON.stringify(x), { status, headers: { "Content-Type": "application/json" } });
   global.fetch = async function (input, options = {}) {
@@ -57,17 +64,18 @@ function harness(t, overrides = {}) {
     }
     if (path === "whatsapp_mensajes" && method === "GET") {
       const nonce = q.get("client_nonce").replace("eq.", "");
-      return json(state.nonces.has(nonce) ? [{ id: "m" }] : []);
+      return json(state.nonces.has(nonce) ? [{ id: "m", status: state.failed.has(nonce) ? "failed" : "sent", body: state.nonces.get(nonce) }] : []);
     }
     if (path === "whatsapp_conversaciones") return json([state.conversation]);
     if (path === "whatsapp_bot_estado" && method === "GET") return json(state.estado ? [state.estado] : []);
     if (path === "whatsapp_bot_estado" && method === "POST") { state.estado = body; return new Response(null, { status: 201 }); }
     if (path === "products") return json(state.products);
-    if (path === "merchants") return json([{ id: ids.neg1, name: "Los Cubiertos" }, { id: ids.neg2, name: "Tortillería" }]);
+    if (path === "merchants") return json(state.merchants);
     if (path === "rpc/whatsapp_bot_reserve_send") {
       if (state.windowClosed) return json({ code: "P0001", message: "La ventana de 24 horas terminó; se necesita una plantilla aprobada" }, 400);
-      const existing = state.nonces.has(body.p_nonce);
-      if (!existing) state.nonces.set(body.p_nonce, body.p_text);
+      const existing = state.nonces.has(body.p_nonce) && !state.failed.has(body.p_nonce);
+      state.failed.delete(body.p_nonce);
+      if (!state.nonces.has(body.p_nonce)) state.nonces.set(body.p_nonce, body.p_text);
       return json({ existing, message: { id: "70000000-0000-4000-8000-00000000000" + state.nonces.size } });
     }
     if (path === "rpc/whatsapp_finish_send") return json({ ok: true });
@@ -161,7 +169,7 @@ test("price changes before the final yes are shown again instead of ordering", a
   state.products = state.products.filter(p => p.id !== "p2");
   const r = await say("sí");
   assert.equal(state.created.length, 0);
-  assert.match(state.sent[0], /El catálogo cambió/);
+  assert.match(state.sent[0], /Algo cambió/);
   assert.equal(r.etapa, "confirmar");
 });
 
@@ -239,4 +247,114 @@ test("status notice goes once per stage and only for WhatsApp orders", async t =
   const closed = await avisarEstatus(config, ids.pedido);
   assert.equal(closed.sent, false);
   assert.match(closed.reason, /24 horas/);
+});
+
+const ALITAS = "ad29cc01-35ce-4c5f-8feb-17fc7279b5f7";
+const OCULTO = "67f3b70a-d916-4ff0-8300-3247a137b27c";
+
+test("catalog for the model leaves out closed businesses, unpriced and hidden products", async t => {
+  const { state, say } = harness(t);
+  state.merchants[1].is_open = false;
+  state.products.push({ id: "p0", merchant_id: ids.neg1, name: "Sin precio", price: 0 });
+  state.products.push({ id: OCULTO, merchant_id: ids.neg1, name: "Salsa suelta", price: 0 });
+  let seen = [];
+  await say("hola", async args => { seen = args.catalog.map(p => p.id); return { ok: true, result: { reply: "Hola", items: [] } }; });
+  assert.deepEqual(seen.sort(), ["p1", "p2"]);
+});
+
+test("a closed business before the final yes updates the proposal instead of ordering", async t => {
+  const { state, say } = harness(t);
+  state.estado = { conversation_id: ids.conversation, etapa: "confirmar", borrador: [{ productId: "p1", quantity: 1 }, { productId: "p3", quantity: 1 }],
+    historial: [], direccion: "Calle Encino 12", forma_pago: "efectivo", updated_at: new Date().toISOString() };
+  state.merchants[1].is_open = false;
+  await say("sí");
+  assert.equal(state.created.length, 0);
+  assert.match(state.sent[0], /negocio cerró/);
+  assert.doesNotMatch(state.sent[0], /Tortillas/);
+});
+
+test("sauces are asked before the address and travel with the order", async t => {
+  const { state, say } = harness(t);
+  state.products.push({ id: ALITAS, merchant_id: ids.neg1, name: "Alitas x6", price: 120 });
+  await say("2 órdenes de alitas", gemini([{ id: ALITAS, quantity: 2 }]));
+  let r = await say("sí");
+  assert.equal(r.etapa, "salsas");
+  assert.match(state.sent[1], /elige 2 salsas/);
+  r = await say("buffalo");
+  assert.equal(r.etapa, "salsas", "one sauce is not enough for two orders");
+  r = await say("una buffalo y una de mango");
+  assert.equal(r.etapa, "direccion");
+  await say("Calle Encino 12, Lomas");
+  await say("transferencia");
+  assert.match(state.sent.at(-1), /Alitas x6 \(Buffalo, Mango Habanero\)/);
+  await say("si");
+  const p = state.created[0].p_pedidos[0];
+  assert.equal(p.items_detalle[0].nombre, "Alitas x6 (Buffalo, Mango Habanero)");
+  assert.match(p.detalle, /^2 × Alitas x6 \(Buffalo, Mango Habanero\) \(\$240\)/);
+  assert.match(p.detalle, /Cliente por WhatsApp: Vecina · \+15555550123/);
+});
+
+test("sauce reader understands counts and names", () => {
+  assert.deepEqual(leerSalsas("2 buffalo y una de mango"), ["Buffalo", "Buffalo", "Mango Habanero"]);
+  assert.deepEqual(leerSalsas("BBQ"), ["BBQ Clásica"]);
+  assert.deepEqual(leerSalsas("la que sea"), []);
+});
+
+test("asking for a person works even while an order waits for a courier", async t => {
+  const { state, say } = harness(t);
+  state.estado = { conversation_id: ids.conversation, etapa: "en_curso", borrador: [], historial: [], updated_at: new Date().toISOString() };
+  state.links = [{ pedido_id: ids.pedido, conversation_id: ids.conversation }];
+  state.pedido.estatus = "pendiente";
+  const r = await say("quiero hablar con una persona", () => assert.fail("no model"));
+  assert.equal(r.etapa, "humano");
+  assert.match(state.sent[0], /alguien del equipo/);
+});
+
+test("a reply Meta rejected is sent again on retry with the same text", async t => {
+  const { state } = harness(t);
+  const inbound = { direction: "in", kind: "text", body: "sí", wa_message_id: "wamid.fail", conversation_id: ids.conversation };
+  const nonce = nonceFrom("bot:wamid.fail");
+  state.nonces.set(nonce, "¡Listo! Tu pedido quedó registrado por $130.");
+  state.failed.add(nonce);
+  const r = await responderConBot(config, inbound, { consultar: () => assert.fail("no model") });
+  assert.equal(r.resent, true);
+  assert.deepEqual(state.sent, ["¡Listo! Tu pedido quedó registrado por $130."]);
+  const again = await responderConBot(config, inbound, { consultar: () => assert.fail("no model") });
+  assert.equal(again.skipped, "answered");
+});
+
+// The server copy of the catalog rules must match the app's TypeScript sources.
+async function cargarTs(nombre) {
+  const fuente = readFileSync(new URL("../src/" + nombre, import.meta.url), "utf8");
+  const js = ts.transpileModule(fuente, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+  const dir = mkdtempSync(join(tmpdir(), "reglas-"));
+  const archivo = join(dir, nombre.replace(/\.ts$/, ".mjs"));
+  writeFileSync(archivo, js);
+  return import(pathToFileURL(archivo).href);
+}
+test("server catalog rules match src/horarioNegocio.ts, priceGuard.ts and productOptions.ts", async () => {
+  const horario = await cargarTs("horarioNegocio.ts");
+  const precio = await cargarTs("priceGuard.ts");
+  const opciones = await cargarTs("productOptions.ts");
+  const negocios = [
+    { is_open: true }, { is_open: false }, {},
+    { horario_apertura: "09:00", horario_cierre: "21:00" },
+    { horario_apertura: "18:00", horario_cierre: "02:00" },
+    { horario_semanal: [{ dia: 1, apertura: "08:00", cierre: "16:00" }, { dia: 5, apertura: "19:00", cierre: "03:00" }] },
+    { horario_semanal: [{ dia: 0, apertura: "10:00", cierre: "10:00" }] },
+  ];
+  for (let h = 0; h < 7 * 24 * 4; h++) {
+    const ahora = new Date(Date.UTC(2026, 11, 27, 6, 0) + h * 15 * 60 * 1000);
+    for (const n of negocios) assert.equal(reglas.negocioAbierto(n, ahora), horario.negocioAbierto(n, ahora), JSON.stringify(n) + " " + ahora.toISOString());
+  }
+  for (const v of [null, undefined, "", " ", "0", 0, -1, 1, "12.5", "abc", NaN, Infinity, {}, true]) {
+    assert.equal(reglas.tienePrecioConfirmado(v), precio.tienePrecioConfirmado(v), String(v));
+  }
+  assert.deepEqual(reglas.SALSAS_WINGS_ARMY, opciones.SALSAS_WINGS_ARMY);
+  const fuente = readFileSync(new URL("../src/productOptions.ts", import.meta.url), "utf8");
+  for (const id of new Set([ALITAS, OCULTO, "p1", ...(fuente.match(/[0-9a-f]{8}-[0-9a-f-]{27}/g) ?? [])])) {
+    assert.equal(reglas.salsasPorUnidad(id), opciones.salsasPorUnidad(id), id);
+    assert.equal(reglas.esProductoOculto(id), opciones.esProductoOculto(id), id);
+  }
+  assert.equal(reglas.resumenSalsas(["Buffalo", "BBQ Clásica", "Buffalo"]), opciones.resumenSalsas(["Buffalo", "BBQ Clásica", "Buffalo"]));
 });

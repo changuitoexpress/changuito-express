@@ -18,6 +18,13 @@ BEGIN
   IF (s->'message'->>'actor_id') IS NOT NULL THEN RAISE EXCEPTION 'bot actor not null'; END IF;
   PERFORM public.whatsapp_finish_send((s->'message'->>'id')::uuid,'sent','fixture-bot-out1:'||n,NULL,NULL);
   IF NOT (public.whatsapp_bot_reserve_send(c,n,'Hola')->>'existing')::boolean THEN RAISE EXCEPTION 'nonce not idempotent'; END IF;
+  -- A send that Meta rejected can be retried with the same nonce; one that may have arrived cannot.
+  s := public.whatsapp_bot_reserve_send(c,gen_random_uuid(),'Otro');
+  PERFORM public.whatsapp_finish_send((s->'message'->>'id')::uuid,'failed',NULL,'Meta rechazó',NULL);
+  s := public.whatsapp_bot_reserve_send(c,(s->'message'->>'client_nonce')::uuid,'Otro');
+  IF (s->>'existing')::boolean OR s->'message'->>'status'<>'sending' THEN RAISE EXCEPTION 'failed send not retried'; END IF;
+  PERFORM public.whatsapp_finish_send((s->'message'->>'id')::uuid,'unknown',NULL,'sin confirmación',NULL);
+  IF NOT (public.whatsapp_bot_reserve_send(c,(s->'message'->>'client_nonce')::uuid,'Otro')->>'existing')::boolean THEN RAISE EXCEPTION 'unknown send retried'; END IF;
   -- Orders: one per business, idempotent per confirming message.
   res := public.whatsapp_crear_pedidos(c,'fixture-bot-si1:'||n,jsonb_build_array(
     jsonb_build_object('negocio_id',neg1,'negocio_nombre','Los Cubiertos','subtotal',95,'costo_envio',50,'total_pagar',145,'detalle','1 × Taco','items_detalle',jsonb_build_array(jsonb_build_object('nombre','Taco','cantidad',1,'importe',95))),

@@ -58,9 +58,9 @@ async function readRequestBody(req) {
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
 }
 
-export function sanitizeCatalog(items) {
+export function sanitizeCatalog(items, max = MAX_CATALOG_ITEMS) {
   if (!Array.isArray(items)) return [];
-  return items.slice(0, MAX_CATALOG_ITEMS).flatMap(function (item) {
+  return items.slice(0, max).flatMap(function (item) {
     if (!item || typeof item !== "object") return [];
     const id = String(item.id ?? "").slice(0, 80);
     const name = String(item.name ?? "").trim().slice(0, 120);

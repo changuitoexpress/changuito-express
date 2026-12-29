@@ -1006,7 +1006,7 @@ ALTER TABLE public.pedidos ADD COLUMN IF NOT EXISTS items_detalle jsonb NOT NULL
 CREATE TABLE IF NOT EXISTS public.whatsapp_bot_estado (
   conversation_id uuid PRIMARY KEY REFERENCES public.whatsapp_conversaciones(id),
   etapa text NOT NULL DEFAULT 'armando'
-    CHECK (etapa IN ('armando','direccion','pago','confirmar','en_curso','humano')),
+    CHECK (etapa IN ('armando','salsas','direccion','pago','confirmar','en_curso','humano')),
   borrador jsonb NOT NULL DEFAULT '[]'::jsonb,
   historial jsonb NOT NULL DEFAULT '[]'::jsonb,
   direccion text,
@@ -1030,20 +1030,26 @@ GRANT ALL ON public.whatsapp_bot_estado,public.whatsapp_pedidos TO service_role;
 -- Bot messages have no human actor; same 24-hour window and send lock as the CRM.
 CREATE OR REPLACE FUNCTION public.whatsapp_bot_reserve_send(p_id uuid,p_nonce uuid,p_text text)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
-DECLARE c public.whatsapp_conversaciones; m public.whatsapp_mensajes;
+DECLARE c public.whatsapp_conversaciones; m public.whatsapp_mensajes; v_retry boolean := false;
 BEGIN
   SELECT * INTO c FROM public.whatsapp_conversaciones WHERE id=p_id FOR UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'Conversación no encontrada'; END IF;
-  SELECT * INTO m FROM public.whatsapp_mensajes WHERE client_nonce=p_nonce;
+  SELECT * INTO m FROM public.whatsapp_mensajes WHERE client_nonce=p_nonce FOR UPDATE;
   IF FOUND THEN
-    IF m.conversation_id<>p_id THEN RAISE EXCEPTION 'Identificador de envío utilizado para otro mensaje'; END IF;
-    RETURN jsonb_build_object('existing',true,'message',to_jsonb(m));
+    IF m.conversation_id<>p_id OR m.actor_id IS NOT NULL THEN RAISE EXCEPTION 'Identificador de envío utilizado para otro mensaje'; END IF;
+    -- Only a send that Meta rejected is retried; 'unknown' may have arrived.
+    IF m.status<>'failed' THEN RETURN jsonb_build_object('existing',true,'message',to_jsonb(m)); END IF;
+    v_retry := true;
   END IF;
   IF c.last_inbound_at IS NULL OR c.last_inbound_at < now()-interval '24 hours'
     THEN RAISE EXCEPTION 'La ventana de 24 horas terminó; se necesita una plantilla aprobada'; END IF;
   IF c.send_lock_until>now() THEN RAISE EXCEPTION 'Hay otro envío en curso'; END IF;
-  INSERT INTO public.whatsapp_mensajes(conversation_id,direction,kind,body,actor_id,client_nonce,status)
-    VALUES(p_id,'out','text',left(p_text,4096),NULL,p_nonce,'sending') RETURNING * INTO m;
+  IF v_retry THEN
+    UPDATE public.whatsapp_mensajes SET status='sending',error=NULL WHERE id=m.id RETURNING * INTO m;
+  ELSE
+    INSERT INTO public.whatsapp_mensajes(conversation_id,direction,kind,body,actor_id,client_nonce,status)
+      VALUES(p_id,'out','text',left(p_text,4096),NULL,p_nonce,'sending') RETURNING * INTO m;
+  END IF;
   UPDATE public.whatsapp_conversaciones SET send_lock=m.id,send_lock_until=now()+interval '2 minutes'
     WHERE id=p_id;
   RETURN jsonb_build_object('existing',false,'message',to_jsonb(m));
