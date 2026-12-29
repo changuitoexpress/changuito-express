@@ -61,7 +61,7 @@ export function ProductImageCarousel(props: { urls: string[]; alt: string; vacio
   }
   const btn = { position:'absolute' as const, top:'50%', transform:'translateY(-50%)', width:'44px', height:'44px', borderRadius:'50%', border:'none', background:'rgba(0,0,0,0.58)', color:'white', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' };
   return (
-    <div style={{ position:'relative', height:'250px', borderRadius:'18px', background:'#F5F5F5', marginBottom:'16px', overflow:'hidden' }}>
+    <div style={{ position:'relative', height:'250px', borderRadius:'18px', background:'#ffffff', marginBottom:'16px', overflow:'hidden' }}>
       <img src={urls[actual]} alt={props.alt + ' - foto ' + (actual + 1)} style={{ width:'100%', height:'100%', objectFit:'contain' }} />
       {urls.length > 1 && (
         <>
@@ -191,7 +191,7 @@ export default function ChanguiShopping(props: Props) {
               <p style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: "4px 10px", marginBottom: "12px" }}>
                 <span className="mu-precio" style={{ fontSize: "28px" }}>${detalle.precio.toLocaleString("es-MX")}</span>
                 {detalle.precio_original && detalle.precio_original > detalle.precio && <s style={{ fontSize: "17px", color: "var(--text-muted)" }}>${detalle.precio_original.toLocaleString("es-MX")}</s>}
-                {descuento(detalle) && <span style={{ padding: "3px 9px", borderRadius: "8px", background: "#D9000D", color: "#ffffff", fontSize: "14px", fontWeight: 800 }}>-{descuento(detalle)}%</span>}
+                {descuento(detalle) && <span style={{ padding: "3px 9px", borderRadius: "8px", background: "#CF2128", color: "#ffffff", fontSize: "14px", fontWeight: 800 }}>-{descuento(detalle)}%</span>}
               </p>
               <button type="button" className="mu-boton wa ce-press" style={{ minHeight: "56px", fontSize: "17px" }} onClick={function () { abrirWhatsApp(detalle); }}><MessageCircle size={20} aria-hidden="true" /> Ordenar por WhatsApp</button>
             </div>

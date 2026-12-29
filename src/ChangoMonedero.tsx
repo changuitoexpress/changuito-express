@@ -325,9 +325,9 @@ export default function ChangoMonedero(props: Props) {
         {!loadingCurrentUser && !loadErrorCurrentUser && tab === 'resumen' && (
           <div>
             {/* Tarjeta principal ChanguiMonedas */}
-            <section aria-label="Saldo" style={{ padding: '20px 22px 22px', borderRadius: '26px', background: '#07792C', color: '#ffffff', marginBottom: '14px' }}>
-              <p style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '15px', fontWeight: 700 }}><Wallet size={20} aria-hidden="true" color="#FED711" />ChangoPesos · <span style={{ marginLeft: "-3px" }}>Saldo disponible</span></p>
-              <p style={{ margin: '10px 0 8px', fontSize: '46px', fontWeight: 850, lineHeight: 1, fontVariantNumeric: 'tabular-nums', color: '#FED711' }}>${cashback.toFixed(2)}</p>
+            <section aria-label="Saldo" style={{ padding: '20px 22px 22px', borderRadius: '26px', background: '#14784A', color: '#ffffff', marginBottom: '14px' }}>
+              <p style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '15px', fontWeight: 700 }}><Wallet size={20} aria-hidden="true" color="#F6C62F" />ChangoPesos · <span style={{ marginLeft: "-3px" }}>Saldo disponible</span></p>
+              <p style={{ margin: '10px 0 8px', fontSize: '46px', fontWeight: 850, lineHeight: 1, fontVariantNumeric: 'tabular-nums', color: '#F6C62F' }}>${cashback.toFixed(2)}</p>
               <p style={{ fontSize: '15px', overflowWrap: 'anywhere' }}>{props.session.user.nombre ?? props.session.user.email?.split('@')[0]}</p>
             </section>
 
@@ -363,7 +363,7 @@ export default function ChangoMonedero(props: Props) {
                 </span>
               </div>
               <div style={{ height: '10px', borderRadius: '5px', background: 'var(--border-subtle)', overflow: 'hidden' }}>
-                <div style={{ height: '100%', width: Math.min(envioGratis.progressPercent, 100) + '%', borderRadius: '5px', background: envioGratis.available ? '#039D36' : '#FED711', transition: 'width 0.8s ease' }} />
+                <div style={{ height: '100%', width: Math.min(envioGratis.progressPercent, 100) + '%', borderRadius: '5px', background: envioGratis.available ? '#1E9158' : '#F6C62F', transition: 'width 0.8s ease' }} />
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '6px' }}>
                 <span style={{ fontSize: '14px', color: 'var(--text-muted)', fontWeight: 600 }}>{envioGratis.cycleCount}/10 pedidos</span>
@@ -387,7 +387,7 @@ export default function ChangoMonedero(props: Props) {
                     <div key={p.id} style={{ padding: '12px 14px', borderRadius: '14px', background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', marginBottom: '8px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                          <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: '#FED711', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: '#F6C62F', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                             <Package style={{ width: '16px', height: '16px', color: '#14231B' }} />
                           </div>
                           <div>
@@ -439,7 +439,7 @@ export default function ChangoMonedero(props: Props) {
                 <div key={p.id} style={{ padding: '14px 16px', borderRadius: '16px', background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', marginBottom: '8px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-                      <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: '#FED711', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: '#F6C62F', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                         <Package style={{ width: '18px', height: '18px', color: '#14231B' }} />
                       </div>
                       <div style={{ minWidth: 0 }}>
@@ -522,7 +522,7 @@ export default function ChangoMonedero(props: Props) {
             ].map(function(b) {
               return (
                 <div key={b.titulo} style={{ display: 'flex', gap: '14px', padding: '16px', borderRadius: '18px', background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', marginBottom: '12px' }}>
-                  <div style={{ width: '44px', height: '44px', borderRadius: '14px', background: '#FED711', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', flexShrink: 0 }}>
+                  <div style={{ width: '44px', height: '44px', borderRadius: '14px', background: '#F6C62F', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', flexShrink: 0 }}>
                     <Icono e={b.emoji} size={22} style={{ color: '#14231B' }} />
                   </div>
                   <div>
@@ -533,7 +533,7 @@ export default function ChangoMonedero(props: Props) {
               );
             })}
 
-            <div style={{ padding: '14px 16px', borderRadius: '16px', background: 'var(--color-yellow-dim)', border: '1px solid rgba(254,215,17,0.3)', textAlign: 'center' }}>
+            <div style={{ padding: '14px 16px', borderRadius: '16px', background: 'var(--color-yellow-dim)', border: '1px solid rgba(246,198,47,0.3)', textAlign: 'center' }}>
               <p style={{ fontSize: '14px', fontWeight: 700, color: 'var(--tinta-amarilla)', margin: '0 0 4px 0' }}><Icono e="🐒" size={14} style={{ marginRight: '5px', verticalAlign: '-2px' }} />Tip Changuito</p>
               <p style={{ fontSize: '14px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
                 Las ChanguiMonedas no caducan mientras tu cuenta esté activa. ¡Pide seguido y ahorra más!

@@ -67,7 +67,7 @@ import LogoMarca from "./components/LogoMarca";
 import { Aviso, BarraInferior } from "./components/Mundo";
 import SalsaPicker from "./components/SalsaPicker";
 import PedidoConfirmado from "./components/PedidoConfirmado";
-import { Changuito, Portada, useAparicion } from "./components/Changuito";
+import { Arte, Changuito, Portada, useAparicion, type PiezaArte } from "./components/Changuito";
 import { esProductoOculto, salsasPorUnidad, salsasFaltantes, resumenSalsas, lineaSalsasWhatsApp, recortarSalsas, SALSAS_WINGS_ARMY } from "./productOptions";
 import { tienePrecioConfirmado, esItemBloqueado, itemsBloqueados, PRECIO_POR_CONFIRMAR } from "./priceGuard";
 import SuperCatalog from "./components/SuperCatalog";
@@ -669,9 +669,9 @@ function SeccionH(props: {
 // ─── Banner rotativo ──────────────────────────────────────────────────────────
 function Banner() {
   const [slide, setSlide] = useState(0);
-  const slides = [
+  const slides: { bg: string; tinta: string; ic: string; t: string; s: string; pieza?: PiezaArte }[] = [
     {
-      bg: "#FED711",
+      bg: "#F6C62F",
       tinta: "#14231B",
       ic: "⭐",
       t: "Changuito Expréss App",
@@ -683,20 +683,23 @@ function Banner() {
       ic: "🚀",
       t: "¿Tienes un negocio?",
       s: "Únete a Changuito Express",
+      pieza: "chef",
     },
     {
-      bg: "#07792C",
+      bg: "#14784A",
       tinta: "#ffffff",
       ic: "📍",
-      t: "LOMAS 1 ● 2 ● 3 ● LA VISTA",
+      t: "Lomas 1, 2, 3 y La Vista",
       s: "Cobertura exclusiva limitada",
+      pieza: "maqueta",
     },
     {
-      bg: "#015AB4",
+      bg: "#0B4FA8",
       tinta: "#ffffff",
       ic: "💎",
       t: "Publica tus Productos",
       s: "En el Bazar Vecinal Exclusivo",
+      pieza: "puesto",
     },
   ];
   useEffect(function () {
@@ -718,7 +721,9 @@ function Banner() {
           <h3 className="ce-display" style={{ fontSize: "24px", margin: "0 0 6px 0" }}>{s.t}</h3>
           <p style={{ fontSize: "14px", lineHeight: 1.4, margin: 0 }}>{s.s.replace(/-/g, "\u2011")}</p>
         </div>
-        <Changuito size={148} style={{ position: "absolute", right: "-6px", bottom: "4px" }} />
+        {s.pieza
+          ? <Arte key={s.pieza} pieza={s.pieza} style={{ position: "absolute", right: s.pieza === "chef" ? "14px" : "-4px", bottom: s.pieza === "chef" ? "-46px" : "8px", width: s.pieza === "chef" ? "126px" : "156px" }} />
+          : <Changuito size={148} style={{ position: "absolute", right: "-6px", bottom: "4px" }} />}
         <div aria-hidden="true" style={{ position: "absolute", bottom: "16px", left: "20px", display: "flex", gap: "5px" }}>
           {slides.map(function (_, i) {
             return <span key={i} style={{ width: i === slide ? "20px" : "7px", height: "7px", borderRadius: "7px", background: s.tinta, opacity: i === slide ? 1 : 0.35 }} />;
@@ -1647,7 +1652,7 @@ function ModalCheckout(props: {
                     padding: "9px 16px",
                     borderRadius: "12px",
                     border: "none",
-                    background: "#D9000D",
+                    background: "#CF2128",
                     color: "#ffffff",
                     fontSize: "14px",
                     fontWeight: 900,
@@ -2454,8 +2459,8 @@ function ModalCheckout(props: {
                 style={{
                   padding: "11px 13px",
                   borderRadius: "12px",
-                  background: "rgba(3,157,54,0.1)",
-                  border: "1px solid rgba(3,157,54,0.35)",
+                  background: "rgba(20,120,74,0.1)",
+                  border: "1px solid rgba(20,120,74,0.35)",
                   color: textPrim,
                   fontSize: "14px",
                   lineHeight: 1.45,
@@ -2476,7 +2481,7 @@ function ModalCheckout(props: {
                     onChange={function (event) {
                       setAplicarEnvioGratis(event.target.checked);
                     }}
-                    style={{ width: "22px", height: "22px", flexShrink: 0, accentColor: "#07792C" }}
+                    style={{ width: "22px", height: "22px", flexShrink: 0, accentColor: "#14784A" }}
                   />
                   <span>
                     <strong style={{ color: "var(--tinta-verde)" }}>
@@ -3424,10 +3429,10 @@ export default function Dashboard(props: DashboardProps) {
       flexShrink: 0,
     };
     function estiloFichaCat(i: number): React.CSSProperties {
-      const c = [["#07792C", "#ffffff"], ["#FED711", "#14231B"], ["#D9000D", "#ffffff"], ["#015AB4", "#ffffff"]][i % 4];
+      const c = [["#14784A", "#ffffff"], ["#F6C62F", "#14231B"], ["#CF2128", "#ffffff"], ["#0B4FA8", "#ffffff"]][i % 4];
       return { width: "62px", height: "62px", borderRadius: "22px", display: "grid", placeItems: "center", background: c[0], color: c[1] };
     }
-    const estiloFichaBot: React.CSSProperties = { width: "62px", height: "62px", borderRadius: "50%", display: "grid", placeItems: "center", background: "#FED711", color: "#14231B" };
+    const estiloFichaBot: React.CSSProperties = { width: "62px", height: "62px", borderRadius: "50%", display: "grid", placeItems: "center", background: "#F6C62F", color: "#14231B" };
     const estiloScrollRow: React.CSSProperties = {
       display: "flex",
       overflowX: "auto",
@@ -3640,7 +3645,7 @@ export default function Dashboard(props: DashboardProps) {
         <div style={{ paddingBottom: "40px" }}>
           {/* Banner mandaditos */}
           <div style={{ marginBottom: "16px" }}>
-            <Portada etiqueta="Servicio Express" titulo="Mandaditos" texto="Pedidos a domicilio de tus tiendas favoritas" />
+            <Portada pieza="casas" etiqueta="Servicio Express" titulo="Mandaditos" texto="Pedidos a domicilio de tus tiendas favoritas" />
           </div>
 
           {/* Cómo funciona */}
@@ -3707,7 +3712,7 @@ export default function Dashboard(props: DashboardProps) {
                       gap: "10px",
                     }}
                   >
-                    <span aria-hidden="true" style={{ width: "46px", height: "46px", borderRadius: "16px", flexShrink: 0, display: "grid", placeItems: "center", background: "#FED711", color: "#14231B" }}><Icono e={sec.emoji} size={23} /></span>
+                    <span aria-hidden="true" style={{ width: "46px", height: "46px", borderRadius: "16px", flexShrink: 0, display: "grid", placeItems: "center", background: "#F6C62F", color: "#14231B" }}><Icono e={sec.emoji} size={23} /></span>
                     <span
                       style={{
                         fontSize: "16px",
@@ -3782,7 +3787,7 @@ export default function Dashboard(props: DashboardProps) {
                 width: "100%",
                 padding: "14px 16px",
                 borderRadius: "16px",
-                background: "#015AB4",
+                background: "#0B4FA8",
                 border: "none",
                 cursor: "pointer",
                 display: "flex",
@@ -3846,6 +3851,7 @@ export default function Dashboard(props: DashboardProps) {
 
   return (
     <div
+      className="ce-columna"
       data-seccion={tabActiva}
       style={{
         minHeight: "100vh",
@@ -4028,7 +4034,7 @@ export default function Dashboard(props: DashboardProps) {
                 borderRadius: "50%",
                 border: "none",
                 cursor: "pointer",
-                background: "#FED711",
+                background: "#F6C62F",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -4178,7 +4184,7 @@ export default function Dashboard(props: DashboardProps) {
               {/* - 1 - ChangoMonedero (SIEMPRE PRIMERO) - */}
               <button
                 onClick={function () { setMenuAbierto(false); props.onIrMonedero?.(); }}
-                style={{ width: "100%", display: "flex", alignItems: "center", gap: "12px", padding: "14px 12px", borderRadius: "14px", backgroundColor: "#FED711", border: "none", cursor: "pointer", color: "#14231B", fontSize: "14px", fontWeight: "900", textAlign: "left", marginBottom: "4px" }}
+                style={{ width: "100%", display: "flex", alignItems: "center", gap: "12px", padding: "14px 12px", borderRadius: "14px", backgroundColor: "#F6C62F", border: "none", cursor: "pointer", color: "#14231B", fontSize: "14px", fontWeight: "900", textAlign: "left", marginBottom: "4px" }}
               >
                 <Wallet style={{ width: "20px", height: "20px", color: "#14231B", flexShrink: 0 }} />
                 <div>
@@ -4256,7 +4262,7 @@ export default function Dashboard(props: DashboardProps) {
 
               {puedeRepartidor && (
                 <button onClick={function(){ setMenuAbierto(false); props.onIrRepas && props.onIrRepas(); }}
-                  style={{ width:"100%", display:"flex", alignItems:"center", gap:"12px", minHeight:"46px", padding:"11px 12px", borderRadius:"14px", background:"rgba(3,157,54,0.12)", border:"1px solid rgba(3,157,54,0.3)", cursor:"pointer", color:"var(--tinta-verde)", fontSize:"14px", fontWeight:900, textAlign:"left" }}>
+                  style={{ width:"100%", display:"flex", alignItems:"center", gap:"12px", minHeight:"46px", padding:"11px 12px", borderRadius:"14px", background:"rgba(20,120,74,0.12)", border:"1px solid rgba(20,120,74,0.3)", cursor:"pointer", color:"var(--tinta-verde)", fontSize:"14px", fontWeight:900, textAlign:"left" }}>
                   <Icono e="🛵" size={20} />
                   <span>Panel Repartidor</span>
                 </button>
@@ -4264,7 +4270,7 @@ export default function Dashboard(props: DashboardProps) {
 
               {esAdmin && (
                 <button onClick={function(){ setMenuAbierto(false); props.onIrAdmin && props.onIrAdmin(); }}
-                  style={{ width:"100%", display:"flex", alignItems:"center", gap:"12px", minHeight:"46px", padding:"11px 12px", borderRadius:"14px", background:"rgba(254,215,17,0.12)", border:"1px solid rgba(254,215,17,0.3)", cursor:"pointer", color:"var(--tinta-amarilla)", fontSize:"14px", fontWeight:900, textAlign:"left" }}>
+                  style={{ width:"100%", display:"flex", alignItems:"center", gap:"12px", minHeight:"46px", padding:"11px 12px", borderRadius:"14px", background:"rgba(246,198,47,0.12)", border:"1px solid rgba(246,198,47,0.3)", cursor:"pointer", color:"var(--tinta-amarilla)", fontSize:"14px", fontWeight:900, textAlign:"left" }}>
                   <Shield style={{ width:"18px", height:"18px", flexShrink:0 }} />
                   <span>God Mode</span>
                 </button>
@@ -4283,7 +4289,7 @@ export default function Dashboard(props: DashboardProps) {
                   gap: "12px",
                   padding: "12px",
                   borderRadius: "12px",
-                  background: deviceSessionsOpen ? "rgba(254,215,17,0.1)" : "transparent",
+                  background: deviceSessionsOpen ? "rgba(246,198,47,0.1)" : "transparent",
                   border: "1px solid var(--border-subtle)",
                   cursor: "pointer",
                   color: "var(--text-primary)",
@@ -4369,7 +4375,7 @@ export default function Dashboard(props: DashboardProps) {
                                 </p>
                               </div>
                               {device.is_current ? (
-                                <span style={{ flexShrink: 0, borderRadius: "20px", padding: "3px 7px", background: "rgba(3,157,54,0.12)", color: "var(--tinta-verde)", fontSize: "14px", fontWeight: 800 }}>
+                                <span style={{ flexShrink: 0, borderRadius: "20px", padding: "3px 7px", background: "rgba(20,120,74,0.12)", color: "var(--tinta-verde)", fontSize: "14px", fontWeight: 800 }}>
                                   Este dispositivo
                                 </span>
                               ) : (

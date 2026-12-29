@@ -10,7 +10,7 @@
 .pn :focus-visible { outline-color: var(--pn-tinta); }
 .pn-letrero { position: relative; justify-self: center; max-width: 100%; margin-top: 16px; padding: 7px 13px 8px; border-radius: 10px; border: 2px solid #fff; background: #6B1A17; color: #fff; font-size: 14px; line-height: 1.2; transform-origin: 50% -30px; animation: pn-cuelga 1.4s cubic-bezier(.3,1.5,.5,1) both; }
 .pn-letrero b { display: block; font-size: 16px; }
-.pn-letrero.es-abierto { background: #07792C; }
+.pn-letrero.es-abierto { background: #14784A; }
 .pn-letrero::before, .pn-letrero::after { content: ""; position: absolute; bottom: 100%; width: 2px; height: 34px; background: color-mix(in srgb, var(--pn-tinta) 75%, transparent); }
 .pn-letrero::before { left: 20px; } .pn-letrero::after { right: 20px; }
 @keyframes pn-cuelga { from { transform: rotate(-9deg) translateY(-14px); opacity: 0; } 45% { transform: rotate(4deg); opacity: 1; } to { transform: none; } }
@@ -25,11 +25,11 @@
 
 /* Sin identidad propia: el barrio de Changuito y el logo del negocio al centro */
 .pn-changuito .pn-arte figure, .pn-papel .pn-arte figure { --fig: min(38vw, 170px, 22vh); }
-.pn-changuito .pn-arte figure { aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #fff; border: 6px solid #FED711; display: grid; place-items: center; }
+.pn-changuito .pn-arte figure { aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #fff; border: 6px solid #F6C62F; display: grid; place-items: center; }
 .pn-changuito .pn-arte figure > img { height: 100%; object-fit: cover; }
-.pn-changuito .pn-arte figure > span { font-family: var(--ce-display); font-size: 64px; color: #07792C; }
-.pn-changuito .pn-adorno { background: radial-gradient(70% 90px at 18% 100%, #055E22 99%, transparent), radial-gradient(64% 124px at 86% 100%, #068030 99%, transparent), radial-gradient(circle at 84% 34%, #039D36 0 118px, transparent 119px); }
-.pn-changuito .pn-orilla { height: 10px; background: linear-gradient(90deg, #039D36 0 25%, #FED711 25% 50%, #F90109 50% 75%, #015AB4 75%); }
+.pn-changuito .pn-arte figure > span { font-family: var(--ce-display); font-weight: 850; font-size: 64px; color: #14784A; }
+.pn-changuito .pn-adorno { background: radial-gradient(70% 90px at 18% 100%, #0E5A37 99%, transparent), radial-gradient(64% 124px at 86% 100%, #17804F 99%, transparent), radial-gradient(circle at 84% 34%, #1E9158 0 118px, transparent 119px); }
+.pn-changuito .pn-orilla { height: 10px; background: linear-gradient(90deg, #1E9158 0 25%, #F6C62F 25% 50%, #D9232A 50% 75%, #0B4FA8 75%); }
 
 /* Cemitas La Atómica: cartel de feria con sol que gira */
 .pn-poster { --h1: min(17vw, 78px); --pn-radio: 4px; }
