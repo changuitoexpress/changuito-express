@@ -653,9 +653,9 @@ export default function VistaNegocio(props: VistaNegocioProps) {
   // Identidad del negocio: solo vive dentro de esta página. Las variables CSS se
   // declaran en el contenedor, así que la caja y los modales (que son hijos) la
   // heredan, y el resto de la app conserva los colores de Changuito.
-  const fondoPagina = isDark ? "#101014" : (brand.card ?? "#ffffff");
+  const fondoPagina = isDark ? "#111B2F" : (brand.card ?? "#ffffff");
   const varsMarca: Record<string, string> = {
-    "--nb-tint": tintaDeMarca(brand, fondoPagina, isDark ? "#2FC463" : "#07792C"),
+    "--nb-tint": tintaDeMarca(brand, fondoPagina, isDark ? "#3CC587" : "#14784A"),
     "--nb-pi": brand.primaryInk,
     "--nb-p": brand.primary,
     "--nb-dim": "color-mix(in srgb, " + brand.primary + " 14%, transparent)",
@@ -814,7 +814,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
 
   return (
     <div
-      className="theme-transition ce-pantalla"
+      className="theme-transition ce-pantalla ce-columna"
       data-theme={isDark ? "dark" : undefined}
       style={{
         minHeight: "100vh",
@@ -1020,7 +1020,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
                 <p style={{ margin:"0 0 6px 0", fontSize:"14px", fontWeight:900, color:"var(--text-primary)" }}><Icono e="⚠" size={14} style={{ marginRight: "6px", verticalAlign: "-2px" }} />{bloqueadosCaja.length === 1 ? "Un producto tiene" : bloqueadosCaja.length + " productos tienen"} precio por confirmar</p>
                 <p style={{ margin:"0 0 12px 0", fontSize:"14px", lineHeight:1.5, color:"var(--text-secondary)" }}>No se pueden pedir todavía: {bloqueadosCaja.map(function (b) { return b.nombre; }).join(", ")}. Quítalos para continuar con tu pedido.</p>
                 <button type="button" onClick={quitarBloqueados}
-                  style={{ width:"100%", padding:"12px", borderRadius:"14px", border:"none", background:"#D9000D", color:"#ffffff", fontSize:"14px", fontWeight:900, cursor:"pointer" }}>
+                  style={{ width:"100%", padding:"12px", borderRadius:"14px", border:"none", background:"#CF2128", color:"#ffffff", fontSize:"14px", fontWeight:900, cursor:"pointer" }}>
                   {bloqueadosCaja.length === 1 ? "Quitar producto" : "Quitar estos productos"}
                 </button>
               </div>

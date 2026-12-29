@@ -236,7 +236,7 @@ function ModalPublicar(props: {
             </select>
           </label>
           <label style={{ display: "flex", alignItems: "center", gap: "12px", minHeight: "44px", fontSize: "16px", fontWeight: 650 }}>
-            <input type="checkbox" checked={esGratis} onChange={function (e) { setEsGratis(e.target.checked); }} style={{ width: "24px", height: "24px", accentColor: "#015AB4" }} />Es gratis
+            <input type="checkbox" checked={esGratis} onChange={function (e) { setEsGratis(e.target.checked); }} style={{ width: "24px", height: "24px", accentColor: "#0B4FA8" }} />Es gratis
           </label>
           {!esGratis && <label className="mu-campo"><span>Precio (MXN)</span><input type="number" inputMode="decimal" value={precio} onChange={function (e) { setPrecio(e.target.value); }} placeholder="0.00" /></label>}
           <label className="mu-campo"><span>Tu WhatsApp, para que te contacten</span><input type="tel" value={contactoWa} onChange={function (e) { setContactoWa(e.target.value); }} placeholder="52222XXXXXXX" /></label>

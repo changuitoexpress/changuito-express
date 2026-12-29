@@ -124,7 +124,7 @@ function actualizarColorBarras(theme: Theme) {
   if (themeColor) {
     themeColor.setAttribute(
       "content",
-      theme === "dark" ? "#06441B" : "#07792C",
+      theme === "dark" ? "#0B3D28" : "#14784A",
     );
   }
 
@@ -276,7 +276,7 @@ export function ThemeToggle(props: { theme: Theme; onToggle: () => void }) {
         position: "relative",
         background: isDark ? "#14231B" : "#FFFFFF",
         border: isDark
-          ? "1px solid rgba(254,215,17,0.6)"
+          ? "1px solid rgba(246,198,47,0.6)"
           : "1px solid rgba(0,0,0,0.3)",
         flexShrink: 0,
       }}
@@ -289,7 +289,7 @@ export function ThemeToggle(props: { theme: Theme; onToggle: () => void }) {
           width: "18px",
           height: "18px",
           borderRadius: "50%",
-          background: isDark ? "#FED711" : "#0a0a0f",
+          background: isDark ? "#F6C62F" : "#0a0a0f",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -352,7 +352,7 @@ function PWABanner(props: { onInstalar: () => void; onDescartar: () => void }) {
         <p style={{ fontSize: "15px", lineHeight: 1.2, fontWeight: 800 }}>Instala Changuito Express</p>
         <p style={{ fontSize: "14px", lineHeight: 1.3, marginTop: "2px" }}>Ábrela directo desde tu pantalla.</p>
       </div>
-      <button type="button" className="ce-press" onClick={props.onInstalar} style={{ minHeight: "44px", padding: "0 14px", borderRadius: "14px", background: "#FED711", color: "#14231B", fontWeight: 800, fontSize: "15px" }}>Instalar</button>
+      <button type="button" className="ce-press" onClick={props.onInstalar} style={{ minHeight: "44px", padding: "0 14px", borderRadius: "14px", background: "#F6C62F", color: "#14231B", fontWeight: 800, fontSize: "15px" }}>Instalar</button>
       <button type="button" aria-label="Ahora no" onClick={props.onDescartar} style={{ width: "44px", height: "44px", display: "grid", placeItems: "center", color: "inherit", flexShrink: 0, marginRight: "-8px" }}><X size={19} /></button>
     </div>
   );
@@ -485,28 +485,31 @@ function AuthScreen(props: {
     >
       <style>{`
         .auth-screen, .auth-screen * { box-sizing: border-box; }
-        .auth-screen { position: relative; min-height: 100dvh; display: flex; justify-content: center; background: #07792C; color: var(--text-primary); }
+        .auth-screen { position: relative; min-height: 100dvh; display: flex; justify-content: center; background: var(--ce-cielo); color: var(--text-primary); }
         .auth-screen button { font: inherit; }
         .auth-screen button:focus-visible, .auth-screen input:focus-visible { outline: 3px solid var(--tinta-azul) !important; outline-offset: 2px; }
         .auth-tema { position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); right: 16px; z-index: 10; }
         .auth-shell { width: 100%; display: flex; flex-direction: column; }
-        .auth-story { flex-shrink: 0; min-height: 252px; padding: calc(18px + env(safe-area-inset-top, 0px)) 20px 74px; }
-        .auth-story h1 { width: 58%; margin: 34px 0 0; font-size: clamp(31px, 9.6vw, 42px); line-height: .96; }
-        .auth-lugar { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; font-weight: 750; }
+        .auth-story { flex-shrink: 0; min-height: clamp(252px, 39svh, 332px); padding: calc(20px + env(safe-area-inset-top, 0px)) 20px 58px; }
+        .auth-story h1 { max-width: 312px; margin: 0; font-size: clamp(28px, 8.9vw, 38px); line-height: 1; text-shadow: 0 2px 14px rgba(6,30,70,.35); }
+        .auth-lugar { display: none; align-items: center; gap: 6px; margin: 0; font-size: 14px; font-weight: 750; }
         .auth-texto { display: none; }
-        .auth-chango { position: absolute; right: -6px; bottom: 34px; }
-        @media (max-width: 760px) { .auth-story > .ce-via { display: none; } .auth-story > .ce-lomas { bottom: 8px; } }
+        .auth-story > .ce-ciudad { top: calc(76px + env(safe-area-inset-top, 0px)); bottom: auto; }
+        .auth-story > .ce-via { height: 56px; }
+        .auth-chango { position: absolute; right: 6px; bottom: 33px; }
         .auth-form-panel { position: relative; z-index: 2; flex: 1; margin-top: -30px; padding: 24px 20px calc(26px + env(safe-area-inset-bottom, 0px)); border-radius: 30px 30px 0 0; background: var(--bg-card); }
-        .auth-form-panel::before { content: ""; display: block; width: 116px; height: 6px; margin: -6px 0 16px; border-radius: 6px; background: linear-gradient(90deg,#039D36 0 25%,#FED711 25% 50%,#F90109 50% 75%,#015AB4 75%); }
+        .auth-form-panel::before { content: ""; display: block; width: 116px; height: 6px; margin: -6px 0 16px; border-radius: 6px; background: linear-gradient(90deg,#1E9158 0 25%,#F6C62F 25% 50%,#D9232A 50% 75%,#0B4FA8 75%); }
         .auth-field-label { display: block; margin: 0 0 7px 2px; color: var(--text-secondary); font-size: 15px; font-weight: 700; }
-        @media (max-width: 760px) and (max-height: 700px) { .auth-story { min-height: 192px; padding-bottom: 48px; } .auth-story h1 { margin-top: 20px; font-size: 29px; } .auth-chango { bottom: 26px; transform: scale(.78); transform-origin: 100% 100%; } }
+        @media (max-width: 760px) and (max-height: 700px) { .auth-story h1 { font-size: 25px; } .auth-story > .ce-ciudad { top: calc(58px + env(safe-area-inset-top, 0px)); } .auth-chango { transform: scale(.86); transform-origin: 100% 100%; } }
         @media (min-width: 761px) {
           .auth-screen { align-items: center; padding: 32px; }
           .auth-shell { max-width: 1040px; min-height: 660px; display: grid; grid-template-columns: 1.05fr 1fr; border-radius: 34px; overflow: hidden; box-shadow: 0 24px 70px rgba(4,28,12,.4); }
           .auth-story { padding: 40px; }
-          .auth-story h1 { width: 100%; margin-top: 48px; font-size: clamp(44px, 4.8vw, 62px); }
+          .auth-lugar { display: flex; }
+          .auth-story h1 { max-width: none; margin-top: 22px; font-size: clamp(34px, 3.5vw, 46px); }
           .auth-texto { display: block; max-width: 400px; margin: 18px 0 0; font-size: 17px; line-height: 1.5; }
           .auth-chango { right: 0; bottom: 8px; }
+          .auth-story > .ce-ciudad { top: auto; bottom: -58px; } .auth-story > .ce-via { height: 30px; }
           .auth-form-panel { margin: 0; border-radius: 0; padding: 44px; }
         }
       `}</style>
@@ -514,11 +517,11 @@ function AuthScreen(props: {
         <ThemeToggle theme={props.theme} onToggle={props.onThemeToggle} />
       </div>
       <main className="auth-shell">
-        <Escena className="auth-story">
+        <Escena cielo className="auth-story">
           <p className="auth-lugar"><MapPin size={17} aria-hidden="true" /> Lomas de Angelópolis</p>
           <h1 className="ce-display">Todo Lomas, directo a tu puerta</h1>
           <p className="auth-texto">Comida de tus lugares favoritos, el súper y tus mandados, sin salir de casa. De 9 am a 11 pm.</p>
-          <Changuito size={escritorio ? 290 : 184} alt="Changuito Express" style={{ position: "absolute" }} className="auth-chango" />
+          <Changuito size={escritorio ? 214 : 114} alt="Changuito Express" style={{ position: "absolute" }} className="auth-chango" />
         </Escena>
         <section className="auth-form-panel">
           <div style={{ marginBottom: "18px" }}>
@@ -607,7 +610,7 @@ function AuthScreen(props: {
                     minHeight: "44px",
                     padding: "6px 16px",
                     borderRadius: "12px",
-                    background: "#FED711",
+                    background: "#F6C62F",
                     color: "#020617",
                     fontWeight: 800,
                     fontSize: "14px",
@@ -1297,7 +1300,7 @@ export default function App() {
             style={{
               height: "4px",
               background:
-                "linear-gradient(90deg, #039D36 0% 25%, #FED711 25% 50%, #F90109 50% 75%, #015AB4 75% 100%)",
+                "linear-gradient(90deg, #1E9158 0% 25%, #F6C62F 25% 50%, #D9232A 50% 75%, #0B4FA8 75% 100%)",
             }}
           />
           <div style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 11px 10px 14px" }}>

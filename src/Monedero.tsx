@@ -124,7 +124,7 @@ export default function Monedero(props: Props) {
         {/* Cashback */}
         <div style={{
           padding:'13px 14px',
-          background: '#FED711',
+          background: '#F6C62F',
           borderRadius:'18px',
         }}>
           <p style={{ fontSize:'14px', fontWeight:700, color:'#14231B', margin:'0 0 5px 0' }}>
@@ -138,11 +138,11 @@ export default function Monedero(props: Props) {
         {/* Envío gratis */}
         <div style={{
           padding:'13px 14px',
-          background: '#07792C',
+          background: '#14784A',
           borderRadius:'18px',
         }}>
           <p style={{ fontSize:'14px', fontWeight:700, color:'#ffffff', margin:'0 0 5px 0' }}>
-            <Icono e="🚚" size={12} style={{ color: "#FED711", marginRight: "4px", verticalAlign: "-2px" }} />Envío gratis
+            <Icono e="🚚" size={12} style={{ color: "#F6C62F", marginRight: "4px", verticalAlign: "-2px" }} />Envío gratis
           </p>
           <p style={{ fontSize:'18px', fontWeight:850, color: '#ffffff', margin:'0 0 2px 0', lineHeight:1.2 }}>
             {envioGratis === null ? 'No disponible' : envioGratis.available ? '¡Disponible!' : envioGratis.remainingOrders + ' pedido' + (envioGratis.remainingOrders === 1 ? '' : 's')}
@@ -166,7 +166,7 @@ export default function Monedero(props: Props) {
             height:'100%',
             width: (envioGratis === null ? 0 : envioGratis.progressPercent) + '%',
             borderRadius:'3px',
-            background:'#039D36',
+            background:'#1E9158',
             transition:'width 0.6s ease',
           }} />
         </div>

@@ -9,6 +9,7 @@ import {
 import { supabase, ThemeToggle } from './App';
 import { repartoPedido, sumarComisiones, porcentajeTexto } from './comisiones.js';
 import type { AppSession, Theme } from './App';
+import { Icono } from './components/Icono';
 
 // ─── Tipos ────────────────────────────────────────────────────────────────────
 interface Merchant {
@@ -269,10 +270,10 @@ export default function DashboardNegocio(props: Props) {
   const inputStyle: React.CSSProperties = {
     width:'100%', boxSizing:'border-box', padding:'11px 14px', borderRadius:'12px',
     border:'1px solid var(--border-subtle)', background:isDark?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.04)',
-    color:'var(--text-primary)', fontSize:'13px', outline:'none'
+    color:'var(--text-primary)', fontSize:'16px', outline:'none'
   };
   const labelStyle: React.CSSProperties = {
-    fontSize:'11px', fontWeight:700, color:'var(--text-muted)', margin:'0 0 4px 0', display:'block'
+    fontSize:'14px', fontWeight:700, color:'var(--text-muted)', margin:'0 0 4px 0', display:'block'
   };
 
   // ── Loading ──
@@ -281,7 +282,7 @@ export default function DashboardNegocio(props: Props) {
       <div style={{ minHeight:'100vh', background:'var(--bg-base)', display:'flex', alignItems:'center', justifyContent:'center' }}>
         <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:'16px' }}>
           <span className="spinner" style={{ borderColor:'var(--border-subtle)', borderTopColor:'var(--color-yellow)', width:'28px', height:'28px' }} />
-          <p style={{ fontSize:'13px', color:'var(--text-muted)' }}>Cargando tu negocio...</p>
+          <p style={{ fontSize:'14px', color:'var(--text-muted)' }}>Cargando tu negocio...</p>
         </div>
       </div>
     );
@@ -292,12 +293,12 @@ export default function DashboardNegocio(props: Props) {
       <div style={{ minHeight:'100vh', background:'var(--bg-base)', color:'var(--text-primary)', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', padding:'24px', textAlign:'center' }}>
         <WifiOff style={{ width:'40px', height:'40px', color:'var(--text-muted)', marginBottom:'16px' }} />
         <p style={{ fontSize:'15px', fontWeight:800, margin:'0 0 8px 0' }}>Acceso restringido</p>
-        <p style={{ fontSize:'13px', color:'var(--text-muted)', margin:'0 0 20px 0', maxWidth:'300px' }}>Tu cuenta no está vinculada a ningún negocio.</p>
+        <p style={{ fontSize:'14px', color:'var(--text-muted)', margin:'0 0 20px 0', maxWidth:'300px' }}>Tu cuenta no está vinculada a ningún negocio.</p>
         <a href={enlaceWhatsApp("522223339999", MENSAJE_ACCESO_NEGOCIO)}
-          style={{ padding:'12px 24px', borderRadius:'14px', background:'var(--boton-verde)', color:'white', fontWeight:800, fontSize:'13px', textDecoration:'none' }}>
-          💬 Contactar Changuito
+          style={{ padding:'12px 24px', borderRadius:'14px', background:'var(--boton-verde)', color:'white', fontWeight:800, fontSize:'14px', textDecoration:'none' }}>
+          <Icono e="💬" size={18} style={{ marginRight:'8px', verticalAlign:'-4px' }} />Contactar a Changuito
         </a>
-        <button onClick={props.onVolver} style={{ padding:'10px 20px', borderRadius:'12px', background:'var(--border-subtle)', border:'none', color:'var(--text-muted)', fontSize:'13px', cursor:'pointer' }}>
+        <button onClick={props.onVolver} style={{ padding:'10px 20px', borderRadius:'12px', background:'var(--border-subtle)', border:'none', color:'var(--text-muted)', fontSize:'14px', cursor:'pointer' }}>
           Volver
         </button>
       </div>
@@ -310,12 +311,12 @@ export default function DashboardNegocio(props: Props) {
       <div style={{ minHeight:'100vh', background:'var(--bg-base)', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', padding:'24px', textAlign:'center' }}>
         <WifiOff style={{ width:'40px', height:'40px', color:'var(--text-muted)', marginBottom:'16px' }} />
         <p style={{ fontSize:'15px', fontWeight:800, color:'var(--text-primary)', marginBottom:'8px' }}>Sin acceso</p>
-        <p style={{ fontSize:'13px', color:'var(--text-muted)', marginBottom:'20px', maxWidth:'300px' }}>{error}</p>
+        <p style={{ fontSize:'14px', color:'var(--text-muted)', marginBottom:'20px', maxWidth:'300px' }}>{error}</p>
         <a href={enlaceWhatsApp("522223339999", MENSAJE_ACCESO_NEGOCIO)}
-          style={{ padding:'12px 24px', borderRadius:'14px', background:'var(--boton-verde)', color:'white', fontWeight:800, fontSize:'13px', textDecoration:'none' }}>
-          💬 Contactar Changuito
+          style={{ padding:'12px 24px', borderRadius:'14px', background:'var(--boton-verde)', color:'white', fontWeight:800, fontSize:'14px', textDecoration:'none' }}>
+          <Icono e="💬" size={18} style={{ marginRight:'8px', verticalAlign:'-4px' }} />Contactar a Changuito
         </a>
-        <button onClick={props.onVolver} style={{ marginTop:'12px', padding:'10px 20px', borderRadius:'12px', background:'var(--border-subtle)', border:'none', color:'var(--text-muted)', fontSize:'13px', cursor:'pointer' }}>
+        <button onClick={props.onVolver} style={{ marginTop:'12px', padding:'10px 20px', borderRadius:'12px', background:'var(--border-subtle)', border:'none', color:'var(--text-muted)', fontSize:'14px', cursor:'pointer' }}>
           Volver
         </button>
       </div>
@@ -323,27 +324,27 @@ export default function DashboardNegocio(props: Props) {
   }
 
   return (
-    <div style={{ minHeight:'100vh', background:'var(--bg-base)', color:'var(--text-primary)', fontFamily:'system-ui,sans-serif', maxWidth:'480px', margin:'0 auto' }}>
+    <div className="ce-columna" style={{ minHeight:'100vh', background:'var(--bg-base)', color:'var(--text-primary)', fontFamily:'var(--ce-texto)', maxWidth:'480px', margin:'0 auto' }}>
 
       {/* Header */}
-      <div style={{ position:'sticky', top:0, zIndex:50, background:'var(--bg-nav)', backdropFilter:'blur(20px)', borderBottom:'1px solid var(--border-subtle)', padding:'14px 16px 12px' }}>
-        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:'12px' }}>
-          <div style={{ display:'flex', alignItems:'center', gap:'12px' }}>
-            <button onClick={props.onVolver} style={{ width:'36px', height:'36px', borderRadius:'12px', background:isDark?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.06)', border:'none', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
-              <ArrowLeft style={{ width:'18px', height:'18px', color:'var(--text-primary)' }} />
+      <div style={{ position:'sticky', top:0, zIndex:50, background:'var(--ce-hondo)', color:'#ffffff', padding:'calc(12px + env(safe-area-inset-top, 0px)) 16px 12px' }}>
+        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:'10px', marginBottom:'12px' }}>
+          <div style={{ display:'flex', alignItems:'center', gap:'12px', minWidth:0 }}>
+            <button onClick={props.onVolver} aria-label="Volver" className="ce-press" style={{ width:'46px', height:'46px', flexShrink:0, borderRadius:'15px', background:'transparent', border:'2px solid rgba(255,255,255,.4)', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
+              <ArrowLeft style={{ width:'22px', height:'22px', color:'#ffffff' }} />
             </button>
-            <div>
-              <p style={{ fontSize:'10px', color:'var(--tinta-amarilla)', fontWeight:900, textTransform:'uppercase', letterSpacing:'0.12em', margin:0 }}>🏪 Mi Negocio</p>
-              <h1 style={{ fontSize:'17px', fontWeight:900, color:'var(--text-primary)', margin:0, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', maxWidth:'180px' }}>{merchant?.name}</h1>
+            <div style={{ minWidth:0 }}>
+              <p style={{ fontSize:'14px', color:'#ffffff', fontWeight:650, margin:0 }}>Mi negocio</p>
+              <h1 className="ce-display" style={{ fontSize:'17px', color:'#ffffff', margin:'2px 0 0', overflow:'hidden', display:'-webkit-box', WebkitLineClamp:2, WebkitBoxOrient:'vertical' }}>{merchant?.name}</h1>
             </div>
           </div>
-          <div style={{ display:'flex', gap:'8px', alignItems:'center' }}>
+          <div style={{ display:'flex', gap:'8px', alignItems:'center', flexShrink:0 }}>
             {/* Toggle abierto/cerrado */}
             <button onClick={toggleAbierto}
-              style={{ display:'flex', alignItems:'center', gap:'6px', padding:'7px 12px', borderRadius:'10px', border:'none', background:merchant?.is_open?'var(--color-green-dim)':'var(--color-red-dim)', color:merchant?.is_open?'var(--tinta-verde)':'var(--tinta-roja)', fontSize:'11px', fontWeight:800, cursor:'pointer' }}>
+              className="ce-press" style={{ display:'flex', alignItems:'center', gap:'6px', minHeight:'44px', padding:'0 12px', borderRadius:'999px', border:'none', background:'#ffffff', color:merchant?.is_open?'#14784A':'#B81D23', fontSize:'14px', fontWeight:800, cursor:'pointer' }}>
               {merchant?.is_open
-                ? <><ToggleRight style={{ width:'14px', height:'14px' }} /> Abierto</>
-                : <><ToggleLeft style={{ width:'14px', height:'14px' }} /> Cerrado</>
+                ? <><ToggleRight style={{ width:'18px', height:'18px' }} /> Abierto</>
+                : <><ToggleLeft style={{ width:'18px', height:'18px' }} /> Cerrado</>
               }
             </button>
             <ThemeToggle theme={props.theme} onToggle={props.onThemeToggle} />
@@ -351,18 +352,18 @@ export default function DashboardNegocio(props: Props) {
         </div>
 
         {/* Tabs */}
-        <div style={{ display:'flex', background:isDark?'rgba(0,0,0,0.4)':'rgba(0,0,0,0.05)', borderRadius:'14px', padding:'3px', gap:'3px' }}>
+        <div style={{ display:'flex', background:'rgba(0,0,0,.22)', borderRadius:'18px', padding:'4px', gap:'4px' }}>
           {([
-            { key:'pedidos', label:'🛎️ Pedidos' },
-            { key:'info',  label:'📋 Info'   },
-            { key:'menu',  label:'🍽️ Menú'  },
-            { key:'stats', label:'📊 Ventas' },
+            { key:'pedidos', label:'Pedidos', icono:'📦' },
+            { key:'info',  label:'Info', icono:'🏪' },
+            { key:'menu',  label:'Menú', icono:'🍽️' },
+            { key:'stats', label:'Ventas', icono:'📊' },
           ] as const).map(function(t){
             const activo = tab === t.key;
             return (
-              <button key={t.key} onClick={function(){ setTab(t.key); }}
-                style={{ flex:1, padding:'9px 4px', border:'none', borderRadius:'11px', cursor:'pointer', fontSize:'11px', fontWeight:activo?900:600, background:activo?'var(--color-yellow)':'transparent', color:activo?'#020617':'var(--text-muted)' }}>
-                {t.label}
+              <button key={t.key} className="ce-press" aria-pressed={activo} onClick={function(){ setTab(t.key); }}
+                style={{ flex:1, minHeight:'52px', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:'3px', padding:'6px 2px', border:'none', borderRadius:'14px', cursor:'pointer', fontSize:'14px', lineHeight:1.1, fontWeight:activo?800:650, background:activo?'#F6C62F':'transparent', color:activo?'#14231B':'#ffffff' }}>
+                <Icono e={t.icono} size={18} />{t.label}
               </button>
             );
           })}
@@ -373,7 +374,7 @@ export default function DashboardNegocio(props: Props) {
 
         {error && (
           <div style={{ padding:'10px 14px', borderRadius:'12px', background:'var(--color-red-dim)', border:'1px solid rgba(239,68,68,0.3)', marginBottom:'14px' }}>
-            <p style={{ fontSize:'12px', color:'var(--tinta-roja)', margin:0 }}>{error}</p>
+            <p style={{ fontSize:'14px', color:'var(--tinta-roja)', margin:0 }}>{error}</p>
           </div>
         )}
 
@@ -381,10 +382,10 @@ export default function DashboardNegocio(props: Props) {
         {tab === 'info' && merchant && (
           <div>
             {/* Banner del negocio */}
-            <div style={{ height:'160px', borderRadius:'18px', overflow:'hidden', background:'linear-gradient(135deg,#1a1a2e,#2d2d44)', marginBottom:'16px', position:'relative' }}>
+            <div style={{ height:'160px', borderRadius:'18px', overflow:'hidden', background:'linear-gradient(135deg,#0B4FA8,#1E6FC8)', marginBottom:'16px', position:'relative' }}>
               {merchant.image_url
                 ? <img src={merchant.image_url} alt={merchant.name} style={{ width:'100%', height:'100%', objectFit:'cover' }} />
-                : <div style={{ position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center', fontSize:'64px', opacity:0.3 }}>🏪</div>
+                : <div style={{ position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center', color:'#ffffff', opacity:0.4 }}><Icono e="🏪" size={64} strokeWidth={1.6} /></div>
               }
             </div>
 
@@ -398,7 +399,7 @@ export default function DashboardNegocio(props: Props) {
                 return (
                   <div key={s.label} style={{ padding:'12px', borderRadius:'14px', background:'var(--bg-card)', border:'1px solid var(--border-subtle)', textAlign:'center' }}>
                     <p style={{ fontSize:'16px', fontWeight:900, color:s.color, margin:'0 0 3px 0' }}>{s.value}</p>
-                    <p style={{ fontSize:'10px', color:'var(--text-muted)', margin:0, fontWeight:600 }}>{s.label}</p>
+                    <p style={{ fontSize:'14px', color:'var(--text-muted)', margin:0, fontWeight:600 }}>{s.label}</p>
                   </div>
                 );
               })}
@@ -409,12 +410,12 @@ export default function DashboardNegocio(props: Props) {
               <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'16px' }}>
                 <p style={{ fontSize:'14px', fontWeight:800, color:'var(--text-primary)', margin:0 }}>Información del negocio</p>
                 {!editandoInfo
-                  ? <button onClick={function(){ setEditInfo(true); }} style={{ display:'flex', alignItems:'center', gap:'5px', padding:'7px 12px', borderRadius:'10px', background:'var(--color-yellow-dim)', border:'1px solid rgba(250,204,21,0.3)', color:'var(--tinta-amarilla)', fontSize:'12px', fontWeight:700, cursor:'pointer' }}>
+                  ? <button onClick={function(){ setEditInfo(true); }} style={{ display:'flex', alignItems:'center', gap:'5px', padding:'7px 12px', borderRadius:'10px', background:'var(--color-yellow-dim)', border:'1px solid rgba(250,204,21,0.3)', color:'var(--tinta-amarilla)', fontSize:'14px', fontWeight:700, cursor:'pointer' }}>
                       <Edit3 style={{ width:'12px', height:'12px' }} /> Editar
                     </button>
                   : <div style={{ display:'flex', gap:'8px' }}>
-                      <button onClick={function(){ setEditInfo(false); }} style={{ padding:'7px 12px', borderRadius:'10px', background:'var(--border-subtle)', border:'none', color:'var(--text-muted)', fontSize:'12px', cursor:'pointer' }}>Cancelar</button>
-                      <button onClick={guardarInfo} disabled={guardando} style={{ display:'flex', alignItems:'center', gap:'5px', padding:'7px 12px', borderRadius:'10px', background:'var(--boton-verde)', border:'none', color:'white', fontSize:'12px', fontWeight:700, cursor:'pointer' }}>
+                      <button onClick={function(){ setEditInfo(false); }} style={{ padding:'7px 12px', borderRadius:'10px', background:'var(--border-subtle)', border:'none', color:'var(--text-muted)', fontSize:'14px', cursor:'pointer' }}>Cancelar</button>
+                      <button onClick={guardarInfo} disabled={guardando} style={{ display:'flex', alignItems:'center', gap:'5px', padding:'7px 12px', borderRadius:'10px', background:'var(--boton-verde)', border:'none', color:'white', fontSize:'14px', fontWeight:700, cursor:'pointer' }}>
                         {guardando ? <span className="spinner" style={{ width:'12px', height:'12px', borderWidth:'1.5px' }} /> : <Check style={{ width:'12px', height:'12px' }} />}
                         Guardar
                       </button>
@@ -449,7 +450,7 @@ export default function DashboardNegocio(props: Props) {
             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'16px' }}>
               <p style={{ fontSize:'14px', fontWeight:800, color:'var(--text-primary)', margin:0 }}>{productos.length} productos</p>
               <button onClick={function(){ setModalProd({ is_available:true }); }}
-                style={{ display:'flex', alignItems:'center', gap:'6px', padding:'9px 14px', borderRadius:'12px', background:'var(--boton-verde)', border:'none', color:'white', fontSize:'12px', fontWeight:800, cursor:'pointer', boxShadow:'0 4px 12px rgba(34,197,94,0.3)' }}>
+                style={{ display:'flex', alignItems:'center', gap:'6px', padding:'9px 14px', borderRadius:'12px', background:'var(--boton-verde)', border:'none', color:'white', fontSize:'14px', fontWeight:800, cursor:'pointer', boxShadow:'0 4px 12px rgba(34,197,94,0.3)' }}>
                 <Plus style={{ width:'14px', height:'14px' }} /> Nuevo producto
               </button>
             </div>
@@ -458,7 +459,7 @@ export default function DashboardNegocio(props: Props) {
               <div style={{ textAlign:'center', padding:'48px 24px' }}>
                 <Package style={{ width:'36px', height:'36px', color:'var(--text-muted)', margin:'0 auto 12px' }} />
                 <p style={{ fontSize:'14px', fontWeight:700, color:'var(--text-primary)', margin:'0 0 8px 0' }}>Sin productos aún</p>
-                <p style={{ fontSize:'12px', color:'var(--text-muted)' }}>Agrega tu primer producto con el botón de arriba</p>
+                <p style={{ fontSize:'14px', color:'var(--text-muted)' }}>Agrega tu primer producto con el botón de arriba</p>
               </div>
             )}
 
@@ -471,7 +472,7 @@ export default function DashboardNegocio(props: Props) {
                     style={{ width:'100%', display:'flex', alignItems:'center', justifyContent:'space-between', padding:'13px 16px', borderRadius:'16px', background:'var(--bg-card)', border:'1px solid var(--border-subtle)', cursor:'pointer' }}>
                     <div style={{ display:'flex', alignItems:'center', gap:'10px' }}>
                       <span style={{ fontSize:'14px', fontWeight:800, color:'var(--text-primary)' }}>{cat}</span>
-                      <span style={{ fontSize:'11px', color:'var(--text-muted)' }}>({prods.length})</span>
+                      <span style={{ fontSize:'14px', color:'var(--text-muted)' }}>({prods.length})</span>
                     </div>
                     {abierta ? <ChevronUp style={{ width:'15px', height:'15px', color:'var(--text-muted)' }} /> : <ChevronDown style={{ width:'15px', height:'15px', color:'var(--text-muted)' }} />}
                   </button>
@@ -482,10 +483,10 @@ export default function DashboardNegocio(props: Props) {
                         return (
                           <div key={prod.id} style={{ display:'flex', alignItems:'center', gap:'12px', padding:'12px 14px', borderRadius:'14px', background:'var(--bg-card)', border:'1px solid var(--border-subtle)', opacity:prod.is_available?1:0.5 }}>
                             <div style={{ width:'44px', height:'44px', borderRadius:'12px', background:isDark?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.04)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'20px', flexShrink:0, overflow:'hidden' }}>
-                              {prod.image_url ? <img src={prod.image_url} alt={prod.name} style={{ width:'100%', height:'100%', objectFit:'cover' }} /> : '🍽️'}
+                              {prod.image_url ? <img src={prod.image_url} alt={prod.name} style={{ width:'100%', height:'100%', objectFit:'cover' }} /> : <span style={{ color:'var(--tinta-verde)', display:'grid' }}><Icono e="🍽️" size={20} /></span>}
                             </div>
                             <div style={{ flex:1, minWidth:0 }}>
-                              <p style={{ fontSize:'13px', fontWeight:800, color:'var(--text-primary)', margin:'0 0 2px 0', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{prod.name}</p>
+                              <p style={{ fontSize:'14px', fontWeight:800, color:'var(--text-primary)', margin:'0 0 2px 0', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{prod.name}</p>
                               <p style={{ fontSize:'14px', fontWeight:900, color:'var(--tinta-amarilla)', margin:0 }}>${prod.price.toFixed(2)}</p>
                             </div>
                             <div style={{ display:'flex', gap:'6px', flexShrink:0 }}>
@@ -537,7 +538,7 @@ export default function DashboardNegocio(props: Props) {
             onClick={function(e){ e.stopPropagation(); }}>
             <div style={{ width:'40px', height:'4px', borderRadius:'2px', background:'var(--border-medium)', margin:'0 auto 20px' }} />
             <h2 style={{ fontSize:'18px', fontWeight:900, color:'var(--text-primary)', margin:'0 0 20px 0' }}>
-              {modalProducto.id ? '✏️ Editar producto' : '➕ Nuevo producto'}
+              {modalProducto.id ? 'Editar producto' : 'Nuevo producto'}
             </h2>
             <div style={{ display:'flex', flexDirection:'column', gap:'12px' }}>
               {[
@@ -561,13 +562,13 @@ export default function DashboardNegocio(props: Props) {
                   onChange={function(e){ setModalProd(function(prev){ return prev ? { ...prev, price: parseFloat(e.target.value) || 0 } : prev; }); }}
                   style={inputStyle} />
               </div>
-              <label style={{ display:'flex', alignItems:'center', gap:'8px', cursor:'pointer', fontSize:'13px', fontWeight:600, color:'var(--text-primary)' }}>
+              <label style={{ display:'flex', alignItems:'center', gap:'8px', cursor:'pointer', fontSize:'14px', fontWeight:600, color:'var(--text-primary)' }}>
                 <input type="checkbox" checked={modalProducto.is_available ?? true}
                   onChange={function(e){ setModalProd(function(prev){ return prev ? { ...prev, is_available: e.target.checked } : prev; }); }} />
                 Disponible para ordenar
               </label>
             </div>
-            {error && <p style={{ fontSize:'12px', color:'var(--tinta-roja)', margin:'12px 0 0 0' }}>{error}</p>}
+            {error && <p style={{ fontSize:'14px', color:'var(--tinta-roja)', margin:'12px 0 0 0' }}>{error}</p>}
             <button onClick={guardarProducto} disabled={guardando}
               style={{ width:'100%', marginTop:'20px', background:guardando?'rgba(34,197,94,0.5)':'var(--boton-verde)', color:'white', fontWeight:900, fontSize:'14px', padding:'15px', borderRadius:'14px', border:'none', cursor:guardando?'not-allowed':'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:'8px' }}>
               {guardando ? <span className="spinner" style={{ width:'16px', height:'16px', borderWidth:'2px' }} /> : <Check style={{ width:'16px', height:'16px' }} />}
@@ -623,36 +624,37 @@ function StatsTab(props: { merchantId: string; merchantName: string; commission:
           { emoji:'🐒', label:'Comisión Changuito ' + porcentajeTexto(props.commission), value:'$' + reparto.comision.toLocaleString('es-MX'), color:'var(--tinta-roja)' },
           { emoji:'🏪', label:'Te queda',  value:'$' + reparto.negocio.toLocaleString('es-MX'), color:'var(--tinta-verde)' },
           { emoji:'📦', label:'Pedidos hoy',      value:String(pedidosHoy), color:'var(--tinta-verde)' },
-          { emoji:'🧾', label:'Total pedidos',    value:String(pedidos.length), color:'var(--text-primary)' },
-          { emoji:'⏳', label:'Pendientes',       value:String(pedidos.filter(function(p){ return p.estatus==='pendiente'; }).length), color:'var(--tinta-roja)' },
+          { emoji:'📝', label:'Total pedidos',    value:String(pedidos.length), color:'var(--text-primary)' },
+          { emoji:'⏱', label:'Pendientes',       value:String(pedidos.filter(function(p){ return p.estatus==='pendiente'; }).length), color:'var(--tinta-roja)' },
         ].map(function(s){
           return (
             <div key={s.label} style={{ padding:'16px', borderRadius:'16px', background:'var(--bg-card)', border:'1px solid var(--border-subtle)', textAlign:'center' }}>
-              <p style={{ fontSize:'22px', margin:'0 0 6px 0' }}>{s.emoji}</p>
+              <p style={{ color:s.color, margin:'0 0 8px 0' }}><Icono e={s.emoji} size={24} /></p>
               <p style={{ fontSize:'20px', fontWeight:900, color:s.color, margin:'0 0 4px 0' }}>{s.value}</p>
-              <p style={{ fontSize:'10px', color:'var(--text-muted)', margin:0, fontWeight:700, textTransform:'uppercase', letterSpacing:'0.08em' }}>{s.label}</p>
+              <p style={{ fontSize:'14px', color:'var(--text-secondary)', margin:0, fontWeight:650, lineHeight:1.3 }}>{s.label}</p>
             </div>
           );
         })}
       </div>
 
-      <p style={{ fontSize:'13px', fontWeight:800, color:'var(--text-primary)', margin:'0 0 12px 0' }}>Últimos pedidos</p>
+      <h2 className="ce-display" style={{ fontSize:'22px', color:'var(--text-primary)', margin:'0 0 12px 0' }}>Últimos pedidos</h2>
       {pedidos.length === 0 && (
-        <div style={{ textAlign:'center', padding:'32px', color:'var(--text-muted)', fontSize:'13px' }}>Sin pedidos aún</div>
+        <div style={{ textAlign:'center', padding:'32px', color:'var(--text-muted)', fontSize:'14px' }}>Sin pedidos aún</div>
       )}
       {pedidos.slice(0, 10).map(function(p) {
         const fecha = new Date(p.created_at);
         const label = fecha.toLocaleDateString('es-MX', { day:'2-digit', month:'short' }) + ' ' + fecha.toLocaleTimeString('es-MX', { hour:'2-digit', minute:'2-digit' });
-        const colorEstatus: Record<string, string> = { pendiente:'var(--color-yellow)', en_camino:'var(--color-blue)', entregado:'var(--color-green)', cancelado:'var(--color-red)' };
+        const colorEstatus: Record<string, string> = { pendiente:'var(--tinta-amarilla)', en_camino:'var(--tinta-azul)', entregado:'var(--tinta-verde)', cancelado:'var(--tinta-roja)' };
+        const nombreEstatus: Record<string, string> = { pendiente:'Pendiente', confirmado:'Confirmado', preparando:'Preparando', en_camino:'En camino', entregado:'Entregado', cancelado:'Cancelado' };
         return (
           <div key={p.id} style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'12px 14px', borderRadius:'14px', background:'var(--bg-card)', border:'1px solid var(--border-subtle)', marginBottom:'8px' }}>
             <div style={{ minWidth:0 }}>
-              <p style={{ fontSize:'12px', fontWeight:700, color:'var(--text-primary)', margin:'0 0 2px 0', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', maxWidth:'200px' }}>{p.negocio_nombre ?? 'Pedido'}</p>
-              <p style={{ fontSize:'10px', color:'var(--text-muted)', margin:0 }}>{label}</p>
+              <p style={{ fontSize:'15px', fontWeight:750, color:'var(--text-primary)', margin:'0 0 2px 0', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', maxWidth:'200px' }}>{p.negocio_nombre ?? 'Pedido'}</p>
+              <p style={{ fontSize:'14px', color:'var(--text-secondary)', margin:0 }}>{label}</p>
             </div>
             <div style={{ textAlign:'right', flexShrink:0 }}>
-              <p style={{ fontSize:'14px', fontWeight:900, color:'var(--tinta-amarilla)', margin:'0 0 3px 0' }}>${(p.total_pagar ?? 0).toFixed(0)}</p>
-              <span style={{ fontSize:'9px', fontWeight:800, padding:'2px 7px', borderRadius:'8px', background:'rgba(255,255,255,0.06)', color:colorEstatus[p.estatus] ?? 'var(--text-muted)', textTransform:'uppercase' }}>{p.estatus}</span>
+              <p className="ce-price" style={{ fontSize:'17px', fontWeight:900, color:'var(--text-primary)', margin:'0 0 3px 0' }}>${(p.total_pagar ?? 0).toFixed(0)}</p>
+              <span style={{ fontSize:'14px', fontWeight:750, color:colorEstatus[p.estatus] ?? 'var(--text-secondary)' }}>{nombreEstatus[p.estatus] ?? p.estatus}</span>
             </div>
           </div>
         );
@@ -799,7 +801,7 @@ function PedidosTab(props: { merchantId: string; commission: number | null; isDa
         <button
           onClick={function(){ setNuevos([]); }}
           style={{ width:'100%', padding:'14px', borderRadius:'16px', border:'none', background:'var(--boton-rojo)', color:'#fff', fontSize:'16px', fontWeight:900, marginBottom:'14px', cursor:'pointer' }}>
-          🛎️ {nuevos.length === 1 ? '¡Te llegó un pedido nuevo!' : '¡Te llegaron ' + nuevos.length + ' pedidos nuevos!'} Toca para marcar como visto
+          <Icono e="📦" size={20} style={{ marginRight:'8px', verticalAlign:'-4px' }} />{nuevos.length === 1 ? '¡Te llegó un pedido nuevo!' : '¡Te llegaron ' + nuevos.length + ' pedidos nuevos!'} Toca para marcar como visto
         </button>
       )}
 
