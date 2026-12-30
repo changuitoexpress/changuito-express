@@ -1,6 +1,6 @@
 # Estado de Changuito Express
 
-Última actualización: 29 dic 2026, por Claude Duet. Revisado contra `main` (commit `b7d5e96`), los PR del repo y la base de Supabase "Changuito App 3.3" (solo lectura).
+Última actualización: 30 dic 2026, por Claude Duet. Revisado contra `main` (commit `b7d5e96`), los PR del repo y la base de Supabase "Changuito App 3.3" (solo lectura).
 
 ## Publicado en `main` (producción en Vercel)
 
@@ -31,7 +31,7 @@ Montado sobre el CRM de WhatsApp que ya existía (`server/whatsapp`, `api/whatsa
 - `whatsapp_bot_reserve_send` evita mensajes duplicados.
 - Apagado salvo `WHATSAPP_BOT_ENABLED=true`. El número real está bloqueado en código; solo funciona con el número de prueba de Meta.
 - Pruebas: 13 del bot pasan; SQL probado en Postgres 16 local; tipos y build pasan.
-- Su base es `main` anterior al PR #6 (commit `8390e94`). GitHub lo marca sin conflictos, pero conviene actualizarlo sobre `main` antes de publicarlo.
+- Ya está actualizado sobre el `main` actual (`b7d5e96`, con el rediseño del PR #6). Revisado el 30 dic 2026.
 
 ### PR #4: ChanguiBot abre el encargo cuando el cliente nombra una tienda (rama `claude/modest-ritchie-nq2mpf`)
 - Arregla el error de "ve al Walmart". No comparte archivos con el PR #5.
