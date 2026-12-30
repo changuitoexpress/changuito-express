@@ -51,7 +51,7 @@ Falta probar en un teléfono real y hacer un pedido de prueba verdadero antes de
 | --- | --- | --- | --- |
 | Panel del repartidor | textos de 9 a 13 px, emojis, botones chicos | un botón grande por estado, cuánto cobrar a la vista y «Cómo llegar» | `src/RepasDashboard.tsx`, piezas en `src/components/Panel.tsx` |
 | Panel de administración | métricas primero | arriba lo que necesita atención; los números, después | `src/AdminGodMode.tsx`, `src/admin/` |
-| Peso al abrir con sesión (390x844) | 2,908 KB | 425 KB | `SmartImg.tsx`, `src/fotosLigeras.ts`, `public/productos`, logotipo de 384 px |
+| Peso al abrir con sesión (390x844) | 2,909 KB | 426 KB | `SmartImg.tsx`, `src/fotosLigeras.ts`, `public/productos`, logotipo de 384 px |
 | Carga, entrada y pedido confirmado | día o noche según el tema | mañana, día, tarde o noche según la hora de Puebla | `index.html` (`ceHora`), `--ce-cielo-hora` y `--ce-ciudad-hora` en `src/presentacion.css` |
 | Seguimiento del pedido | cuatro círculos | la moto oficial avanza por la calle según el estado real | `src/components/CalleDelPedido.tsx` |
 
