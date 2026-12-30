@@ -31,7 +31,7 @@ Textos modificados: en la portada del Súper dice «Elige y te lo llevamos a tu 
 - **Pieza 3D nueva:** WebP transparente de 480 px de ancho en `public/arte`, y su nombre y alto en `PiezaArte` y `MEDIDAS_ARTE` (`Changuito.tsx`).
 - **Pantalla nueva de 480 px:** ponle la clase `ce-columna` a su contenedor para que en computadora salga la ciudad a los lados. La imagen solo se descarga desde 760 px de ancho.
 - **Títulos:** clase `ce-display`. La fuente incluye español completo; un símbolo raro sale con otra letra.
-- **Caché:** `public/sw.js` pasó a `changuito-v5`. Si cambias un archivo de la lista `PRECACHE`, sube el número.
+- **Caché:** `public/sw.js` pasó a `changuito-v6`. Si cambias un archivo de la lista `PRECACHE`, sube el número.
 
 ## Qué se probó
 
@@ -46,3 +46,14 @@ Textos modificados: en la portada del Súper dice «Elige y te lo llevamos a tu 
 Falta probar en un teléfono real y hacer un pedido de prueba verdadero antes de publicar.
 
 Pendiente: el panel del repartidor (`src/RepasDashboard.tsx`) tomó los colores nuevos, pero conserva su acomodo, su letra y sus emojis de antes.
+
+## Pantallas de arranque
+
+1. **Arranque de Android:** lo arma el sistema con `public/manifest.json`: fondo blanco e ícono oficial a todo color (antes eran 256 colores). Un acceso ya instalado puede tardar días en tomar el cambio; quitarlo y volverlo a agregar lo muestra enseguida.
+2. **Escena de carga:** está en `index.html` (`.ce-arranque`) y sigue en `src/components/ChanguitoLoader.tsx` con las mismas clases. Solo se mueven capas con `transform` y `opacity`, y se queda quieta con «reducir movimiento». No agrega espera: se ve lo que tarda en abrir la app.
+
+- **Capas:** cielo y sol en CSS; `volcanes-*`, `autopista-*` (Lomas, se repite sin costura cada 800 px) y `autopista-flores` en `public/arte`. El logotipo es siempre la imagen oficial.
+- **Día o noche:** según la hora del celular (noche de 19:00 a 6:00) o siempre de noche con tema oscuro. Lo marca `data-cielo` en la etiqueta `html`.
+- **Estrellas (`estrellas.svg`):** Orión y las Pléyades con su forma e inclinación reales, vistas al poniente desde Lomas. Las Pléyades van ampliadas y las dos más juntas de lo real para que quepan en el teléfono.
+- **Volcanes:** dibujados a partir del relieve real del Popocatépetl y el Iztaccíhuatl, con la altura exagerada. Datos: Terrain Tiles en AWS (Mapzen/Tilezen), con SRTM cortesía del U.S. Geological Survey.
+- **Primera visita:** cerca de 125 KB más de día y de noche. Después sale de la memoria del teléfono (`ARRANQUE` en `public/sw.js`).
