@@ -1,10 +1,8 @@
 /* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import {
-  ArrowLeft, ShoppingBag, Users, Store, TrendingUp, Clock,
-  CheckCircle, XCircle, RefreshCw, WifiOff, Phone, MessageCircle, Bot,
-  ChevronDown, ChevronUp, LogOut, Star, Package
-} from 'lucide-react';
+import { Bot, Check, ChevronDown, ChevronRight, ChevronUp, Lock, MapPin, MessageCircle, X } from 'lucide-react';
+import { Icono } from './components/Icono';
+import { BARRA_ESTADO, EncabezadoPanel, Estado, PestanasPanel, TituloPanel, botonPrincipal, botonSecundario, colorEstado, pesos, tarjetaPanel } from './components/Panel';
 import { supabase, ThemeToggle } from './App';
 import { sumarComisiones } from './comisiones.js';
 import type { AppSession, Theme } from './App';
@@ -81,21 +79,61 @@ interface AdminProps {
 
 const ADMIN_EMAIL = 'uliseseven.7@gmail.com';
 
-const ESTATUS_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
-  pendiente:   { label: 'En proceso',  color: '#facc15', bg: 'rgba(250,204,21,0.15)'  },
-  en_camino:   { label: 'En camino',   color: '#3b82f6', bg: 'rgba(59,130,246,0.15)'  },
-  entregado:   { label: 'Entregado',   color: '#22c55e', bg: 'rgba(34,197,94,0.15)'   },
-  cancelado:   { label: 'Cancelado',   color: '#ef4444', bg: 'rgba(239,68,68,0.15)'   },
-};
+const ESTATUS = ['pendiente', 'en_camino', 'entregado', 'cancelado'];
+const PESTANAS = [
+  { id:'resumen',  label:'Resumen',      icono:'📊' },
+  { id:'pedidos',  label:'Pedidos',      icono:'📦' },
+  { id:'catalogo', label:'Mandaditos',   icono:'🛵' },
+  { id:'negocios', label:'Restaurantes', icono:'🍽️' },
+  { id:'otros',    label:'Otros',        icono:'🛍️' },
+  { id:'clientes', label:'Gestión',      icono:'👤' },
+  { id:'whatsapp', label:'WhatsApp',     icono:'💬' },
+] as const;
 
-// ─── Tarjeta de métrica ───────────────────────────────────────────────────────
-function MetricaCard(props: { emoji: string; titulo: string; valor: string | number; sub?: string; color?: string }) {
+// ─── Piezas de presentación ───────────────────────────────────────────────────
+function MetricaCard(props: { emoji: string; titulo: string; valor: string | number; sub?: string }) {
   return (
-    <div style={{ flex:1, minWidth:'140px', padding:'16px', borderRadius:'18px', background:'var(--bg-card)', border:'1px solid var(--border-subtle)', boxShadow:'var(--shadow-card)' }}>
-      <p style={{ fontSize:'22px', margin:'0 0 8px 0' }}>{props.emoji}</p>
-      <p style={{ fontSize:'11px', fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'0.08em', margin:'0 0 4px 0' }}>{props.titulo}</p>
-      <p style={{ fontSize:'24px', fontWeight:900, color: props.color ?? 'var(--tinta-amarilla)', margin:'0 0 2px 0', lineHeight:1 }}>{props.valor}</p>
-      {props.sub && <p style={{ fontSize:'11px', color:'var(--text-muted)', margin:0 }}>{props.sub}</p>}
+    <div style={{ ...tarjetaPanel, boxShadow:'none', padding:'14px', minWidth:0 }}>
+      <p style={{ display:'flex', alignItems:'center', gap:'7px', fontSize:'14px', lineHeight:1.2, fontWeight:700, color:'var(--text-secondary)', margin:'0 0 8px' }}><Icono e={props.emoji} size={18} />{props.titulo}</p>
+      <p className="ce-price" style={{ fontSize:'25px', fontWeight:850, color:'var(--text-primary)', margin:0, lineHeight:1.1, overflowWrap:'anywhere' }}>{props.valor}</p>
+      {props.sub && <p style={{ fontSize:'14px', color:'var(--text-secondary)', margin:'4px 0 0' }}>{props.sub}</p>}
+    </div>
+  );
+}
+const cuadricula: React.CSSProperties = { display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(130px, 1fr))', gap:'12px' };
+
+// Renglón con cantidad y barra. El color va en la barra; el número, en tinta normal.
+function Renglon(props: { nombre: string; cuenta: number; pct: number; color: string }) {
+  return (
+    <div style={{ marginBottom:'14px' }}>
+      <div style={{ display:'flex', justifyContent:'space-between', gap:'10px', marginBottom:'5px', fontSize:'15px' }}>
+        <span style={{ fontWeight:600, color:'var(--text-secondary)' }}>{props.nombre}</span>
+        <b className="ce-price" style={{ whiteSpace:'nowrap' }}>{props.cuenta} · {props.pct}%</b>
+      </div>
+      <div style={{ height:'8px', borderRadius:'4px', background:'var(--border-subtle)', overflow:'hidden' }}>
+        <div style={{ height:'100%', width:props.pct+'%', borderRadius:'4px', background:props.color }} />
+      </div>
+    </div>
+  );
+}
+
+// Aviso de algo que espera respuesta; al tocarlo lleva a la sección.
+function Pendiente(props: { icono: string; cuenta: number; texto: string; nota: string; onIr: () => void }) {
+  return (
+    <button type="button" className="ce-press" onClick={props.onIr} style={{ width:'100%', minHeight:'72px', display:'flex', alignItems:'center', gap:'14px', padding:'12px 14px', marginBottom:'10px', borderRadius:'20px', background:'#F6C62F', color:'#14231B', textAlign:'left', cursor:'pointer' }}>
+      <span className="ce-price" style={{ minWidth:'46px', height:'46px', padding:'0 8px', display:'grid', placeItems:'center', borderRadius:'14px', background:'#14231B', color:'#ffffff', fontSize:'22px', fontWeight:850 }}>{props.cuenta}</span>
+      <span style={{ flex:1, minWidth:0 }}>
+        <b style={{ display:'flex', alignItems:'center', gap:'7px', fontSize:'17px', lineHeight:1.25, fontWeight:850 }}><Icono e={props.icono} size={20} />{props.texto}</b>
+        <span style={{ display:'block', marginTop:'2px', fontSize:'15px', lineHeight:1.3 }}>{props.nota}</span>
+      </span>
+      <ChevronRight size={22} aria-hidden="true" style={{ flexShrink:0 }} />
+    </button>
+  );
+}
+function TodoAlDia(props: { texto: string }) {
+  return (
+    <div style={{ display:'flex', alignItems:'center', gap:'12px', padding:'14px 16px', borderRadius:'20px', background:'#14784A', color:'#ffffff', fontSize:'16px', fontWeight:750 }}>
+      <Icono e="✓" size={22} strokeWidth={2.6} />{props.texto}
     </div>
   );
 }
@@ -120,19 +158,16 @@ export default function AdminGodMode(props: AdminProps) {
   const [syncMsg, setSyncMsg]             = useState('');
   const [yarvisAbierto, setYarvisAbierto] = useState(false);
   const yarvisUploads = useRef(new Map<string, string>());
-  const isDark = props.theme === 'dark';
 
   // Verificar que sea admin
   if (props.session.user.email !== ADMIN_EMAIL) {
     return (
-      <div style={{ minHeight:'100vh', background:'var(--bg-base)', display:'flex', alignItems:'center', justifyContent:'center', padding:'24px' }}>
-        <div style={{ textAlign:'center' }}>
-          <p style={{ fontSize:'48px', marginBottom:'16px' }}>🔒</p>
-          <p style={{ fontSize:'16px', fontWeight:800, color:'var(--text-primary)', marginBottom:'8px' }}>Acceso restringido</p>
-          <p style={{ fontSize:'13px', color:'var(--text-muted)', marginBottom:'20px' }}>Solo el administrador puede ver esto.</p>
-          <button onClick={props.onVolver} style={{ padding:'12px 24px', borderRadius:'14px', background:'var(--color-yellow)', color:'#020617', fontWeight:800, fontSize:'13px', border:'none', cursor:'pointer' }}>
-            Volver
-          </button>
+      <div style={{ minHeight:'100vh', background:'var(--bg-base)', color:'var(--text-primary)', fontFamily:'var(--ce-texto)', display:'grid', placeItems:'center', padding:'24px', textAlign:'center' }}>
+        <div>
+          <Lock size={44} style={{ color:'var(--text-muted)', margin:'0 auto 14px' }} />
+          <h1 className="ce-display" style={{ fontSize:'26px', margin:'0 0 8px' }}>Acceso restringido</h1>
+          <p style={{ fontSize:'16px', color:'var(--text-secondary)', margin:'0 0 22px' }}>Solo el administrador puede ver esto.</p>
+          <button type="button" className="ce-press" onClick={props.onVolver} style={{ ...botonSecundario, minWidth:'160px', margin:'0 auto' }}>Volver</button>
         </div>
       </div>
     );
@@ -200,7 +235,7 @@ export default function AdminGodMode(props: AdminProps) {
       const m = desfasados[i];
       await supabase.from('merchants').update({ is_open: estaAbiertoAhora(m) }).eq('id', m.id);
     }
-    setSyncMsg('⟳ Horarios sincronizados (' + desfasados.length + ' negocios)');
+    setSyncMsg('Horarios sincronizados (' + desfasados.length + ' negocios)');
     setTimeout(function() { setSyncMsg(''); }, 3000);
     const { data: fresco } = await supabase.from('merchants').select('*').order('name');
     setMerchants(fresco ?? []);
@@ -430,13 +465,10 @@ export default function AdminGodMode(props: AdminProps) {
 
   function formatFecha(iso: string): string {
     const d = new Date(iso);
-    return d.toLocaleDateString('es-MX', { day:'2-digit', month:'short' }) + ' ' + d.toLocaleTimeString('es-MX', { hour:'2-digit', minute:'2-digit' });
+    const hora = d.toLocaleTimeString('es-MX', { hour:'2-digit', minute:'2-digit' });
+    if (d.toDateString() === new Date().toDateString()) return 'Hoy, ' + hora;
+    return d.toLocaleDateString('es-MX', { day:'2-digit', month:'short' }) + ', ' + hora;
   }
-
-  const tabStyle = function(t: string): React.CSSProperties {
-    const active = tab === t;
-    return { flex:'1 0 auto', padding:'10px 14px', whiteSpace:'nowrap', border:'none', borderRadius:'12px', cursor:'pointer', fontSize:'12px', fontWeight:active?900:600, background:active?'var(--color-yellow)':'transparent', color:active?'#020617':'var(--text-muted)' };
-  };
 
   if (chatPedido) {
     return (
@@ -450,64 +482,206 @@ export default function AdminGodMode(props: AdminProps) {
     );
   }
 
+  const solicitudesPendientes = solicitudes.filter(function(s){ return s.estado === 'pendiente'; });
+  const pendientes = metricas?.pedidosPendientes ?? 0;
+  const abiertos = merchants.filter(function(m){ return estaAbiertoAhora(m); }).length;
+  const conCatalogo = merchants.filter(function(m){ return String(m.category ?? '').toLowerCase().trim() !== 'mandaditos'; });
+  const porAtender = pedidos.filter(function(p){ return p.estatus !== 'entregado' && p.estatus !== 'cancelado'; });
+  const anteriores = pedidos.filter(function(p){ return p.estatus === 'entregado' || p.estatus === 'cancelado'; });
+  const etiqueta: React.CSSProperties = { fontSize:'14px', fontWeight:700, color:'var(--text-secondary)', margin:'0 0 6px' };
+
+  function textoPago(p: Pedido): string {
+    if (p.pago_estado === 'aprobado') return 'Pago recibido · ' + (p.pago_proveedor ?? 'en línea');
+    if (p.forma_pago === 'efectivo') return 'Efectivo: cobrar al entregar';
+    if (p.forma_pago === 'en_linea') return 'Pago en línea sin confirmar';
+    if (p.forma_pago) return p.forma_pago + ' por confirmar';
+    return '';
+  }
+
+  function TarjetaPedido(pedido: Pedido) {
+    const abierto = pedidoAbierto === pedido.id;
+    const activo = pedido.estatus !== 'entregado' && pedido.estatus !== 'cancelado';
+    const pago = textoPago(pedido);
+    const asignado = pedido.repartidor_id ? repartidores.find(function(r){ return r.id === pedido.repartidor_id; }) : null;
+    return (
+      <article key={pedido.id} style={{ ...tarjetaPanel, marginBottom:'12px', overflow:'hidden' }}>
+        <button type="button" aria-expanded={abierto} onClick={function(){ setPedAbi(abierto ? null : pedido.id); }}
+          style={{ width:'100%', padding:'14px 16px', display:'block', color:'inherit', textAlign:'left', cursor:'pointer' }}>
+          <span style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:'10px' }}>
+            <Estado estatus={pedido.estatus} />
+            <span style={{ display:'flex', alignItems:'center', gap:'8px', fontSize:'14px', fontWeight:650, color:'var(--text-secondary)' }}>
+              {formatFecha(pedido.created_at)}{abierto ? <ChevronUp size={20} aria-hidden="true" /> : <ChevronDown size={20} aria-hidden="true" />}
+            </span>
+          </span>
+          <span style={{ display:'flex', alignItems:'flex-start', justifyContent:'space-between', gap:'12px', marginTop:'10px' }}>
+            <b style={{ minWidth:0, fontSize:'18px', lineHeight:1.2, fontWeight:850, overflowWrap:'anywhere' }}>{pedido.negocio_nombre ?? 'Negocio'}</b>
+            <b className="ce-price" style={{ fontSize:'20px', lineHeight:1.1, fontWeight:850 }}>{pesos(pedido.total_pagar)}</b>
+          </span>
+          <span style={{ display:'block', marginTop:'4px', fontSize:'15px', lineHeight:1.35, color:'var(--text-secondary)', overflowWrap:'anywhere' }}>
+            {[pedido.cliente_email?.split('@')[0], activo ? (pedido.repartidor_id ? 'Lleva ' + (asignado?.nombre ?? 'un repartidor') : 'Sin repartidor') : ''].filter(Boolean).join(' · ')}
+          </span>
+        </button>
+
+        {abierto && (
+          <div style={{ padding:'16px', borderTop:'1px solid var(--border-subtle)', display:'flex', flexDirection:'column', gap:'16px' }}>
+            {pedido.direccion && (
+              <div style={{ display:'flex', gap:'10px' }}>
+                <MapPin size={21} aria-hidden="true" style={{ flexShrink:0, color:'var(--tinta-roja)' }} />
+                <p style={{ margin:0, fontSize:'16px', lineHeight:1.4, fontWeight:700, overflowWrap:'anywhere' }}>{pedido.direccion}</p>
+              </div>
+            )}
+            {pedido.detalle && (
+              <div>
+                <p style={etiqueta}>Detalle</p>
+                <p style={{ fontSize:'16px', margin:0, lineHeight:1.45, whiteSpace:'pre-wrap', overflowWrap:'anywhere' }}>{pedido.detalle}</p>
+              </div>
+            )}
+            {Array.isArray(pedido.items_detalle) && pedido.items_detalle.length > 0 && (
+              <div>
+                <p style={etiqueta}>Productos del pedido</p>
+                {pedido.items_detalle.map(function(item, index){
+                  return (
+                    <p key={index} style={{ display:'flex', justifyContent:'space-between', gap:'12px', fontSize:'16px', lineHeight:1.4, margin:'0 0 4px' }}>
+                      <span>{Math.max(1, Number(item.cantidad) || 1)} × {item.nombre ?? 'Producto'}</span>
+                      {typeof item.importe === 'number' && <span className="ce-price" style={{ fontWeight:700 }}>{pesos(item.importe)}</span>}
+                    </p>
+                  );
+                })}
+              </div>
+            )}
+            {(pago || pedido.canal) && (
+              <p style={{ display:'flex', alignItems:'center', gap:'9px', margin:0, fontSize:'16px', fontWeight:650 }}>
+                <Icono e={pedido.pago_estado === 'aprobado' ? '✓' : pedido.forma_pago === 'efectivo' ? '💵' : '💳'} size={21} />
+                <span>{pago ? pago.charAt(0).toUpperCase() + pago.slice(1) : 'Sin forma de pago'}{pedido.canal ? ' · ' + (pedido.canal === 'webapp' ? 'App' : 'WhatsApp') : ''}</span>
+              </p>
+            )}
+
+            {/* Asignar repartidor */}
+            <div>
+              <p style={etiqueta}>{pedido.repartidor_id ? 'Cambiar repartidor' : 'Asignar repartidor'}</p>
+              {repartidores.length === 0 ? (
+                <p style={{ fontSize:'15px', color:'var(--text-secondary)', margin:0 }}>Todavía no hay repartidores registrados.</p>
+              ) : (
+                <div style={{ display:'flex', gap:'10px', alignItems:'stretch' }}>
+                  <select aria-label="Repartidor" value={selRep[pedido.id] ?? ''}
+                    onChange={function(e) {
+                      const v = e.target.value;
+                      setSelRep(function(prev) { return { ...prev, [pedido.id]: v }; });
+                    }}
+                    style={{ flex:1, minWidth:0, minHeight:'52px', padding:'0 12px', borderRadius:'16px', border:'2px solid var(--border-medium)', background:'var(--bg-base)', color:'var(--text-primary)', fontSize:'16px', fontWeight:650, cursor:'pointer' }}>
+                    <option value=''>Elige quién lo lleva</option>
+                    {repartidores.map(function(r) {
+                      return <option key={r.id} value={r.id}>{r.nombre ?? r.id.slice(0, 8)}</option>;
+                    })}
+                  </select>
+                  <button type="button" className="ce-press" onClick={function() { asignarRepartidor(pedido.id); }}
+                    disabled={!selRep[pedido.id] || asignando === pedido.id}
+                    style={{ ...botonPrincipal, width:'auto', minWidth:'104px', minHeight:'52px', borderRadius:'16px', fontSize:'16px', ...(selRep[pedido.id] ? {} : { background:'var(--border-subtle)', color:'var(--text-muted)', cursor:'not-allowed' }) }}>
+                    {asignando === pedido.id ? <span className="spinner" /> : 'Asignar'}
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Cambiar estado */}
+            <div>
+              <p style={etiqueta}>Cambiar estado</p>
+              <div style={{ display:'grid', gridTemplateColumns:'repeat(2, 1fr)', gap:'8px' }}>
+                {ESTATUS.map(function(s){
+                  const c = colorEstado(s);
+                  const esActual = pedido.estatus === s;
+                  return (
+                    <button key={s} type="button" className="ce-press" aria-pressed={esActual} onClick={function(){ cambiarEstatus(pedido.id, s); }}
+                      style={{ ...botonSecundario, minHeight:'48px', fontSize:'15px', ...(esActual ? { background:c.fondo, color:c.tinta, border:'2px solid ' + c.fondo, fontWeight:850 } : {}) }}>
+                      {esActual && <Check size={18} strokeWidth={3} aria-hidden="true" />}{c.texto}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Chat cliente–repartidor con acceso de supervisión para admin */}
+            {pedido.repartidor_id ? (
+              <button type="button" className="ce-press" onClick={function () { setChatPedido(pedido); }} style={botonSecundario}>
+                <MessageCircle size={20} aria-hidden="true" /> Supervisar conversación
+              </button>
+            ) : (
+              <p style={{ fontSize:'15px', lineHeight:1.4, color:'var(--text-secondary)', margin:0 }}>El chat del pedido se abre cuando tenga repartidor.</p>
+            )}
+          </div>
+        )}
+        {activo && (
+          <div style={{ padding:'0 16px 16px', display:'flex', flexWrap:'wrap', gap:'10px' }}>
+            {!pedido.repartidor_id && !abierto && (
+              <button type="button" className="ce-press" onClick={function(){ setPedAbi(pedido.id); }}
+                style={{ ...botonPrincipal, flex:'1 1 auto', width:'auto', minHeight:'50px', borderRadius:'16px', fontSize:'16px', lineHeight:1.15 }}>
+                <Icono e="🛵" size={21} /> Asignar repartidor
+              </button>
+            )}
+            <button type="button" className="ce-press"
+              aria-label={'Marcar pedido de ' + (pedido.negocio_nombre ?? 'negocio') + ' como entregado'}
+              onClick={function(){ confirmarEntregaAdmin(pedido.id, pedido.negocio_nombre); }}
+              style={{ ...(pedido.repartidor_id ? botonPrincipal : botonSecundario), flex:pedido.repartidor_id || abierto ? 1 : '1 0 auto', width:'auto', minHeight:'50px', borderRadius:'16px', fontSize:'16px' }}>
+              <Check size={20} strokeWidth={2.6} aria-hidden="true" /> {pedido.repartidor_id || abierto ? 'Marcar entregado' : 'Entregado'}
+            </button>
+          </div>
+        )}
+      </article>
+    );
+  }
+
   return (
     <>
-    <div style={{ minHeight:'100vh', background:'var(--bg-base)', color:'var(--text-primary)', fontFamily:'system-ui,sans-serif', maxWidth:'1100px', margin:'0 auto' }}>
-
-      {/* Header */}
-      <div style={{ position:'sticky', top:0, zIndex:50, background:'var(--bg-nav)', backdropFilter:'blur(20px)', borderBottom:'1px solid var(--border-subtle)', padding:'14px 16px 12px' }}>
-        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap', gap:'10px', marginBottom:'12px' }}>
-          <div style={{ display:'flex', alignItems:'center', gap:'12px' }}>
-            <button onClick={props.onVolver} style={{ width:'36px', height:'36px', borderRadius:'12px', background:isDark?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.06)', border:'none', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
-              <ArrowLeft style={{ width:'18px', height:'18px', color:'var(--text-primary)' }} />
-            </button>
-            <div>
-              <p style={{ fontSize:'10px', color:'var(--tinta-amarilla)', fontWeight:900, textTransform:'uppercase', letterSpacing:'0.15em', margin:0 }}>⚡ GOD MODE</p>
-              <h1 style={{ fontSize:'18px', fontWeight:900, color:'var(--text-primary)', margin:0 }}>Panel de Control</h1>
-            </div>
-          </div>
-          <div style={{ display:'flex', gap:'8px', alignItems:'center' }}>
-            <button type="button" onClick={function () { setYarvisAbierto(true); }} aria-label="Abrir asistente YARVIS"
-              style={{ height:'36px', padding:'0 11px', borderRadius:'12px', background:'var(--color-yellow-dim)', color:'var(--tinta-amarilla)', border:'1px solid rgba(250,204,21,.24)', display:'flex', alignItems:'center', justifyContent:'center', gap:'6px', cursor:'pointer', fontSize:'11px', fontWeight:850 }}>
-              <Bot style={{ width:'16px', height:'16px' }} />
-              <span>YARVIS</span>
-            </button>
-            <button onClick={function(){ fetchMetricas(); fetchPedidos(); fetchMerchants(); fetchSolicitudes(); }} style={{ width:'36px', height:'36px', borderRadius:'12px', background:isDark?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.06)', border:'none', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
-              <RefreshCw style={{ width:'16px', height:'16px', color:'var(--text-muted)' }} />
+    <div className="ce-columna" style={{ minHeight:'100vh', background:'var(--bg-base)', color:'var(--text-primary)', fontFamily:'var(--ce-texto)', maxWidth:'1100px', margin:'0 auto' }}>
+      <EncabezadoPanel
+        etiqueta="Administración"
+        titulo="Panel de control"
+        onVolver={props.onVolver}
+        onActualizar={function(){ fetchMetricas(); fetchPedidos(); fetchMerchants(); fetchSolicitudes(); }}
+        acciones={
+          <>
+            <button type="button" className="ce-press" onClick={function () { setYarvisAbierto(true); }} aria-label="Abrir asistente YARVIS"
+              style={{ minHeight:'46px', padding:'0 12px', borderRadius:'15px', background:'#F6C62F', color:'#14231B', display:'flex', alignItems:'center', gap:'6px', cursor:'pointer', fontSize:'14px', fontWeight:850 }}>
+              <Bot size={19} aria-hidden="true" /><span>YARVIS</span>
             </button>
             <ThemeToggle theme={props.theme} onToggle={props.onThemeToggle} />
-          </div>
-        </div>
+          </>
+        }
+      >
+        <PestanasPanel deslizable activa={tab} onElegir={setTab}
+          opciones={PESTANAS.map(function(o){ return { ...o, cuenta: o.id === 'pedidos' ? pendientes : o.id === 'clientes' ? solicitudesPendientes.length : 0 }; })} />
+      </EncabezadoPanel>
 
-        {/* Tabs */}
-        <div style={{ display:'flex', overflowX:'auto', scrollbarWidth:'none', background:isDark?'rgba(0,0,0,0.4)':'rgba(0,0,0,0.05)', borderRadius:'14px', padding:'3px', gap:'3px' }}>
-          <button style={tabStyle('resumen')}  onClick={function(){ setTab('resumen');  }}>📈 Resumen</button>
-          <button style={tabStyle('pedidos')}  onClick={function(){ setTab('pedidos');  }}>📦 Pedidos</button>
-          <button style={tabStyle('catalogo')} onClick={function(){ setTab('catalogo'); }}>🛵 Mandaditos</button>
-          <button style={tabStyle('negocios')} onClick={function(){ setTab('negocios'); }}>🍽️ Restaurantes</button>
-          <button style={tabStyle('otros')}    onClick={function(){ setTab('otros');    }}>🛍️ Otros</button>
-          <button style={tabStyle('clientes')} onClick={function(){ setTab('clientes'); }}>👥 Gestión</button>
-          <button style={tabStyle('whatsapp')} onClick={function(){ setTab('whatsapp'); }}>WhatsApp</button>
-        </div>
-      </div>
-
-      <div style={{ padding:'16px', paddingBottom:'40px' }}>
+      <div style={{ padding:'18px 16px calc(40px + env(safe-area-inset-bottom, 0px))' }}>
 
         {error && (
-          <div style={{ padding:'12px 14px', borderRadius:'12px', background:'var(--color-red-dim)', border:'1px solid rgba(239,68,68,0.3)', marginBottom:'16px' }}>
-            <p style={{ fontSize:'12px', color:'var(--tinta-roja)', margin:0 }}>{error}</p>
+          <div role="alert" style={{ padding:'14px 16px', borderRadius:'16px', background:'var(--color-red-dim)', marginBottom:'16px' }}>
+            <p style={{ fontSize:'15px', fontWeight:650, margin:0, overflowWrap:'anywhere' }}>{error}</p>
           </div>
         )}
 
         {tab === 'resumen' && (
           <>
-            <AdminResumen totalClientes={metricas?.totalClientes ?? 0} negociosAbiertos={merchants.filter(function(m){ return estaAbiertoAhora(m); }).length} totalNegocios={merchants.length} />
-            <button type="button" onClick={function(){ setTab('whatsapp'); }} style={{ width:'100%', display:'flex', alignItems:'center', justifyContent:'space-between', gap:'14px', marginTop:'16px', padding:'16px', borderRadius:'16px', border:'1px solid var(--border-subtle)', background:'var(--bg-card)', color:'var(--text-primary)', boxShadow:'var(--shadow-card)', cursor:'pointer', textAlign:'left' }}>
-              <span style={{ display:'flex', alignItems:'center', gap:'12px' }}>
-                <span style={{ width:'38px', height:'38px', display:'grid', placeItems:'center', borderRadius:'12px', color:'var(--tinta-verde)', background:'rgba(34,197,94,.12)' }}><MessageCircle style={{ width:'18px', height:'18px' }} /></span>
-                <span><strong style={{ display:'block', fontSize:'13px', marginBottom:'3px' }}>Abrir WhatsApp CRM</strong><span style={{ fontSize:'11px', color:'var(--text-muted)' }}>Conversaciones de negocios y coordinación de repartidores</span></span>
-              </span>
-              <ArrowLeft style={{ width:'16px', height:'16px', transform:'rotate(180deg)', color:'var(--text-muted)' }} />
+            {/* Primero, lo que espera respuesta */}
+            <section style={{ marginBottom:'26px' }}>
+              <TituloPanel>Necesita atención</TituloPanel>
+              {loadingM && !metricas && <div className="skeleton" style={{ height:'72px', borderRadius:'20px' }} />}
+              {metricas && pendientes > 0 && (
+                <Pendiente icono="📦" cuenta={pendientes} texto={pendientes === 1 ? 'Pedido pendiente' : 'Pedidos pendientes'} nota="Asigna repartidor o revisa su estado."
+                  onIr={function(){ setFiltro('pendiente'); setTab('pedidos'); }} />
+              )}
+              {solicitudesPendientes.length > 0 && (
+                <Pendiente icono="👤" cuenta={solicitudesPendientes.length} texto={solicitudesPendientes.length === 1 ? 'Solicitud de cuenta' : 'Solicitudes de cuenta'} nota="Alguien quiere publicar como agente."
+                  onIr={function(){ setTab('clientes'); }} />
+              )}
+              {metricas && pendientes === 0 && solicitudesPendientes.length === 0 && <TodoAlDia texto="Todo al día. No hay nada esperando." />}
+            </section>
+            <TituloPanel>Cómo va el negocio</TituloPanel>
+            <AdminResumen totalClientes={metricas?.totalClientes ?? 0} negociosAbiertos={abiertos} totalNegocios={merchants.length} />
+            <button type="button" className="ce-press" onClick={function(){ setTab('whatsapp'); }} style={{ ...tarjetaPanel, width:'100%', display:'flex', alignItems:'center', gap:'14px', marginTop:'16px', padding:'16px', color:'var(--text-primary)', cursor:'pointer', textAlign:'left' }}>
+              <span style={{ width:'46px', height:'46px', flexShrink:0, display:'grid', placeItems:'center', borderRadius:'14px', color:'#ffffff', background:'#14784A' }}><MessageCircle size={22} /></span>
+              <span style={{ flex:1, minWidth:0 }}><strong style={{ display:'block', fontSize:'17px', marginBottom:'2px' }}>Abrir WhatsApp</strong><span style={{ fontSize:'15px', lineHeight:1.35, color:'var(--text-secondary)' }}>Conversaciones de negocios y repartidores</span></span>
+              <ChevronRight size={22} aria-hidden="true" style={{ flexShrink:0 }} />
             </button>
           </>
         )}
@@ -518,388 +692,142 @@ export default function AdminGodMode(props: AdminProps) {
         {/* ── TAB PEDIDOS ── */}
         {tab === 'pedidos' && (
           <div>
-            {/* Métricas rápidas */}
-            {!loadingM && metricas && (
-              <div style={{ display:'flex', gap:'10px', marginBottom:'16px', overflowX:'auto', paddingBottom:'4px', scrollbarWidth:'none' }}>
-                <MetricaCard emoji="📦" titulo="Pedidos hoy"    valor={metricas.pedidosHoy}    sub={'Total: ' + metricas.totalPedidos} />
-                <MetricaCard emoji="💰" titulo="Ingresos hoy"   valor={'$' + metricas.ingresoHoy.toFixed(0)} sub={'Total: $' + metricas.ingresoTotal.toFixed(0)} />
-                <MetricaCard emoji="⏳" titulo="Pendientes"     valor={metricas.pedidosPendientes} color="var(--color-red)" />
-              </div>
-            )}
-
-            {/* Filtros de estatus */}
-            <div style={{ display:'flex', gap:'8px', marginBottom:'16px', overflowX:'auto', scrollbarWidth:'none' }}>
-              {['todos','pendiente','en_camino','entregado','cancelado'].map(function(e){
+            {/* Filtros de estado */}
+            <div role="group" aria-label="Filtrar pedidos" style={{ display:'flex', gap:'8px', margin:'0 -16px 18px', padding:'0 16px', overflowX:'auto' }}>
+              {['todos'].concat(ESTATUS).map(function(e){
                 const activo = filtroEstatus === e;
-                const cfg    = ESTATUS_CONFIG[e];
+                const c = e === 'todos' ? { texto:'Todos', fondo:'var(--text-primary)', tinta:'var(--bg-base)' } : colorEstado(e);
                 return (
-                  <button key={e} onClick={function(){ setFiltro(e); }}
-                    style={{ padding:'6px 14px', borderRadius:'20px', border:activo?'none':'1px solid var(--border-subtle)', background:activo?(cfg?.bg ?? 'var(--color-yellow-dim)'):'transparent', color:activo?(cfg?.color ?? 'var(--tinta-amarilla)'):'var(--text-muted)', fontSize:'11px', fontWeight:activo?800:500, cursor:'pointer', whiteSpace:'nowrap' }}>
-                    {e === 'todos' ? 'Todos' : (cfg?.label ?? e)}
+                  <button key={e} type="button" className="ce-press" aria-pressed={activo} onClick={function(){ setFiltro(e); }}
+                    style={{ flexShrink:0, minHeight:'46px', padding:'0 17px', borderRadius:'999px', border:'2px solid ' + (activo ? c.fondo : 'var(--border-medium)'), background:activo ? c.fondo : 'var(--bg-card)', color:activo ? c.tinta : 'var(--text-primary)', fontSize:'15px', fontWeight:activo ? 850 : 650, cursor:'pointer', whiteSpace:'nowrap' }}>
+                    {c.texto}
                   </button>
                 );
               })}
             </div>
 
-            {/* Lista pedidos */}
-            {loadingP && [1,2,3].map(function(i){
-              return <div key={i} style={{ borderRadius:'16px', padding:'14px', background:'var(--bg-card)', border:'1px solid var(--border-subtle)', marginBottom:'10px', display:'flex', gap:'10px' }}>
-                <div className="skeleton" style={{ width:'40px', height:'40px', borderRadius:'10px', flexShrink:0 }} />
-                <div style={{ flex:1, display:'flex', flexDirection:'column', gap:'6px', justifyContent:'center' }}>
-                  <div className="skeleton" style={{ height:'12px', width:'60%' }} />
-                  <div className="skeleton" style={{ height:'10px', width:'40%' }} />
-                </div>
-              </div>;
-            })}
+            {loadingP && [1,2,3].map(function(i){ return <div key={i} className="skeleton" style={{ height:'150px', borderRadius:'20px', marginBottom:'12px' }} />; })}
 
-            {!loadingP && pedidos.length === 0 && (
-              <div style={{ textAlign:'center', padding:'48px 24px' }}>
-                <p style={{ fontSize:'36px', marginBottom:'12px' }}>📭</p>
-                <p style={{ color:'var(--text-muted)', fontSize:'14px' }}>Sin pedidos {filtroEstatus !== 'todos' ? 'con estatus "' + filtroEstatus + '"' : ''}</p>
-              </div>
+            {!loadingP && (filtroEstatus === 'todos' || filtroEstatus === 'pendiente' || filtroEstatus === 'en_camino') && (
+              <section style={{ marginBottom:'26px' }}>
+                <TituloPanel>Por atender{porAtender.length > 0 ? ' (' + porAtender.length + ')' : ''}</TituloPanel>
+                {porAtender.length === 0 && <TodoAlDia texto="Nada por atender aquí." />}
+                {porAtender.map(TarjetaPedido)}
+              </section>
+            )}
+            {!loadingP && (anteriores.length > 0 || filtroEstatus === 'entregado' || filtroEstatus === 'cancelado') && (
+              <section style={{ marginBottom:'26px' }}>
+                <TituloPanel>Anteriores</TituloPanel>
+                {anteriores.length === 0 && <p style={{ fontSize:'16px', color:'var(--text-secondary)', margin:0 }}>No hay pedidos con este estado.</p>}
+                {anteriores.map(TarjetaPedido)}
+              </section>
             )}
 
-            {!loadingP && pedidos.map(function(pedido){
-              const cfg    = ESTATUS_CONFIG[pedido.estatus] ?? ESTATUS_CONFIG['pendiente'];
-              const abierto = pedidoAbierto === pedido.id;
-              return (
-                <div key={pedido.id} style={{ borderRadius:'16px', background:'var(--bg-card)', border:'1px solid var(--border-subtle)', marginBottom:'10px', overflow:'hidden', boxShadow:'var(--shadow-card)' }}>
-                  {/* Cabecera */}
-                  <div onClick={function(){ setPedAbi(abierto ? null : pedido.id); }}
-                    style={{ padding:'14px 16px', display:'flex', alignItems:'center', gap:'12px', cursor:'pointer' }}>
-                    <div style={{ width:'40px', height:'40px', borderRadius:'12px', background:cfg.bg, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
-                      <ShoppingBag style={{ width:'18px', height:'18px', color:cfg.color }} />
-                    </div>
-                    <div style={{ flex:1, minWidth:0 }}>
-                      <p style={{ fontSize:'13px', fontWeight:800, color:'var(--text-primary)', margin:'0 0 2px 0', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
-                        {pedido.negocio_nombre ?? 'Negocio'}
-                      </p>
-                      <p style={{ fontSize:'11px', color:'var(--text-muted)', margin:0 }}>
-                        {pedido.cliente_email?.split('@')[0]} · {formatFecha(pedido.created_at)}
-                      </p>
-                    </div>
-                    <div style={{ textAlign:'right', flexShrink:0 }}>
-                      <p style={{ fontSize:'14px', fontWeight:900, color:'var(--tinta-amarilla)', margin:'0 0 3px 0' }}>${(pedido.total_pagar ?? 0).toFixed(0)}</p>
-                      <span style={{ fontSize:'9px', fontWeight:800, padding:'2px 8px', borderRadius:'8px', background:cfg.bg, color:cfg.color, textTransform:'uppercase' }}>{cfg.label}</span>
-                    </div>
-                    {pedido.estatus !== 'entregado' && pedido.estatus !== 'cancelado' && (
-                      <button
-                        type="button"
-                        aria-label={'Marcar pedido de ' + (pedido.negocio_nombre ?? 'negocio') + ' como entregado'}
-                        title="Marcar entregado como administrador"
-                        onClick={function(e){ e.stopPropagation(); confirmarEntregaAdmin(pedido.id, pedido.negocio_nombre); }}
-                        style={{ width:'34px', height:'34px', borderRadius:'11px', border:'1px solid rgba(34,197,94,.32)', background:'rgba(34,197,94,.13)', color:'var(--tinta-verde)', display:'grid', placeItems:'center', cursor:'pointer', flexShrink:0 }}
-                      >
-                        <CheckCircle style={{ width:'17px', height:'17px' }} />
-                      </button>
-                    )}
-                    {abierto ? <ChevronUp style={{ width:'14px', height:'14px', color:'var(--text-muted)', flexShrink:0 }} /> : <ChevronDown style={{ width:'14px', height:'14px', color:'var(--text-muted)', flexShrink:0 }} />}
-                  </div>
-
-                  {/* Detalle expandido */}
-                  {abierto && (
-                    <div style={{ padding:'0 16px 16px', borderTop:'1px solid var(--border-subtle)' }}>
-                      <div style={{ paddingTop:'12px', display:'flex', flexDirection:'column', gap:'8px' }}>
-                        {pedido.detalle && (
-                          <div>
-                            <p style={{ fontSize:'10px', fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', margin:'0 0 4px 0' }}>Detalle</p>
-                            <p style={{ fontSize:'12px', color:'var(--text-secondary)', margin:0, lineHeight:1.5 }}>{pedido.detalle}</p>
-                          </div>
-                        )}
-                        {Array.isArray(pedido.items_detalle) && pedido.items_detalle.length > 0 && (
-                          <div>
-                            <p style={{ fontSize:'10px', fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', margin:'0 0 4px 0' }}>Productos del pedido</p>
-                            <div style={{ display:'flex', flexDirection:'column', gap:'3px' }}>
-                              {pedido.items_detalle.map(function(item, index){
-                                return (
-                                  <p key={index} style={{ fontSize:'12px', color:'var(--text-secondary)', margin:0 }}>
-                                    {Math.max(1, Number(item.cantidad) || 1)} × {item.nombre ?? 'Producto'}
-                                    {typeof item.importe === 'number' ? ' · $' + item.importe.toFixed(2) : ''}
-                                  </p>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        )}
-                        {pedido.direccion && (
-                          <div>
-                            <p style={{ fontSize:'10px', fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', margin:'0 0 4px 0' }}>📍 Dirección</p>
-                            <p style={{ fontSize:'12px', color:'var(--text-secondary)', margin:0 }}>{pedido.direccion}</p>
-                          </div>
-                        )}
-                        <div style={{ display:'flex', gap:'6px', flexWrap:'wrap' }}>
-                          {pedido.forma_pago && (
-                            <span style={{ fontSize:'11px', padding:'4px 10px', borderRadius:'8px', background:'var(--color-blue-dim)', color:'var(--tinta-azul)', fontWeight:700 }}>
-                              💳 {pedido.forma_pago}
-                            </span>
-                          )}
-                          {pedido.canal && (
-                            <span style={{ fontSize:'11px', padding:'4px 10px', borderRadius:'8px', background:'var(--border-subtle)', color:'var(--text-muted)', fontWeight:600 }}>
-                              {pedido.canal === 'webapp' ? '📱 App' : '💬 WhatsApp'}
-                            </span>
-                          )}
-                          {pedido.pago_estado === 'aprobado' ? (
-                            <span style={{ fontSize:'11px', padding:'4px 10px', borderRadius:'8px', background:'var(--color-green-dim)', color:'var(--tinta-verde)', fontWeight:700 }}>
-                              ✓ Pago recibido · {pedido.pago_proveedor ?? 'en línea'}
-                            </span>
-                          ) : pedido.forma_pago === 'efectivo' ? (
-                            <span style={{ fontSize:'11px', padding:'4px 10px', borderRadius:'8px', background:'rgba(34,197,94,0.12)', color:'var(--tinta-verde)', fontWeight:700 }}>
-                              💵 Cobrar al entregar
-                            </span>
-                          ) : pedido.forma_pago ? (
-                            <span style={{ fontSize:'11px', padding:'4px 10px', borderRadius:'8px', background:'var(--color-yellow-dim)', color:'var(--tinta-amarilla)', fontWeight:700 }}>
-                              🔄 Pendiente transferencia
-                            </span>
-                          ) : null}
-                        </div>
-                        {/* Botones de estatus */}
-                        <div>
-                          <p style={{ fontSize:'10px', fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', margin:'0 0 8px 0' }}>Cambiar estatus</p>
-                          <div style={{ display:'flex', gap:'6px', flexWrap:'wrap' }}>
-                            {['pendiente','en_camino','entregado','cancelado'].map(function(s){
-                              const c = ESTATUS_CONFIG[s];
-                              const activo = pedido.estatus === s;
-                              return (
-                                <button key={s} onClick={function(){ cambiarEstatus(pedido.id, s); }}
-                                  style={{ padding:'6px 12px', borderRadius:'10px', border:activo?'none':'1px solid var(--border-subtle)', background:activo?c.bg:'transparent', color:activo?c.color:'var(--text-muted)', fontSize:'11px', fontWeight:activo?800:600, cursor:'pointer' }}>
-                                  {activo ? '✓ ' + c.label : s === 'entregado' ? 'Marcar como entregado' : c.label}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                        {/* Asignar repartidor */}
-                        <div style={{ paddingTop:'4px' }}>
-                          <p style={{ fontSize:'10px', fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', margin:'0 0 8px 0' }}>
-                            🛵 Asignar repartidor
-                          </p>
-                          {pedido.repartidor_id && (
-                            <p style={{ fontSize:'11px', color:'var(--tinta-verde)', fontWeight:700, margin:'0 0 8px 0' }}>
-                              ✓ Ya asignado · ID {pedido.repartidor_id.slice(0, 8)}…
-                            </p>
-                          )}
-                          {repartidores.length === 0 ? (
-                            <p style={{ fontSize:'11px', color:'var(--text-muted)', margin:0 }}>
-                              No hay repartidores registrados (rol=repartidor en perfiles)
-                            </p>
-                          ) : (
-                            <div style={{ display:'flex', gap:'8px', alignItems:'center' }}>
-                              <select
-                                value={selRep[pedido.id] ?? ''}
-                                onChange={function(e) {
-                                  const v = e.target.value;
-                                  setSelRep(function(prev) { return { ...prev, [pedido.id]: v }; });
-                                }}
-                                style={{
-                                  flex:1, padding:'9px 12px', borderRadius:'12px',
-                                  border:'1px solid var(--border-medium)',
-                                  background:'var(--bg-base)', color:'var(--text-primary)',
-                                  fontSize:'12px', fontWeight:600, cursor:'pointer',
-                                }}
-                              >
-                                <option value=''>— Seleccionar —</option>
-                                {repartidores.map(function(r) {
-                                  return (
-                                    <option key={r.id} value={r.id}>
-                                      {r.nombre ?? r.id.slice(0, 8)}
-                                    </option>
-                                  );
-                                })}
-                              </select>
-                              <button
-                                onClick={function() { asignarRepartidor(pedido.id); }}
-                                disabled={!selRep[pedido.id] || asignando === pedido.id}
-                                style={{
-                                  padding:'9px 16px', borderRadius:'12px', border:'none', cursor: !selRep[pedido.id] || asignando === pedido.id ? 'not-allowed' : 'pointer',
-                                  background: !selRep[pedido.id] ? 'var(--border-subtle)' : 'var(--color-yellow)',
-                                  color: !selRep[pedido.id] ? 'var(--text-muted)' : '#020617',
-                                  fontSize:'12px', fontWeight:900, whiteSpace:'nowrap',
-                                  display:'flex', alignItems:'center', gap:'5px',
-                                }}
-                              >
-                                {asignando === pedido.id
-                                  ? <span className="spinner" style={{ width:'12px', height:'12px', borderWidth:'2px' }} />
-                                  : '🛵 Asignar'}
-                              </button>
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Chat cliente–repartidor con acceso de supervisión para admin */}
-                        <div style={{ padding:'10px 12px', borderRadius:'12px', background:'var(--border-subtle)' }}>
-                          <p style={{ fontSize:'11px', fontWeight:700, color:'var(--text-muted)', margin:'0 0 2px 0' }}>
-                            💬 Chat del pedido
-                          </p>
-                          <p style={{ fontSize:'11px', color:'var(--text-muted)', margin:0 }}>
-                            Cliente y repartidor pueden enviarse mensajes y fotos.
-                          </p>
-                          {pedido.repartidor_id && (
-                            <button type="button" onClick={function () { setChatPedido(pedido); }}
-                              style={{ marginTop:'8px', padding:'7px 11px', border:'none', borderRadius:'9px', background:'var(--color-yellow)', color:'#020617', fontSize:'11px', fontWeight:800, cursor:'pointer' }}>
-                              Supervisar conversación
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  )}
+            {/* Números del día, al final */}
+            {!loadingM && metricas && (
+              <section>
+                <TituloPanel>En números</TituloPanel>
+                <div style={cuadricula}>
+                  <MetricaCard emoji="📦" titulo="Pedidos hoy"  valor={metricas.pedidosHoy} sub={'Total: ' + metricas.totalPedidos} />
+                  <MetricaCard emoji="💰" titulo="Ingresos hoy" valor={pesos(metricas.ingresoHoy)} sub={'Total: ' + pesos(metricas.ingresoTotal)} />
                 </div>
-              );
-            })}
+              </section>
+            )}
           </div>
         )}
 
         {/* ── TAB NEGOCIOS ── */}
         {tab === 'negocios' && (
           <div>
-            {syncMsg && (
-              <div style={{ padding:'8px 12px', borderRadius:'10px', background:'rgba(34,197,94,0.12)', border:'1px solid rgba(34,197,94,0.3)', marginBottom:'12px' }}>
-                <p style={{ fontSize:'12px', fontWeight:700, color:'var(--tinta-verde)', margin:0 }}>{syncMsg}</p>
-              </div>
-            )}
-            <div style={{ display:'flex', gap:'10px', marginBottom:'16px' }}>
-              <MetricaCard emoji="🏪" titulo="Total negocios"  valor={merchants.length} />
-              <MetricaCard emoji="✅" titulo="Abiertos ahora"  valor={merchants.filter(function(m){ return estaAbiertoAhora(m); }).length} color="var(--color-green)" />
+            {syncMsg && <div role="status" style={{ marginBottom:'14px' }}><TodoAlDia texto={syncMsg} /></div>}
+            <div style={{ ...cuadricula, marginBottom:'16px' }}>
+              <MetricaCard emoji="🏪" titulo="Total negocios" valor={merchants.length} />
+              <MetricaCard emoji="⏱" titulo="Abiertos ahora" valor={abiertos} />
             </div>
-            <p style={{ fontSize:'12px', color:'var(--text-muted)', margin:'0 0 12px' }}>
-              Negocios con catálogo de productos. Desde aquí puedes editar sus datos y administrar nombre, precio, fotos y disponibilidad de cada producto.
+            <p style={{ fontSize:'15px', lineHeight:1.45, color:'var(--text-secondary)', margin:'0 0 16px' }}>
+              Edita los datos de cada negocio y el nombre, precio, fotos y disponibilidad de sus productos.
             </p>
             <AdminNegocios
-              merchants={merchants.filter(function(m){ return String(m.category ?? '').toLowerCase().trim() !== 'mandaditos'; })}
+              merchants={conCatalogo}
               onCambio={function(){ fetchMerchants(); fetchMetricas(); }}
               abiertoAhora={estaAbiertoAhora}
               onToggle={toggleMerchant}
             />
-            <div style={{ marginTop:'22px' }}>
-              <AdminCatalogo merchants={merchants.filter(function(m){ return String(m.category ?? '').toLowerCase().trim() !== 'mandaditos'; })} />
-            </div>
+            <TituloPanel style={{ margin:'30px 0 12px' }}>Productos</TituloPanel>
+            <AdminCatalogo merchants={conCatalogo} />
           </div>
         )}
 
-        {/* ── TAB MÉTRICAS ── */}
+        {/* ── TAB GESTIÓN ── */}
         {tab === 'clientes' && (
           <div>
-            {loadingM && <div style={{ textAlign:'center', padding:'48px' }}><span className="spinner" style={{ borderTopColor:'var(--color-yellow)', borderColor:'var(--border-subtle)', width:'28px', height:'28px' }} /></div>}
-            {!loadingM && metricas && (
-              <div>
-                {/* Grid métricas */}
-                <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'12px', marginBottom:'20px' }}>
-                  <div style={{ gridColumn:'1/-1', padding:'20px', borderRadius:'18px', background:'linear-gradient(135deg,#facc15,#f59e0b)', position:'relative', overflow:'hidden' }}>
-                    <div style={{ position:'absolute', right:'-10px', top:'-10px', width:'80px', height:'80px', borderRadius:'50%', background:'rgba(255,255,255,0.15)' }} />
-                    <p style={{ fontSize:'11px', fontWeight:900, color:'rgba(2,6,23,0.5)', textTransform:'uppercase', letterSpacing:'0.15em', margin:'0 0 4px 0' }}>Ingresos totales</p>
-                    <p style={{ fontSize:'32px', fontWeight:900, color:'#020617', margin:'0 0 4px 0' }}>${metricas.ingresoTotal.toLocaleString('es-MX')}</p>
-                    <p style={{ fontSize:'13px', color:'rgba(2,6,23,0.6)', margin:'0 0 6px 0' }}>Hoy: ${metricas.ingresoHoy.toLocaleString('es-MX')}</p>
-                    <div style={{ display:'flex', gap:'12px', flexWrap:'wrap' }}>
-                      <span style={{ fontSize:'10px', fontWeight:800, color:'rgba(2,6,23,0.55)' }}>Comisión Changuito: ${metricas.comisionTotal.toLocaleString('es-MX')}</span>
-                      <span style={{ fontSize:'10px', fontWeight:800, color:'rgba(2,6,23,0.55)' }}>Neto negocios: ${metricas.ingresosNetos.toLocaleString('es-MX')}</span>
+            {/* Primero, las solicitudes que esperan respuesta */}
+            <section style={{ marginBottom:'26px' }}>
+              <TituloPanel>Solicitudes{solicitudesPendientes.length > 0 ? ' (' + solicitudesPendientes.length + ')' : ''}</TituloPanel>
+              {solicitudesPendientes.length === 0 && <TodoAlDia texto="Sin solicitudes pendientes." />}
+              {solicitudesPendientes.map(function(sol){
+                const ocupado = resolviendoSol === sol.id;
+                return (
+                  <div key={sol.id} style={{ ...tarjetaPanel, padding:'16px', marginBottom:'12px' }}>
+                    <p style={{ fontSize:'17px', fontWeight:800, margin:'0 0 4px', overflowWrap:'anywhere' }}>{sol.email}</p>
+                    <p style={{ display:'flex', alignItems:'center', gap:'8px', fontSize:'15px', color:'var(--text-secondary)', margin:'0 0 14px' }}>
+                      <Icono e={sol.rol_pedido === 'agente_inmuebles' ? '🏠' : '🚗'} size={20} />
+                      {sol.rol_pedido === 'agente_inmuebles' ? 'Agente de inmuebles' : 'Agente de autos'} · {new Date(sol.created_at).toLocaleDateString('es-MX', { day:'2-digit', month:'short' })}
+                    </p>
+                    <div style={{ display:'flex', gap:'10px' }}>
+                      <button type="button" className="ce-press" onClick={function(){ resolverSolicitud(sol.id, 'rechazado'); }} disabled={ocupado} style={{ ...botonSecundario, flex:1 }}>
+                        <X size={20} aria-hidden="true" /> Rechazar
+                      </button>
+                      <button type="button" className="ce-press" onClick={function(){ resolverSolicitud(sol.id, 'aprobado'); }} disabled={ocupado} style={{ ...botonPrincipal, flex:1, width:'auto', minHeight:'52px', borderRadius:'16px', fontSize:'16px' }}>
+                        {ocupado ? <span className="spinner" /> : <><Check size={20} aria-hidden="true" /> Aprobar</>}
+                      </button>
                     </div>
                   </div>
+                );
+              })}
+            </section>
 
-                  {[
-                    { emoji:'📦', titulo:'Total pedidos',    valor:metricas.totalPedidos,      sub:'Hoy: '+metricas.pedidosHoy,             color:undefined },
-                    { emoji:'⏳', titulo:'Pendientes',       valor:metricas.pedidosPendientes, sub:'Requieren atención',                     color:'var(--tinta-roja)' },
-                    { emoji:'🏪', titulo:'Negocios',         valor:metricas.totalMerchants,    sub:metricas.merchantsAbiertos+' abiertos',   color:undefined },
-                    { emoji:'👥', titulo:'Clientes',         valor:metricas.totalClientes,     sub:'Registrados en app',                     color:'var(--tinta-verde)' },
-                  ].map(function(m, i){
-                    return <MetricaCard key={i} emoji={m.emoji} titulo={m.titulo} valor={m.valor} sub={m.sub} color={m.color} />;
-                  })}
+            {loadingM && <div className="skeleton" style={{ height:'170px', borderRadius:'20px' }} />}
+            {!loadingM && metricas && (
+              <div>
+                <TituloPanel>Ingresos</TituloPanel>
+                <div style={{ padding:'20px', borderRadius:'22px', background:'#F6C62F', color:'#14231B', marginBottom:'12px' }}>
+                  <p style={{ fontSize:'15px', fontWeight:750, margin:'0 0 4px' }}>Ingresos totales</p>
+                  <p className="ce-price" style={{ fontSize:'36px', lineHeight:1.1, fontWeight:850, margin:'0 0 6px' }}>{pesos(metricas.ingresoTotal)}</p>
+                  <p style={{ fontSize:'16px', fontWeight:650, margin:'0 0 12px' }}>Hoy: {pesos(metricas.ingresoHoy)}</p>
+                  <p style={{ fontSize:'15px', lineHeight:1.5, margin:0 }}>Comisión de Changuito: <b>{pesos(metricas.comisionTotal)}</b><br />Para los negocios: <b>{pesos(metricas.ingresosNetos)}</b></p>
+                </div>
+                <div style={{ ...cuadricula, marginBottom:'26px' }}>
+                  <MetricaCard emoji="📦" titulo="Pedidos"    valor={metricas.totalPedidos}      sub={'Hoy: ' + metricas.pedidosHoy} />
+                  <MetricaCard emoji="⏱" titulo="Pendientes" valor={metricas.pedidosPendientes} sub="Por atender" />
+                  <MetricaCard emoji="🏪" titulo="Negocios"   valor={metricas.totalMerchants}    sub={metricas.merchantsAbiertos + ' abiertos'} />
+                  <MetricaCard emoji="👤" titulo="Clientes"   valor={metricas.totalClientes}     sub="Registrados" />
                 </div>
 
-                {/* Estatus de pedidos */}
-                <div style={{ padding:'16px', borderRadius:'18px', background:'var(--bg-card)', border:'1px solid var(--border-subtle)', marginBottom:'16px' }}>
-                  <p style={{ fontSize:'13px', fontWeight:800, color:'var(--text-primary)', margin:'0 0 14px 0' }}>📊 Distribución de pedidos</p>
-                  {['pendiente','en_camino','entregado','cancelado'].map(function(s){
-                    const cfg = ESTATUS_CONFIG[s];
-                    const count = pedidos.filter(function(p){ return p.estatus === s; }).length;
-                    const pct   = metricas.totalPedidos > 0 ? Math.round(count/metricas.totalPedidos*100) : 0;
-                    return (
-                      <div key={s} style={{ marginBottom:'10px' }}>
-                        <div style={{ display:'flex', justifyContent:'space-between', marginBottom:'4px' }}>
-                          <span style={{ fontSize:'12px', fontWeight:600, color:'var(--text-secondary)' }}>{cfg.label}</span>
-                          <span style={{ fontSize:'12px', fontWeight:800, color:cfg.color }}>{count} ({pct}%)</span>
-                        </div>
-                        <div style={{ height:'6px', borderRadius:'3px', background:'var(--border-subtle)', overflow:'hidden' }}>
-                          <div style={{ height:'100%', width:pct+'%', borderRadius:'3px', background:cfg.color, transition:'width 0.5s ease' }} />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Estado de pagos */}
-                <div style={{ padding:'16px', borderRadius:'18px', background:'var(--bg-card)', border:'1px solid var(--border-subtle)', marginBottom:'16px' }}>
-                  <p style={{ fontSize:'13px', fontWeight:800, color:'var(--text-primary)', margin:'0 0 12px 0' }}>💳 Estado de pagos (todos)</p>
-                  {[
-                    { label:'💵 Efectivo (cobrar al repartidor)', key:'efectivo', color:'var(--tinta-verde)' },
-                    { label:'🔄 Transferencia pendiente',         key:'transferencia', color:'var(--tinta-amarilla)' },
-                  ].map(function(tp) {
-                    const count = pedidos.filter(function(p){
-                      return tp.key === 'efectivo' ? p.forma_pago === 'efectivo' : (p.forma_pago !== null && p.forma_pago !== 'efectivo');
-                    }).length;
-                    const pct = pedidos.length > 0 ? Math.round(count / pedidos.length * 100) : 0;
-                    return (
-                      <div key={tp.key} style={{ marginBottom:'10px' }}>
-                        <div style={{ display:'flex', justifyContent:'space-between', marginBottom:'4px' }}>
-                          <span style={{ fontSize:'11px', color:'var(--text-secondary)', fontWeight:600 }}>{tp.label}</span>
-                          <span style={{ fontSize:'11px', fontWeight:800, color:tp.color }}>{count} ({pct}%)</span>
-                        </div>
-                        <div style={{ height:'5px', borderRadius:'3px', background:'var(--border-subtle)', overflow:'hidden' }}>
-                          <div style={{ height:'100%', width:pct+'%', borderRadius:'3px', background:tp.color, transition:'width 0.5s ease' }} />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Solicitudes de rol pendientes */}
-                {solicitudes.filter(function(s){ return s.estado === 'pendiente'; }).length > 0 && (
-                  <div style={{ marginBottom:'16px' }}>
-                    <p style={{ fontSize:'13px', fontWeight:800, color:'var(--text-primary)', margin:'0 0 12px 0' }}>
-                      📋 Solicitudes de rol <span style={{ fontSize:'11px', padding:'2px 8px', borderRadius:'8px', background:'rgba(250,204,21,0.15)', color:'var(--tinta-amarilla)', fontWeight:700 }}>{solicitudes.filter(function(s){ return s.estado === 'pendiente'; }).length}</span>
-                    </p>
-                    {solicitudes.filter(function(s){ return s.estado === 'pendiente'; }).map(function(sol){
-                      return (
-                        <div key={sol.id} style={{ padding:'12px 14px', borderRadius:'14px', background:'var(--bg-card)', border:'1px solid rgba(250,204,21,0.3)', marginBottom:'8px' }}>
-                          <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:'8px' }}>
-                            <div>
-                              <p style={{ fontSize:'12px', fontWeight:800, color:'var(--text-primary)', margin:'0 0 2px 0' }}>{sol.email}</p>
-                              <p style={{ fontSize:'11px', color:'var(--tinta-amarilla)', fontWeight:700, margin:0 }}>
-                                {sol.rol_pedido === 'agente_inmuebles' ? '🏠 Agente Inmuebles' : '🚗 Agente Autos'}
-                              </p>
-                            </div>
-                            <span style={{ fontSize:'10px', color:'var(--text-muted)', fontWeight:600 }}>
-                              {new Date(sol.created_at).toLocaleDateString('es-MX', { day:'2-digit', month:'short' })}
-                            </span>
-                          </div>
-                          <div style={{ display:'flex', gap:'8px' }}>
-                            <button onClick={function(){ resolverSolicitud(sol.id, 'aprobado'); }}
-                              disabled={resolviendoSol === sol.id}
-                              style={{ flex:1, padding:'8px', borderRadius:'10px', border:'none', background:'rgba(34,197,94,0.15)', color:'var(--tinta-verde)', fontSize:'12px', fontWeight:800, cursor:resolviendoSol === sol.id ? 'not-allowed':'pointer' }}>
-                              {resolviendoSol === sol.id ? '...' : '✅ Aprobar'}
-                            </button>
-                            <button onClick={function(){ resolverSolicitud(sol.id, 'rechazado'); }}
-                              disabled={resolviendoSol === sol.id}
-                              style={{ flex:1, padding:'8px', borderRadius:'10px', border:'none', background:'rgba(239,68,68,0.12)', color:'var(--tinta-roja)', fontSize:'12px', fontWeight:800, cursor:resolviendoSol === sol.id ? 'not-allowed':'pointer' }}>
-                              {resolviendoSol === sol.id ? '...' : '❌ Rechazar'}
-                            </button>
-                          </div>
-                        </div>
-                      );
+                <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap:'14px', marginBottom:'20px' }}>
+                  <div style={{ ...tarjetaPanel, padding:'16px 16px 4px' }}>
+                    <h3 style={{ fontSize:'17px', fontWeight:850, margin:'0 0 14px' }}>Pedidos por estado</h3>
+                    {ESTATUS.map(function(s){
+                      const c = colorEstado(s);
+                      const count = pedidos.filter(function(p){ return p.estatus === s; }).length;
+                      return <Renglon key={s} nombre={c.texto} cuenta={count} color={BARRA_ESTADO[s]} pct={metricas.totalPedidos > 0 ? Math.round(count / metricas.totalPedidos * 100) : 0} />;
                     })}
                   </div>
-                )}
-                {solicitudes.filter(function(s){ return s.estado === 'pendiente'; }).length === 0 && (
-                  <div style={{ padding:'10px 14px', borderRadius:'12px', background:'rgba(34,197,94,0.06)', border:'1px solid rgba(34,197,94,0.15)', marginBottom:'16px' }}>
-                    <p style={{ fontSize:'12px', color:'var(--tinta-verde)', fontWeight:700, margin:0 }}>✅ Sin solicitudes pendientes</p>
+                  <div style={{ ...tarjetaPanel, padding:'16px 16px 4px' }}>
+                    <h3 style={{ fontSize:'17px', fontWeight:850, margin:'0 0 14px' }}>Formas de pago</h3>
+                    {[
+                      { label:'Efectivo (cobra el repartidor)', key:'efectivo', color:'var(--color-green)' },
+                      { label:'Transferencia u otra',           key:'transferencia', color:'var(--color-blue)' },
+                    ].map(function(tp) {
+                      const count = pedidos.filter(function(p){
+                        return tp.key === 'efectivo' ? p.forma_pago === 'efectivo' : (p.forma_pago !== null && p.forma_pago !== 'efectivo');
+                      }).length;
+                      return <Renglon key={tp.key} nombre={tp.label} cuenta={count} color={tp.color} pct={pedidos.length > 0 ? Math.round(count / pedidos.length * 100) : 0} />;
+                    })}
                   </div>
-                )}
-
-                {/* Info del admin */}
-                <div style={{ padding:'14px 16px', borderRadius:'16px', background:'var(--color-yellow-dim)', border:'1px solid rgba(250,204,21,0.3)' }}>
-                  <p style={{ fontSize:'12px', fontWeight:700, color:'var(--tinta-amarilla)', margin:'0 0 4px 0' }}>⚡ Administrador</p>
-                  <p style={{ fontSize:'13px', color:'var(--text-primary)', margin:'0 0 2px 0' }}>{props.session.user.email}</p>
-                  <p style={{ fontSize:'11px', color:'var(--text-muted)', margin:0 }}>Changuito Express · God Mode</p>
                 </div>
+
+                <p style={{ fontSize:'15px', lineHeight:1.5, color:'var(--text-secondary)', margin:0, overflowWrap:'anywhere' }}>Cuenta de administración: <b style={{ color:'var(--text-primary)' }}>{props.session.user.email}</b></p>
               </div>
             )}
           </div>

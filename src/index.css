@@ -24,6 +24,7 @@
   /* Los colores de marca van en fondos, bandas e íconos grandes.
      Como letra o ícono chico se usan estas variantes legibles (4.5:1 o más). */
   --tinta-amarilla:   #14231B;
+  --tinta-oro:        #946000;
   --tinta-verde:      #14784A;
   --tinta-roja:       #CF2128;
   --tinta-azul:       #0B4FA8;
@@ -74,6 +75,7 @@
   --neon-br: #FF5A60;
   --neon-size: 120px;
   --tinta-amarilla:   #F6C62F;
+  --tinta-oro:        #F6C62F;
   --tinta-verde:      #3CC587;
   --tinta-roja:       #FF5A60;
   --tinta-azul:       #5AA7F5;

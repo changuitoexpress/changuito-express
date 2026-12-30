@@ -1,13 +1,15 @@
 /* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Icono } from "./components/Icono";
-import { Cabecera, Fallo, Mundo, Vacio } from "./components/Mundo";
-import { Wallet, Package, RefreshCw, ChevronRight, MessageCircle } from 'lucide-react';
+import { Fallo, Vacio } from "./components/Mundo";
+import { Changuito } from "./components/Changuito";
+import { ArrowLeft, Wallet, Package, RefreshCw, ChevronRight, MessageCircle } from 'lucide-react';
 import { supabase, ThemeToggle } from './App';
 import type { AppSession, Theme } from './App';
 import { getFreeShippingProgress } from './freeShippingProgress';
 import { getOrderTrackingStage, ORDER_TRACKING_STEPS } from './orderTracking.js';
 import PedidoChat from './components/PedidoChat';
+import CalleDelPedido from './components/CalleDelPedido';
 
 interface Props {
   session:       AppSession;
@@ -43,50 +45,7 @@ function colorEstatus(estatus: string) {
   if (paso < 0) return 'var(--tinta-roja)';
   if (paso === 2) return 'var(--tinta-azul)';
   if (paso === 3) return 'var(--tinta-verde)';
-  return 'var(--tinta-amarilla)';
-}
-
-function SeguimientoPedido(props: { estatus: string }) {
-  const pasoActual = getOrderTrackingStage(props.estatus);
-  if (pasoActual < 0) return null;
-
-  const colorActual = pasoActual === 2
-    ? 'var(--tinta-azul)'
-    : pasoActual === 3
-      ? 'var(--tinta-verde)'
-      : 'var(--tinta-amarilla)';
-  const progreso = (pasoActual / (ORDER_TRACKING_STEPS.length - 1)) * 75;
-
-  return (
-    <div
-      role="group"
-      aria-label={'Seguimiento del pedido: ' + ORDER_TRACKING_STEPS[pasoActual]}
-      style={{ marginTop: '14px', padding: '12px 4px 10px', borderRadius: '16px', background: 'var(--bg-base)', border: '1px solid var(--border-subtle)' }}
-    >
-      <div style={{ position: 'relative', display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', columnGap: '6px' }}>
-        <div aria-hidden="true" style={{ position: 'absolute', top: '13px', left: '12.5%', right: '12.5%', height: '3px', borderRadius: '3px', background: 'var(--border-medium)' }} />
-        <div aria-hidden="true" style={{ position: 'absolute', top: '13px', left: '12.5%', width: progreso + '%', height: '3px', borderRadius: '3px', background: 'var(--color-green)' }} />
-        {ORDER_TRACKING_STEPS.map(function (etapa, indice) {
-          const completado = indice < pasoActual || pasoActual === 3;
-          const activo = indice === pasoActual;
-          const color = completado ? 'var(--boton-verde)' : activo ? colorActual : 'var(--border-medium)';
-          return (
-            <div key={etapa} aria-current={activo ? 'step' : undefined} style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '5px', minWidth: 0 }}>
-              <span style={{ width: '28px', height: '28px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: completado ? color : 'var(--bg-card)', border: '2px solid ' + color, color: completado ? '#ffffff' : 'var(--text-primary)', fontSize: '14px', lineHeight: 1, fontWeight: 900 }}>
-                {completado ? <Icono e="✓" size={16} strokeWidth={3} /> : indice + 1}
-              </span>
-              <span className={activo ? undefined : 'ce-etapa'} style={{ textAlign: 'center', letterSpacing: '-.025em', color: activo || completado ? 'var(--text-primary)' : 'var(--text-muted)', fontSize: '14px', lineHeight: 1.15, fontWeight: activo ? 800 : 600 }}>
-                {etapa}
-              </span>
-            </div>
-          );
-        })}
-      </div>
-      <p aria-live="polite" aria-atomic="true" style={{ margin: '8px 0 0', textAlign: 'center', color: colorActual, fontSize: '14px', fontWeight: 800 }}>
-        Actualizado en tiempo real · {ORDER_TRACKING_STEPS[pasoActual]}
-      </p>
-    </div>
-  );
+  return 'var(--tinta-oro)';
 }
 
 async function cargarResumenEntregados(uid: string): Promise<{ entregados: number; totalGastado: number }> {
@@ -128,6 +87,9 @@ async function cargarResumenEntregados(uid: string): Promise<{ entregados: numbe
 
   return { entregados, totalGastado };
 }
+
+const ORO = 'linear-gradient(135deg,#facc15,#f59e0b)';
+const botonCabecera: React.CSSProperties = { width: '44px', height: '44px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', border: 'none', borderRadius: '14px', background: 'var(--border-subtle)', color: 'var(--text-primary)', cursor: 'pointer' };
 
 export default function ChangoMonedero(props: Props) {
   const [monedero, setMonedero]   = useState<MonederoData | null>(null);
@@ -282,6 +244,10 @@ export default function ChangoMonedero(props: Props) {
     monedero?.envios_gratis_usados ?? 0,
   );
   const cashback     = monedero?.saldo_cashback ?? 0;
+  const nivel        = totalGastado >= 5000 ? 'Oro' : totalGastado >= 1000 ? 'Plata' : 'Bronce';
+  const colorNivel   = props.theme === 'dark'
+    ? { Oro: '#F6C62F', Plata: '#94A3B8', Bronce: '#CD7F32' }
+    : { Oro: 'var(--tinta-oro)', Plata: '#64748B', Bronce: '#A05A1C' };
 
   if (chatPedido) {
     return (
@@ -296,18 +262,28 @@ export default function ChangoMonedero(props: Props) {
   }
 
   return (
-    <Mundo mundo="cartera">
-      <Cabecera mundo="cartera" titulo="Changui Monedero" texto="Tu saldo, tus pedidos y tus envíos gratis." onVolver={props.onVolver} tema={<ThemeToggle theme={props.theme} onToggle={props.onThemeToggle} />}
-        accion={<button type="button" className="mu-volver ce-press" onClick={cargar} aria-label="Recargar monedero" title="Recargar monedero"><RefreshCw size={19} /></button>} />
-      <div className="mu-filtros">
-        <div className="mu-fichas" role="group" aria-label="Secciones del monedero" style={{ marginTop: 0 }}>
+    <div className="ce-pantalla ce-columna" style={{ minHeight: '100vh', maxWidth: '480px', margin: '0 auto', background: 'var(--bg-base)', color: 'var(--text-primary)' }}>
+
+      {/* Encabezado */}
+      <header style={{ position: 'sticky', top: 0, zIndex: 50, background: 'var(--bg-nav)', backdropFilter: 'blur(20px)', borderBottom: '1px solid var(--border-subtle)', padding: '12px 16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(8px, 3vw, 12px)', marginBottom: '12px' }}>
+          <button type="button" className="ce-press" aria-label="Volver" onClick={props.onVolver} style={botonCabecera}><ArrowLeft size={20} /></button>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <p style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '12px', color: 'var(--tinta-oro)', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.12em' }}><Icono e="💰" size={13} />Mi cuenta</p>
+            <h1 style={{ fontSize: 'clamp(14px, calc(9vw - 14px), 20px)', whiteSpace: 'nowrap', lineHeight: 1.15, fontWeight: 900, letterSpacing: '-.02em', color: 'var(--text-primary)' }}>ChanguiMonedero</h1>
+          </div>
+          <button type="button" className="ce-press" onClick={cargar} aria-label="Recargar monedero" title="Recargar monedero" style={botonCabecera}><RefreshCw size={18} style={{ color: 'var(--text-muted)' }} /></button>
+          <ThemeToggle theme={props.theme} onToggle={props.onThemeToggle} />
+        </div>
+        <div role="group" aria-label="Secciones del monedero" style={{ display: 'flex', gap: '3px', padding: '3px', borderRadius: '15px', background: 'var(--border-subtle)' }}>
           {([['resumen', 'Saldo', '💰'], ['historial', 'Pedidos', '📦'], ['como', 'Beneficios', '🎁']] as const).map(function (t) {
-            return <button type="button" key={t[0]} className="ce-press" aria-pressed={tab === t[0]} onClick={function () { setTab(t[0]); }} style={{ flex: '1 0 auto', justifyContent: 'center' }}><Icono e={t[2]} size={17} />{t[1]}</button>;
+            const activo = tab === t[0];
+            return <button type="button" key={t[0]} className="ce-press" aria-pressed={activo} onClick={function () { setTab(t[0]); }} style={{ flex: 1, minHeight: '44px', padding: '0 4px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', border: 'none', borderRadius: '12px', cursor: 'pointer', fontSize: '14px', fontWeight: activo ? 850 : 650, background: activo ? 'var(--color-yellow)' : 'transparent', color: activo ? '#020617' : 'var(--text-secondary)' }}><Icono e={t[2]} size={15} />{t[1]}</button>;
           })}
         </div>
-      </div>
+      </header>
 
-      <div className="mu-cuerpo" style={{ paddingBottom: '50px' }}>
+      <div style={{ padding: '16px 16px 50px' }}>
 
         {loadingCurrentUser && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -325,19 +301,22 @@ export default function ChangoMonedero(props: Props) {
         {!loadingCurrentUser && !loadErrorCurrentUser && tab === 'resumen' && (
           <div>
             {/* Tarjeta principal ChanguiMonedas */}
-            <section aria-label="Saldo" style={{ padding: '20px 22px 22px', borderRadius: '26px', background: '#14784A', color: '#ffffff', marginBottom: '14px' }}>
-              <p style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '15px', fontWeight: 700 }}><Wallet size={20} aria-hidden="true" color="#F6C62F" />ChangoPesos · <span style={{ marginLeft: "-3px" }}>Saldo disponible</span></p>
-              <p style={{ margin: '10px 0 8px', fontSize: '46px', fontWeight: 850, lineHeight: 1, fontVariantNumeric: 'tabular-nums', color: '#F6C62F' }}>${cashback.toFixed(2)}</p>
-              <p style={{ fontSize: '15px', overflowWrap: 'anywhere' }}>{props.session.user.nombre ?? props.session.user.email?.split('@')[0]}</p>
+            <section aria-label="Saldo" style={{ position: 'relative', overflow: 'hidden', padding: '24px', borderRadius: '22px', background: ORO, color: '#020617', marginBottom: '16px' }}>
+              <span aria-hidden="true" style={{ position: 'absolute', right: '-20px', top: '-20px', width: '120px', height: '120px', borderRadius: '50%', background: 'rgba(255,255,255,0.15)' }} />
+              <span aria-hidden="true" style={{ position: 'absolute', right: '20px', bottom: '-30px', width: '80px', height: '80px', borderRadius: '50%', background: 'rgba(255,255,255,0.1)' }} />
+              <p style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', fontSize: '13px', fontWeight: 800, letterSpacing: '.1em', textTransform: 'uppercase', color: '#3b3208' }}><Wallet size={22} aria-hidden="true" />ChangoPesos</p>
+              <p style={{ position: 'relative', fontSize: '14px', fontWeight: 700, color: '#3b3208' }}>Saldo disponible</p>
+              <p style={{ position: 'relative', margin: '4px 0 6px', fontSize: '44px', fontWeight: 900, letterSpacing: '-.02em', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>${cashback.toFixed(2)}</p>
+              <p style={{ position: 'relative', fontSize: '14px', color: '#3b3208', overflowWrap: 'anywhere' }}>{props.session.user.nombre ?? props.session.user.email?.split('@')[0]}</p>
             </section>
 
             {/* Stats grid */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
               {[
                 { emoji: '📦', label: 'Pedidos totales',   value: String(monedero?.pedidos_realizados ?? 0), color: 'var(--text-primary)' },
-                { emoji: '💸', label: 'Total gastado',     value: '$' + totalGastado.toLocaleString('es-MX', { maximumFractionDigits: 0 }), color: 'var(--tinta-amarilla)' },
+                { emoji: '💸', label: 'Total gastado',     value: '$' + totalGastado.toLocaleString('es-MX', { maximumFractionDigits: 0 }), color: 'var(--tinta-oro)' },
                 { emoji: '🚚', label: 'Envíos gratis',     value: String(monedero?.envios_gratis_usados ?? 0), color: 'var(--tinta-verde)' },
-                { emoji: '⭐', label: 'Nivel',             value: totalGastado >= 5000 ? 'Oro' : totalGastado >= 1000 ? 'Plata' : 'Bronce', color: 'var(--text-primary)' },
+                { emoji: '⭐', label: 'Nivel',             value: nivel, color: colorNivel[nivel] },
               ].map(function(s) {
                 return (
                   <div key={s.label} style={{ padding: '16px', borderRadius: '18px', background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', textAlign: 'center' }}>
@@ -358,12 +337,12 @@ export default function ChangoMonedero(props: Props) {
                     {envioGratis.available ? '¡Ya tienes envío gratis disponible!' : envioGratis.remainingOrders + ' pedido' + (envioGratis.remainingOrders !== 1 ? 's' : '') + ' más'}
                   </p>
                 </div>
-                <span style={{ fontSize: '20px', fontWeight: 900, color: envioGratis.available ? 'var(--tinta-verde)' : 'var(--tinta-amarilla)' }}>
+                <span style={{ fontSize: '20px', fontWeight: 900, color: envioGratis.available ? 'var(--tinta-verde)' : 'var(--tinta-oro)' }}>
                   {envioGratis.progressPercent}%
                 </span>
               </div>
               <div style={{ height: '10px', borderRadius: '5px', background: 'var(--border-subtle)', overflow: 'hidden' }}>
-                <div style={{ height: '100%', width: Math.min(envioGratis.progressPercent, 100) + '%', borderRadius: '5px', background: envioGratis.available ? '#1E9158' : '#F6C62F', transition: 'width 0.8s ease' }} />
+                <div style={{ height: '100%', width: Math.min(envioGratis.progressPercent, 100) + '%', borderRadius: '5px', background: envioGratis.available ? 'linear-gradient(90deg,#1E9158,#14784A)' : 'linear-gradient(90deg,#facc15,#f59e0b)', transition: 'width 0.8s ease' }} />
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '6px' }}>
                 <span style={{ fontSize: '14px', color: 'var(--text-muted)', fontWeight: 600 }}>{envioGratis.cycleCount}/10 pedidos</span>
@@ -377,7 +356,7 @@ export default function ChangoMonedero(props: Props) {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                   <p style={{ fontSize: '14px', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>Últimos pedidos</p>
                   <button onClick={function(){ setTab('historial'); }}
-                    style={{ minHeight: '44px', display: 'flex', alignItems: 'center', gap: '4px', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--tinta-amarilla)', fontSize: '14px', fontWeight: 700 }}>
+                    style={{ minHeight: '44px', display: 'flex', alignItems: 'center', gap: '4px', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--tinta-oro)', fontSize: '14px', fontWeight: 700 }}>
                     Ver todos <ChevronRight style={{ width: '14px', height: '14px' }} />
                   </button>
                 </div>
@@ -387,8 +366,8 @@ export default function ChangoMonedero(props: Props) {
                     <div key={p.id} style={{ padding: '12px 14px', borderRadius: '14px', background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', marginBottom: '8px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                          <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: '#F6C62F', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                            <Package style={{ width: '16px', height: '16px', color: '#14231B' }} />
+                          <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'var(--color-yellow-dim)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <Package style={{ width: '16px', height: '16px', color: 'var(--tinta-oro)' }} />
                           </div>
                           <div>
                             <p style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 1px 0', maxWidth: '160px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.negocio_nombre ?? 'Pedido'}</p>
@@ -396,11 +375,11 @@ export default function ChangoMonedero(props: Props) {
                           </div>
                         </div>
                         <div style={{ textAlign: 'right' }}>
-                          <p style={{ fontSize: '14px', fontWeight: 900, color: 'var(--tinta-amarilla)', margin: '0 0 2px 0' }}>${(p.total_pagar ?? 0).toFixed(0)}</p>
+                          <p style={{ fontSize: '14px', fontWeight: 900, color: 'var(--tinta-oro)', margin: '0 0 2px 0' }}>${(p.total_pagar ?? 0).toFixed(0)}</p>
                           <span style={{ fontSize: '14px', fontWeight: 800, color: colorEstatus(p.estatus) }}>{etiquetaEstatus(p.estatus)}</span>
                         </div>
                       </div>
-                      <SeguimientoPedido estatus={p.estatus} />
+                      <CalleDelPedido estatus={p.estatus} />
                       {p.repartidor_id && p.estatus !== 'entregado' && p.estatus !== 'cancelado' && (
                         <button type="button" onClick={function () { setChatPedido(p); }}
                           style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, width: '100%', marginTop: 9, minHeight: 48, padding: '8px 12px', border: '1px solid var(--border-medium)', borderRadius: 14, background: 'var(--bg-base)', color: 'var(--text-primary)', fontSize: 14, fontWeight: 800, cursor: 'pointer' }}>
@@ -439,8 +418,8 @@ export default function ChangoMonedero(props: Props) {
                 <div key={p.id} style={{ padding: '14px 16px', borderRadius: '16px', background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', marginBottom: '8px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-                      <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: '#F6C62F', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                        <Package style={{ width: '18px', height: '18px', color: '#14231B' }} />
+                      <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: 'var(--color-yellow-dim)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                        <Package style={{ width: '18px', height: '18px', color: 'var(--tinta-oro)' }} />
                       </div>
                       <div style={{ minWidth: 0 }}>
                         <p style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 2px 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '180px' }}>
@@ -450,11 +429,11 @@ export default function ChangoMonedero(props: Props) {
                       </div>
                     </div>
                     <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                      <p style={{ fontSize: '14px', fontWeight: 900, color: 'var(--tinta-amarilla)', margin: '0 0 3px 0' }}>${(p.total_pagar ?? 0).toFixed(0)}</p>
+                      <p style={{ fontSize: '14px', fontWeight: 900, color: 'var(--tinta-oro)', margin: '0 0 3px 0' }}>${(p.total_pagar ?? 0).toFixed(0)}</p>
                       <span style={{ fontSize: '14px', fontWeight: 800, color: color }}>{etiquetaEstatus(p.estatus)}</span>
                     </div>
                   </div>
-                  <SeguimientoPedido estatus={p.estatus} />
+                  <CalleDelPedido estatus={p.estatus} />
                   {p.repartidor_id && p.estatus !== 'entregado' && p.estatus !== 'cancelado' && (
                     <button type="button" onClick={function () { setChatPedido(p); }}
                       style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, width: '100%', marginTop: 10, minHeight: 48, padding: '9px 12px', border: '1px solid var(--border-medium)', borderRadius: 14, background: 'var(--bg-base)', color: 'var(--text-primary)', fontSize: 14, fontWeight: 800, cursor: 'pointer' }}>
@@ -492,9 +471,13 @@ export default function ChangoMonedero(props: Props) {
         {!loadingCurrentUser && !loadErrorCurrentUser && tab === 'como' && (
           <div>
             {/* Hero */}
-            <div style={{ padding: '4px 0 18px' }}>
-              <h2>ChanguiMonedas</h2>
-              <p style={{ marginTop: '5px', fontSize: '16px', color: 'var(--text-secondary)' }}>El programa de lealtad de Changuito Express.</p>
+            <div style={{ position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'center', gap: '16px', padding: '18px 20px', borderRadius: '22px', background: ORO, color: '#020617', marginBottom: '16px' }}>
+              <span aria-hidden="true" style={{ position: 'absolute', right: '-20px', top: '-20px', width: '120px', height: '120px', borderRadius: '50%', background: 'rgba(255,255,255,0.15)' }} />
+              <Changuito size={84} style={{ flexShrink: 0 }} />
+              <div style={{ position: 'relative' }}>
+                <h2 style={{ fontSize: '21px', fontWeight: 900, letterSpacing: '-.02em', lineHeight: 1.15 }}>ChanguiMonedas</h2>
+                <p style={{ marginTop: '4px', fontSize: '14px', lineHeight: 1.4, color: '#3b3208' }}>El programa de lealtad de Changuito Express</p>
+              </div>
             </div>
 
             {/* Beneficios */}
@@ -522,8 +505,8 @@ export default function ChangoMonedero(props: Props) {
             ].map(function(b) {
               return (
                 <div key={b.titulo} style={{ display: 'flex', gap: '14px', padding: '16px', borderRadius: '18px', background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', marginBottom: '12px' }}>
-                  <div style={{ width: '44px', height: '44px', borderRadius: '14px', background: '#F6C62F', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', flexShrink: 0 }}>
-                    <Icono e={b.emoji} size={22} style={{ color: '#14231B' }} />
+                  <div style={{ width: '44px', height: '44px', borderRadius: '14px', background: 'var(--color-yellow-dim)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', flexShrink: 0 }}>
+                    <Icono e={b.emoji} size={22} style={{ color: 'var(--tinta-oro)' }} />
                   </div>
                   <div>
                     <p style={{ fontSize: '14px', fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 4px 0' }}>{b.titulo}</p>
@@ -534,7 +517,7 @@ export default function ChangoMonedero(props: Props) {
             })}
 
             <div style={{ padding: '14px 16px', borderRadius: '16px', background: 'var(--color-yellow-dim)', border: '1px solid rgba(246,198,47,0.3)', textAlign: 'center' }}>
-              <p style={{ fontSize: '14px', fontWeight: 700, color: 'var(--tinta-amarilla)', margin: '0 0 4px 0' }}><Icono e="🐒" size={14} style={{ marginRight: '5px', verticalAlign: '-2px' }} />Tip Changuito</p>
+              <p style={{ fontSize: '14px', fontWeight: 700, color: 'var(--tinta-oro)', margin: '0 0 4px 0' }}><Icono e="🐒" size={14} style={{ marginRight: '5px', verticalAlign: '-2px' }} />Tip Changuito</p>
               <p style={{ fontSize: '14px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
                 Las ChanguiMonedas no caducan mientras tu cuenta esté activa. ¡Pide seguido y ahorra más!
               </p>
@@ -542,6 +525,6 @@ export default function ChangoMonedero(props: Props) {
           </div>
         )}
       </div>
-    </Mundo>
+    </div>
   );
 }

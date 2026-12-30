@@ -31,7 +31,7 @@ Textos modificados: en la portada del Súper dice «Elige y te lo llevamos a tu 
 - **Pieza 3D nueva:** WebP transparente de 480 px de ancho en `public/arte`, y su nombre y alto en `PiezaArte` y `MEDIDAS_ARTE` (`Changuito.tsx`).
 - **Pantalla nueva de 480 px:** ponle la clase `ce-columna` a su contenedor para que en computadora salga la ciudad a los lados. La imagen solo se descarga desde 760 px de ancho.
 - **Títulos:** clase `ce-display`. La fuente incluye español completo; un símbolo raro sale con otra letra.
-- **Caché:** `public/sw.js` pasó a `changuito-v5`. Si cambias un archivo de la lista `PRECACHE`, sube el número.
+- **Caché:** `public/sw.js` pasó a `changuito-v7`. Si cambias un archivo de la lista `PRECACHE`, sube el número.
 
 ## Qué se probó
 
@@ -45,4 +45,28 @@ Textos modificados: en la portada del Súper dice «Elige y te lo llevamos a tu 
 
 Falta probar en un teléfono real y hacer un pedido de prueba verdadero antes de publicar.
 
-Pendiente: el panel del repartidor (`src/RepasDashboard.tsx`) tomó los colores nuevos, pero conserva su acomodo, su letra y sus emojis de antes.
+## Segunda etapa: paneles, peso, hora y seguimiento
+
+| Tema | Antes | Ahora | Dónde |
+| --- | --- | --- | --- |
+| Panel del repartidor | textos de 9 a 13 px, emojis, botones chicos | un botón grande por estado, cuánto cobrar a la vista y «Cómo llegar» | `src/RepasDashboard.tsx`, piezas en `src/components/Panel.tsx` |
+| Panel de administración | métricas primero | arriba lo que necesita atención; los números, después | `src/AdminGodMode.tsx`, `src/admin/` |
+| Peso al abrir con sesión (390x844) | 2,909 KB | 426 KB | `SmartImg.tsx`, `src/fotosLigeras.ts`, `public/productos`, logotipo de 384 px |
+| Carga, entrada y pedido confirmado | día o noche según el tema | mañana, día, tarde o noche según la hora de Puebla | `index.html` (`ceHora`), `--ce-cielo-hora` y `--ce-ciudad-hora` en `src/presentacion.css` |
+| Seguimiento del pedido | cuatro círculos | la moto oficial avanza por la calle según el estado real | `src/components/CalleDelPedido.tsx` |
+
+- **Ver otra hora:** agrega `?hora=18:00` a la dirección.
+- **Fotos del Súper:** `fotosLigeras.ts` lista las que tienen copia ligera (WebP de 480 px, hasta 39 KB). La original no se tocó y se usa si la copia falla. Si alguien reemplaza una foto en Supabase con el mismo nombre de archivo, hay que rehacer su copia; con nombre nuevo no hace falta nada.
+- **Fotos en listas:** usa `SmartImg`. Pide cada foto cuando está por verse.
+- **Propuesta:** `src/Dashboard.bak.tsx` (139 KB) no lo usa nadie. Se puede borrar; no llega al teléfono del cliente.
+
+## Pantallas de arranque
+
+1. **Arranque de Android:** lo arma el sistema con `public/manifest.json`: fondo blanco e ícono oficial a todo color (antes eran 256 colores). Un acceso ya instalado puede tardar días en tomar el cambio; quitarlo y volverlo a agregar lo muestra enseguida.
+2. **Escena de carga:** está en `index.html` (`.ce-arranque`) y sigue en `src/components/ChanguitoLoader.tsx` con las mismas clases. Solo se mueven capas con `transform` y `opacity`, y se queda quieta con «reducir movimiento». No agrega espera: se ve lo que tarda en abrir la app.
+
+- **Capas:** cielo y sol en CSS; `volcanes-*`, `autopista-*` (Lomas, se repite sin costura cada 800 px) y `autopista-flores` en `public/arte`, en AVIF y con copia WebP para teléfonos viejos. El logotipo es siempre la imagen oficial.
+- **Hora:** sigue `data-momento` (mañana, día, tarde y noche, con la hora de Puebla). Para ver la noche: `?hora=22:00`.
+- **Estrellas (`estrellas.svg`):** Orión y las Pléyades con su forma e inclinación reales, vistas al poniente desde Lomas. Las Pléyades van ampliadas y las dos más juntas de lo real para que quepan en el teléfono.
+- **Volcanes:** dibujados a partir del relieve real del Popocatépetl y el Iztaccíhuatl, con la altura exagerada. Datos: Terrain Tiles en AWS (Mapzen/Tilezen), con SRTM cortesía del U.S. Geological Survey.
+- **Peso:** unos 60 KB en la primera visita, y solo la hora que toca. Después sale de la memoria del teléfono (`ARRANQUE` en `public/sw.js`).
