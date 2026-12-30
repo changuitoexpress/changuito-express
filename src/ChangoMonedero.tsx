@@ -8,6 +8,7 @@ import type { AppSession, Theme } from './App';
 import { getFreeShippingProgress } from './freeShippingProgress';
 import { getOrderTrackingStage, ORDER_TRACKING_STEPS } from './orderTracking.js';
 import PedidoChat from './components/PedidoChat';
+import CalleDelPedido from './components/CalleDelPedido';
 
 interface Props {
   session:       AppSession;
@@ -44,49 +45,6 @@ function colorEstatus(estatus: string) {
   if (paso === 2) return 'var(--tinta-azul)';
   if (paso === 3) return 'var(--tinta-verde)';
   return 'var(--tinta-amarilla)';
-}
-
-function SeguimientoPedido(props: { estatus: string }) {
-  const pasoActual = getOrderTrackingStage(props.estatus);
-  if (pasoActual < 0) return null;
-
-  const colorActual = pasoActual === 2
-    ? 'var(--tinta-azul)'
-    : pasoActual === 3
-      ? 'var(--tinta-verde)'
-      : 'var(--tinta-amarilla)';
-  const progreso = (pasoActual / (ORDER_TRACKING_STEPS.length - 1)) * 75;
-
-  return (
-    <div
-      role="group"
-      aria-label={'Seguimiento del pedido: ' + ORDER_TRACKING_STEPS[pasoActual]}
-      style={{ marginTop: '14px', padding: '12px 4px 10px', borderRadius: '16px', background: 'var(--bg-base)', border: '1px solid var(--border-subtle)' }}
-    >
-      <div style={{ position: 'relative', display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', columnGap: '6px' }}>
-        <div aria-hidden="true" style={{ position: 'absolute', top: '13px', left: '12.5%', right: '12.5%', height: '3px', borderRadius: '3px', background: 'var(--border-medium)' }} />
-        <div aria-hidden="true" style={{ position: 'absolute', top: '13px', left: '12.5%', width: progreso + '%', height: '3px', borderRadius: '3px', background: 'var(--color-green)' }} />
-        {ORDER_TRACKING_STEPS.map(function (etapa, indice) {
-          const completado = indice < pasoActual || pasoActual === 3;
-          const activo = indice === pasoActual;
-          const color = completado ? 'var(--boton-verde)' : activo ? colorActual : 'var(--border-medium)';
-          return (
-            <div key={etapa} aria-current={activo ? 'step' : undefined} style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '5px', minWidth: 0 }}>
-              <span style={{ width: '28px', height: '28px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: completado ? color : 'var(--bg-card)', border: '2px solid ' + color, color: completado ? '#ffffff' : 'var(--text-primary)', fontSize: '14px', lineHeight: 1, fontWeight: 900 }}>
-                {completado ? <Icono e="✓" size={16} strokeWidth={3} /> : indice + 1}
-              </span>
-              <span className={activo ? undefined : 'ce-etapa'} style={{ textAlign: 'center', letterSpacing: '-.025em', color: activo || completado ? 'var(--text-primary)' : 'var(--text-muted)', fontSize: '14px', lineHeight: 1.15, fontWeight: activo ? 800 : 600 }}>
-                {etapa}
-              </span>
-            </div>
-          );
-        })}
-      </div>
-      <p aria-live="polite" aria-atomic="true" style={{ margin: '8px 0 0', textAlign: 'center', color: colorActual, fontSize: '14px', fontWeight: 800 }}>
-        Actualizado en tiempo real · {ORDER_TRACKING_STEPS[pasoActual]}
-      </p>
-    </div>
-  );
 }
 
 async function cargarResumenEntregados(uid: string): Promise<{ entregados: number; totalGastado: number }> {
@@ -400,7 +358,7 @@ export default function ChangoMonedero(props: Props) {
                           <span style={{ fontSize: '14px', fontWeight: 800, color: colorEstatus(p.estatus) }}>{etiquetaEstatus(p.estatus)}</span>
                         </div>
                       </div>
-                      <SeguimientoPedido estatus={p.estatus} />
+                      <CalleDelPedido estatus={p.estatus} />
                       {p.repartidor_id && p.estatus !== 'entregado' && p.estatus !== 'cancelado' && (
                         <button type="button" onClick={function () { setChatPedido(p); }}
                           style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, width: '100%', marginTop: 9, minHeight: 48, padding: '8px 12px', border: '1px solid var(--border-medium)', borderRadius: 14, background: 'var(--bg-base)', color: 'var(--text-primary)', fontSize: 14, fontWeight: 800, cursor: 'pointer' }}>
@@ -454,7 +412,7 @@ export default function ChangoMonedero(props: Props) {
                       <span style={{ fontSize: '14px', fontWeight: 800, color: color }}>{etiquetaEstatus(p.estatus)}</span>
                     </div>
                   </div>
-                  <SeguimientoPedido estatus={p.estatus} />
+                  <CalleDelPedido estatus={p.estatus} />
                   {p.repartidor_id && p.estatus !== 'entregado' && p.estatus !== 'cancelado' && (
                     <button type="button" onClick={function () { setChatPedido(p); }}
                       style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, width: '100%', marginTop: 10, minHeight: 48, padding: '9px 12px', border: '1px solid var(--border-medium)', borderRadius: 14, background: 'var(--bg-base)', color: 'var(--text-primary)', fontSize: 14, fontWeight: 800, cursor: 'pointer' }}>

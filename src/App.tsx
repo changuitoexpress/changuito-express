@@ -485,7 +485,7 @@ function AuthScreen(props: {
     >
       <style>{`
         .auth-screen, .auth-screen * { box-sizing: border-box; }
-        .auth-screen { position: relative; min-height: 100dvh; display: flex; justify-content: center; background: var(--ce-cielo); color: var(--text-primary); }
+        .auth-screen { position: relative; min-height: 100dvh; display: flex; justify-content: center; background: var(--ce-cielo-hora); color: var(--text-primary); }
         .auth-screen button { font: inherit; }
         .auth-screen button:focus-visible, .auth-screen input:focus-visible { outline: 3px solid var(--tinta-azul) !important; outline-offset: 2px; }
         .auth-tema { position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); right: 16px; z-index: 10; }

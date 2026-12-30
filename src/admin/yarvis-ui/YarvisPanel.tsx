@@ -56,12 +56,12 @@ export default function YarvisPanel(props: Props) {
     raised: dark ? 'rgba(255,255,255,.075)' : '#fffdf7',
     border: 'var(--border-subtle, rgba(123,103,62,.16))',
     text: 'var(--text-primary, #27342e)',
-    muted: 'var(--text-muted, #788078)',
+    muted: 'var(--text-secondary)',
     accent: 'var(--color-yellow, #f1bd39)',
-    accentText: dark ? '#241d08' : '#33270b',
-    green: 'var(--color-green, #438a60)',
+    accentText: '#14231B',
+    green: 'var(--tinta-verde)',
     greenSoft: 'var(--color-green-dim, rgba(67,138,96,.12))',
-    red: 'var(--color-red, #bd5145)',
+    red: 'var(--tinta-roja)',
     redSoft: 'var(--color-red-dim, rgba(189,81,69,.1))',
   };
   const panelStyle: React.CSSProperties = {
@@ -70,7 +70,7 @@ export default function YarvisPanel(props: Props) {
     display: 'flex', flexDirection: 'column', overflow: 'hidden', borderRadius: '24px',
     background: colors.panel, color: colors.text, border: '1px solid ' + colors.border,
     boxShadow: dark ? '0 24px 80px rgba(0,0,0,.42)' : '0 24px 70px rgba(77,60,26,.2)',
-    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    fontFamily: 'var(--ce-texto)',
   };
   const buttonBase: React.CSSProperties = {
     border: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center',
@@ -244,7 +244,7 @@ export default function YarvisPanel(props: Props) {
 
   return (
     <section role="dialog" aria-modal="false" aria-label="Asistente YARVIS" aria-busy={busy} style={panelStyle}>
-      <header style={{ padding: '18px 18px 15px', background: dark ? 'linear-gradient(135deg, rgba(241,189,57,.12), rgba(67,138,96,.08))' : 'linear-gradient(135deg, #fff4d5, #f5f3e5)', borderBottom: '1px solid ' + colors.border }}>
+      <header style={{ padding: '18px 18px 15px', background: dark ? 'rgba(255,255,255,.04)' : '#FBF5E8', borderBottom: '1px solid ' + colors.border }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
             <div style={{ width: 42, height: 42, borderRadius: 15, display: 'grid', placeItems: 'center', flexShrink: 0, color: colors.accentText, background: colors.accent, boxShadow: '0 6px 16px rgba(180,130,24,.18)' }}>
@@ -252,17 +252,17 @@ export default function YarvisPanel(props: Props) {
             </div>
             <div style={{ minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                <h2 style={{ margin: 0, fontSize: 16, lineHeight: 1.15, letterSpacing: '-.02em', fontWeight: 850 }}>YARVIS</h2>
-                <span style={{ padding: '3px 7px', borderRadius: 999, background: colors.greenSoft, color: colors.green, fontSize: 9, fontWeight: 850, letterSpacing: '.08em' }}>MODO FUNDADOR</span>
+                <h2 style={{ margin: 0, fontSize: 19, lineHeight: 1.15, letterSpacing: '-.02em', fontWeight: 850 }}>YARVIS</h2>
+                <span style={{ padding: '3px 7px', borderRadius: 999, background: 'var(--boton-verde)', color: '#ffffff', whiteSpace: 'nowrap', fontSize: 14, fontWeight: 800 }}>Solo tú</span>
               </div>
-              <p style={{ margin: '4px 0 0', color: colors.muted, fontSize: 11 }}>Asistencia operativa, con tu aprobación</p>
+              <p style={{ margin: '4px 0 0', color: colors.muted, fontSize: 14 }}>Asistencia operativa, con tu aprobación</p>
             </div>
           </div>
-          <button type="button" aria-label="Cerrar YARVIS" disabled={busy && !!pendingAction} onClick={props.onClose} style={{ ...buttonBase, width: 34, height: 34, borderRadius: 12, background: colors.surface, color: colors.muted }}>
+          <button type="button" aria-label="Cerrar YARVIS" disabled={busy && !!pendingAction} onClick={props.onClose} style={{ ...buttonBase, flexShrink: 0, width: 44, height: 44, borderRadius: 12, background: colors.surface, color: colors.muted }}>
             <X size={17} />
           </button>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginTop: 14, color: colors.muted, fontSize: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginTop: 14, color: colors.muted, fontSize: 14 }}>
           <ShieldCheck size={14} color={colors.green} />
           <span>Ningún cambio se aplica sin tu confirmación</span>
         </div>
@@ -273,8 +273,8 @@ export default function YarvisPanel(props: Props) {
           const fromUser = message.role === 'user';
           return (
             <div key={message.id} style={{ display: 'flex', justifyContent: fromUser ? 'flex-end' : 'flex-start', animation: 'yarvisIn .2s ease both' }}>
-              <div style={{ maxWidth: '86%', padding: '11px 13px', borderRadius: fromUser ? '16px 16px 5px 16px' : '16px 16px 16px 5px', background: fromUser ? (dark ? '#596d4d' : '#e6edda') : colors.surface, color: colors.text, fontSize: 13, lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
-                {!fromUser && <div style={{ color: colors.green, fontSize: 9, fontWeight: 850, letterSpacing: '.1em', marginBottom: 4 }}>YARVIS</div>}
+              <div style={{ maxWidth: '86%', padding: '11px 13px', borderRadius: fromUser ? '16px 16px 5px 16px' : '16px 16px 16px 5px', background: fromUser ? (dark ? '#14522F' : '#DDEFE3') : colors.surface, color: colors.text, fontSize: 16, lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                {!fromUser && <div style={{ color: colors.green, fontSize: 14, fontWeight: 850, marginBottom: 4 }}>YARVIS</div>}
                 {message.text}
               </div>
             </div>
@@ -290,26 +290,26 @@ export default function YarvisPanel(props: Props) {
         {pendingAction && (
           <div style={{ borderRadius: 18, padding: 14, border: '1px solid ' + (dark ? 'rgba(241,189,57,.34)' : 'rgba(190,144,32,.32)'), background: dark ? 'rgba(241,189,57,.07)' : '#fff8e7', boxShadow: '0 8px 24px rgba(110,82,22,.06)' }}>
             <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-              <div style={{ width: 30, height: 30, borderRadius: 10, display: 'grid', placeItems: 'center', background: 'rgba(194,148,36,.14)', color: dark ? '#f2c956' : '#946c12', flexShrink: 0 }}>
+              <div style={{ width: 30, height: 30, borderRadius: 10, display: 'grid', placeItems: 'center', background: 'rgba(194,148,36,.14)', color: dark ? '#F6C62F' : '#6B4E00', flexShrink: 0 }}>
                 <ShieldCheck size={16} />
               </div>
               <div style={{ minWidth: 0, flex: 1 }}>
-                <p style={{ margin: '1px 0 5px', fontSize: 10, fontWeight: 850, letterSpacing: '.08em', textTransform: 'uppercase', color: dark ? '#f2c956' : '#946c12' }}>Revisión requerida · {actionLabel(pendingAction.type)}</p>
-                <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, fontWeight: 650, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{pendingAction.summary}</p>
+                <p style={{ margin: '1px 0 5px', fontSize: 14, fontWeight: 850, color: dark ? '#F6C62F' : '#6B4E00' }}>Revisión requerida · {actionLabel(pendingAction.type)}</p>
+                <p style={{ margin: 0, fontSize: 16, lineHeight: 1.5, fontWeight: 650, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{pendingAction.summary}</p>
               </div>
             </div>
             <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
-              <button type="button" disabled={busy} onClick={confirmAction} style={{ ...buttonBase, flex: 1, gap: 7, minHeight: 40, borderRadius: 12, background: colors.green, color: '#fff', fontSize: 12, fontWeight: 800, opacity: busy ? .65 : 1 }}>
+              <button type="button" disabled={busy} onClick={confirmAction} style={{ ...buttonBase, flex: 1, gap: 7, minHeight: 46, borderRadius: 12, background: 'var(--boton-verde)', color: '#ffffff', fontSize: 14, fontWeight: 800, opacity: busy ? .65 : 1 }}>
                 <Check size={15} /> {busy ? 'Aplicando…' : 'Confirmar cambio'}
               </button>
-              <button type="button" disabled={busy} onClick={cancelAction} style={{ ...buttonBase, padding: '0 14px', minHeight: 40, borderRadius: 12, background: colors.surface, color: colors.text, fontSize: 12, fontWeight: 750, opacity: busy ? .65 : 1 }}>
+              <button type="button" disabled={busy} onClick={cancelAction} style={{ ...buttonBase, padding: '0 14px', minHeight: 46, borderRadius: 12, background: colors.surface, color: colors.text, fontSize: 14, fontWeight: 750, opacity: busy ? .65 : 1 }}>
                 Cancelar
               </button>
             </div>
           </div>
         )}
-        {result && <div role="status" style={{ padding: '10px 12px', borderRadius: 12, background: colors.greenSoft, color: colors.green, fontSize: 12, fontWeight: 700 }}>{result}</div>}
-        {error && <div role="alert" style={{ padding: '10px 12px', borderRadius: 12, background: colors.redSoft, color: colors.red, border: '1px solid rgba(189,81,69,.18)', fontSize: 12, lineHeight: 1.45 }}>{error}</div>}
+        {result && <div role="status" style={{ padding: '10px 12px', borderRadius: 12, background: colors.greenSoft, color: colors.green, fontSize: 14, fontWeight: 700 }}>{result}</div>}
+        {error && <div role="alert" style={{ padding: '10px 12px', borderRadius: 12, background: colors.redSoft, color: colors.red, border: '1px solid rgba(189,81,69,.18)', fontSize: 14, lineHeight: 1.45 }}>{error}</div>}
         <div ref={bottomRef} />
       </div>
 
@@ -318,27 +318,27 @@ export default function YarvisPanel(props: Props) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '8px 9px', marginBottom: 9, borderRadius: 13, background: colors.surface, border: '1px solid ' + colors.border }}>
             {previewUrl ? <img src={previewUrl} alt="Vista previa de la imagen adjunta" style={{ width: 38, height: 38, objectFit: 'cover', borderRadius: 9 }} /> : <Paperclip size={17} />}
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 11, fontWeight: 750, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{image.name}</div>
-              <div style={{ fontSize: 10, color: colors.muted }}>Adjunta en este dispositivo; aún no se ha enviado</div>
+              <div style={{ fontSize: 14, fontWeight: 750, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{image.name}</div>
+              <div style={{ fontSize: 14, color: colors.muted }}>Adjunta en este dispositivo; aún no se ha enviado</div>
             </div>
-            <button type="button" aria-label="Quitar imagen adjunta" disabled={busy || !!pendingAction} onClick={function () { setImage(null); }} style={{ ...buttonBase, width: 28, height: 28, borderRadius: 9, background: 'transparent', color: colors.muted, opacity: busy || pendingAction ? .45 : 1 }}>
+            <button type="button" aria-label="Quitar imagen adjunta" disabled={busy || !!pendingAction} onClick={function () { setImage(null); }} style={{ ...buttonBase, width: 44, height: 44, borderRadius: 12, background: 'transparent', color: colors.muted, opacity: busy || pendingAction ? .45 : 1 }}>
               <X size={15} />
             </button>
           </div>
         )}
-        {voiceError && <p role="status" style={{ margin: '0 0 8px', color: colors.red, fontSize: 11, lineHeight: 1.4 }}>{voiceError}</p>}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 9, padding: '9px 10px', borderRadius: 14, border: '1px solid ' + colors.border, background: colors.surface }}>
+        {voiceError && <p role="status" style={{ margin: '0 0 8px', color: colors.red, fontSize: 14, lineHeight: 1.4 }}>{voiceError}</p>}
+        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 9, marginBottom: 9, padding: '9px 10px', borderRadius: 14, border: '1px solid ' + colors.border, background: colors.surface }}>
           <div style={{ display: 'grid', placeItems: 'center', width: 32, height: 32, flexShrink: 0, borderRadius: 11, color: conversation.enabled ? colors.green : colors.muted, background: conversation.enabled ? colors.greenSoft : 'transparent' }}>
             <Mic size={17} />
           </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 11, fontWeight: 800 }}>Conversación hablada</div>
-            <div role="status" aria-live="polite" aria-atomic="true" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginTop: 2, color: colors.muted, fontSize: 10 }}>
+          <div style={{ flex: '1 1 130px', minWidth: 0 }}>
+            <div style={{ fontSize: 14, fontWeight: 800 }}>Conversación hablada</div>
+            <div role="status" aria-live="polite" aria-atomic="true" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginTop: 2, color: colors.muted, fontSize: 14 }}>
               {conversation.transcript ? 'Te escuché: ' + conversation.transcript : conversation.status}
             </div>
           </div>
           {conversation.enabled && conversation.status.includes('te está hablando') && (
-            <button type="button" aria-label="Interrumpir a YARVIS" onClick={conversation.interrupt} style={{ ...buttonBase, minHeight: 34, padding: '0 10px', borderRadius: 10, background: colors.surface, color: colors.text, fontSize: 10, fontWeight: 750 }}>
+            <button type="button" aria-label="Interrumpir a YARVIS" onClick={conversation.interrupt} style={{ ...buttonBase, minHeight: 46, padding: '0 10px', borderRadius: 10, background: colors.surface, color: colors.text, fontSize: 14, fontWeight: 750 }}>
               Interrumpir
             </button>
           )}
@@ -351,26 +351,26 @@ export default function YarvisPanel(props: Props) {
               if (conversation.enabled) conversation.stop();
               else conversation.start();
             }}
-            style={{ ...buttonBase, minHeight: 36, gap: 6, padding: '0 12px', borderRadius: 11, background: conversation.enabled ? colors.redSoft : colors.accent, color: conversation.enabled ? colors.red : colors.accentText, fontSize: 10, fontWeight: 850, opacity: !conversation.enabled && (busy || !!pendingAction || listening) ? .48 : 1 }}
+            style={{ ...buttonBase, minHeight: 46, gap: 6, padding: '0 12px', borderRadius: 11, background: conversation.enabled ? colors.redSoft : colors.accent, color: conversation.enabled ? colors.red : colors.accentText, fontSize: 14, fontWeight: 850, opacity: !conversation.enabled && (busy || !!pendingAction || listening) ? .48 : 1 }}
           >
             <Mic size={15} /> {conversation.enabled ? 'Terminar' : 'Conversar'}
           </button>
         </div>
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: 7, padding: 7, borderRadius: 18, border: '1px solid ' + colors.border, background: colors.surface, boxShadow: 'inset 0 1px 2px rgba(50,40,20,.025)' }}>
           <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/heic" aria-label="Adjuntar imagen" onChange={chooseImage} style={{ display: 'none' }} />
-          <button type="button" aria-label="Adjuntar imagen" title="Adjuntar imagen" disabled={busy || !!pendingAction} onClick={function () { fileInputRef.current?.click(); }} style={{ ...buttonBase, width: 34, height: 34, borderRadius: 11, flexShrink: 0, background: 'transparent', color: colors.muted, opacity: busy || pendingAction ? .45 : 1 }}>
+          <button type="button" aria-label="Adjuntar imagen" title="Adjuntar imagen" disabled={busy || !!pendingAction} onClick={function () { fileInputRef.current?.click(); }} style={{ ...buttonBase, width: 44, height: 44, borderRadius: 11, flexShrink: 0, background: 'transparent', color: colors.muted, opacity: busy || pendingAction ? .45 : 1 }}>
             <ImagePlus size={18} />
           </button>
-          <textarea value={draft} onChange={function (event) { setDraft(event.target.value); }} onKeyDown={onComposerKeyDown} disabled={busy || !!pendingAction} placeholder={pendingAction ? 'Confirma o cancela la acción pendiente' : 'Escribe o dicta tu solicitud…'} rows={1} aria-label="Mensaje para YARVIS" style={{ flex: 1, minWidth: 0, resize: 'none', maxHeight: 100, padding: '8px 2px', border: 0, outline: 0, background: 'transparent', color: colors.text, font: 'inherit', fontSize: 13, lineHeight: 1.4, opacity: pendingAction ? .55 : 1 }} />
-          <button type="button" aria-label={listening ? 'Detener dictado' : 'Dictar por voz'} title={listening ? 'Detener dictado' : 'Dictar por voz'} disabled={busy || !!pendingAction || conversation.enabled} onClick={toggleVoice} style={{ ...buttonBase, width: 34, height: 34, borderRadius: 11, flexShrink: 0, background: listening ? colors.redSoft : 'transparent', color: listening ? colors.red : colors.muted, opacity: busy || pendingAction || conversation.enabled ? .45 : 1 }}>
+          <textarea value={draft} onChange={function (event) { setDraft(event.target.value); }} onKeyDown={onComposerKeyDown} disabled={busy || !!pendingAction} placeholder={pendingAction ? 'Primero confirma' : 'Escribe…'} rows={1} aria-label="Mensaje para YARVIS" style={{ flex: 1, minWidth: 0, resize: 'none', maxHeight: 100, minHeight: 44, padding: '10px 2px', border: 0, outline: 0, background: 'transparent', color: colors.text, font: 'inherit', fontSize: 16, lineHeight: 1.4, opacity: pendingAction ? .55 : 1 }} />
+          <button type="button" aria-label={listening ? 'Detener dictado' : 'Dictar por voz'} title={listening ? 'Detener dictado' : 'Dictar por voz'} disabled={busy || !!pendingAction || conversation.enabled} onClick={toggleVoice} style={{ ...buttonBase, width: 44, height: 44, borderRadius: 11, flexShrink: 0, background: listening ? colors.redSoft : 'transparent', color: listening ? colors.red : colors.muted, opacity: busy || pendingAction || conversation.enabled ? .45 : 1 }}>
             <Mic size={17} />
           </button>
-          <button type="button" aria-label="Enviar mensaje" disabled={busy || !!pendingAction || !draft.trim()} onClick={function () { void sendMessage(); }} style={{ ...buttonBase, width: 36, height: 36, borderRadius: 12, flexShrink: 0, background: colors.accent, color: colors.accentText, opacity: busy || pendingAction || !draft.trim() ? .48 : 1 }}>
+          <button type="button" aria-label="Enviar mensaje" disabled={busy || !!pendingAction || !draft.trim()} onClick={function () { void sendMessage(); }} style={{ ...buttonBase, width: 44, height: 44, borderRadius: 12, flexShrink: 0, background: colors.accent, color: colors.accentText, opacity: busy || pendingAction || !draft.trim() ? .48 : 1 }}>
             <ArrowUp size={18} strokeWidth={2.6} />
           </button>
         </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 3px 0', color: colors.muted, fontSize: 10 }}>
-          <span>{listening ? 'Escuchando… habla ahora' : 'Enter para enviar · Shift + Enter para salto'}</span>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 3px 0', color: colors.muted, fontSize: 14 }}>
+          <span>{listening ? 'Escuchando… habla ahora' : 'Enter para enviar'}</span>
           <span>Changuito Express</span>
         </div>
       </footer>

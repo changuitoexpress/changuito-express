@@ -1,6 +1,8 @@
 /* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
 import React, { useState } from 'react';
+import { Plus } from 'lucide-react';
 import { supabase } from '../App';
+import { Icono } from '../components/Icono';
 import { Aviso, Campo, Modal, PhotoPicker, btn, cardStyle, inputStyle } from './adminKit';
 
 type Seccion = 'restaurantes' | 'mandaditos' | 'tiendita';
@@ -27,7 +29,7 @@ function seccionDe(categoria: string | null | undefined): Seccion {
   return 'restaurantes';
 }
 
-const ETIQUETA: Record<Seccion, string> = { restaurantes: '🍽️ Restaurantes', mandaditos: '🛵 Mandaditos', tiendita: '🛒 Changui Súper' };
+const ETIQUETA: Record<Seccion, string> = { restaurantes: 'Restaurantes', mandaditos: 'Mandaditos', tiendita: 'Changui Súper' };
 
 export default function AdminNegocios(props: { merchants: any[]; onCambio: () => void; abiertoAhora: (m: any) => boolean; onToggle: (id: string, actual: boolean) => void }) {
   const [editando, setEditando] = useState<Borrador | null>(null);
@@ -95,27 +97,27 @@ export default function AdminNegocios(props: { merchants: any[]; onCambio: () =>
           return <button key={f} type="button" onClick={function () { setFiltro(f); }} style={{ ...btn(activo ? 'primary' : 'ghost'), padding: '8px 14px' }}>{f === 'todas' ? 'Todos' : ETIQUETA[f]}</button>;
         })}
         <span style={{ flex: 1 }} />
-        <button type="button" style={btn('green')} onClick={function () { abrir(); }}>+ Negocio</button>
+        <button type="button" style={btn('green')} onClick={function () { abrir(); }}><Plus size={19} aria-hidden="true" /> Negocio</button>
       </div>
 
-      <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: 'repeat(auto-fill,minmax(300px,1fr))' }}>
+      <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: 'repeat(auto-fill,minmax(min(300px,100%),1fr))' }}>
         {lista.map(function (m) {
           const abierto = props.abiertoAhora(m);
           return (
             <div key={m.id} style={{ ...cardStyle, padding: '12px', display: 'flex', gap: '12px', alignItems: 'center' }}>
-              <div style={{ width: '52px', height: '52px', borderRadius: '14px', overflow: 'hidden', background: 'linear-gradient(135deg,#159447,#F6C945)', display: 'grid', placeItems: 'center', fontSize: '22px', flexShrink: 0 }}>
-                {m.image_url ? <img src={m.image_url} alt={m.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : '🏪'}
+              <div style={{ width: '52px', height: '52px', borderRadius: '14px', overflow: 'hidden', background: 'var(--bg-base)', color: 'var(--text-muted)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+                {m.image_url ? <img src={m.image_url} loading="lazy" decoding="async" alt={m.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <Icono e="🏪" size={26} />}
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ margin: 0, fontSize: '13px', fontWeight: 800, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.name}</p>
-                <p style={{ margin: '2px 0 0', fontSize: '11px', color: 'var(--text-muted)' }}>
+                <p style={{ margin: 0, fontSize: '17px', lineHeight: 1.25, fontWeight: 800, color: 'var(--text-primary)', overflowWrap: 'anywhere' }}>{m.name}</p>
+                <p style={{ margin: '2px 0 0', fontSize: '14px', lineHeight: 1.35, color: 'var(--text-secondary)' }}>
                   {ETIQUETA[seccionDe(m.category)]}{seccionDe(m.category) === 'restaurantes' ? ' · ' + m.category : ''}
                   {'cashback_pct' in m && m.cashback_pct != null ? ' · ' + m.cashback_pct + '% cashback' : ''}
                 </p>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <button type="button" onClick={function () { props.onToggle(m.id, m.is_open); }} style={{ ...btn(abierto ? 'green' : 'danger'), padding: '6px 10px' }}>{abierto ? '● Abierto' : '○ Cerrado'}</button>
-                <button type="button" onClick={function () { abrir(m); }} style={{ ...btn('ghost'), padding: '6px 10px' }}>Editar</button>
+                <button type="button" aria-label={(abierto ? 'Cerrar ' : 'Abrir ') + m.name} onClick={function () { props.onToggle(m.id, m.is_open); }} style={{ ...btn(abierto ? 'green' : 'danger'), padding: '6px 10px' }}>{abierto ? 'Abierto' : 'Cerrado'}</button>
+                <button type="button" onClick={function () { abrir(m); }} style={{ ...btn('ghost'), padding: '8px 12px' }}>Editar</button>
               </div>
             </div>
           );
@@ -150,7 +152,7 @@ export default function AdminNegocios(props: { merchants: any[]; onCambio: () =>
               <input inputMode="decimal" value={editando.cashback_pct} onChange={function (e) { setEditando({ ...editando, cashback_pct: e.target.value }); }} style={inputStyle} />
             </Campo>
           ) : (
-            <p style={{ fontSize: '11px', color: 'var(--color-yellow)', margin: '0 0 12px' }}>Para editar el cashback por negocio ejecuta supabase_admin_upgrade.sql en Supabase.</p>
+            <p style={{ fontSize: '14px', lineHeight: 1.4, color: 'var(--text-secondary)', margin: '0 0 12px' }}>Para editar el cashback por negocio ejecuta supabase_admin_upgrade.sql en Supabase.</p>
           )}
           <Campo etiqueta="Foto del negocio"><PhotoPicker fotos={editando.fotos} max={1} carpeta="negocios" onChange={function (f) { setEditando({ ...editando, fotos: f }); }} /></Campo>
           <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>

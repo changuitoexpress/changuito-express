@@ -32,16 +32,21 @@
   --ce-sol: #F6C62F;
   --ce-display: "Archivo Changuito", "Arial Black", system-ui, sans-serif;
   --ce-cielo: linear-gradient(180deg, #0B4FA8 0%, #1E7ACB 42%, #62B6EA 78%, #D3F0FB 100%);
-  --ce-ciudad: url("/arte/lomas-dia.webp");
   --ce-ciudad-ancha: url("/arte/lomas-ancha-dia.webp");
+  --ce-cielo-hora: linear-gradient(180deg, #0B4FA8 0%, #1E7ACB 42%, #62B6EA 78%, #D3F0FB 100%);
+  --ce-ciudad-hora: url("/arte/lomas-dia.webp");
   --ce-suelo: #1C2326;
   --ce-cta: #14784A;
   --ce-cta-tinta: #ffffff;
 }
+/* Entrada y pedido confirmado: la hora de Puebla (data-momento, en index.html) decide
+   el cielo y la ciudad, no el tema. Solo se descarga la ciudad que toca. */
+[data-momento="manana"] { --ce-cielo-hora: linear-gradient(180deg, #145DB0 0%, #2A74BE 42%, #9AD5F4 78%, #FFE9C4 100%); --ce-ciudad-hora: url("/arte/lomas-manana.webp"); }
+[data-momento="tarde"] { --ce-cielo-hora: linear-gradient(180deg, #2B2E7D 0%, #7A3F8C 42%, #E2705E 78%, #FFC987 100%); --ce-ciudad-hora: url("/arte/lomas-tarde.webp"); }
+[data-momento="noche"] { --ce-cielo-hora: linear-gradient(180deg, #061539 0%, #0E2A6B 58%, #3B3C9A 100%); --ce-ciudad-hora: url("/arte/lomas-noche.webp"); }
 [data-theme="dark"] {
   --ce-hondo: #0B3D28;
   --ce-cielo: linear-gradient(180deg, #061539 0%, #0E2A6B 58%, #3B3C9A 100%);
-  --ce-ciudad: url("/arte/lomas-noche.webp");
   --ce-ciudad-ancha: url("/arte/lomas-ancha-noche.webp");
   --ce-suelo: #05060F;
   --ce-loma: #14784A;
@@ -103,9 +108,9 @@
 /* ── Escena de la portada: luz, piso y camino ── */
 .ce-escena { position: relative; overflow: hidden; background: var(--ce-hondo); color: var(--ce-crema); isolation: isolate; }
 .ce-escena > .ce-sol { position: absolute; z-index: -3; border-radius: 50%; background: radial-gradient(closest-side, var(--ce-loma) 35%, transparent); width: 440px; height: 440px; right: -150px; bottom: -130px; }
-/* Con cielo: la entrada de Lomas, de día o de noche según el tema. */
-.ce-escena.ce-cielo { --ce-crema: #ffffff; background: var(--ce-cielo); }
-.ce-escena > .ce-ciudad { position: absolute; z-index: -2; left: 0; right: 0; bottom: 26px; aspect-ratio: 900 / 830; background: var(--ce-ciudad) 50% 0 / 100% auto no-repeat; }
+/* Con cielo: la entrada de Lomas, según la hora. */
+.ce-escena.ce-cielo { --ce-crema: #ffffff; background: var(--ce-cielo-hora); }
+.ce-escena > .ce-ciudad { position: absolute; z-index: -2; left: 0; right: 0; bottom: 26px; aspect-ratio: 900 / 830; background: var(--ce-ciudad-hora) 50% 0 / 100% auto no-repeat; }
 .ce-escena.ce-cielo > .ce-via { border-top-color: #EBE3D0; background: #1C2326; }
 .ce-escena > .ce-lomas { position: absolute; z-index: -2; left: -10%; right: -10%; bottom: 20px; height: 62px; background:
   radial-gradient(60% 100% at 22% 100%, var(--ce-loma-2) 99%, transparent),
@@ -114,6 +119,14 @@
 .ce-via::after { content: ""; position: absolute; top: 11px; left: 0; width: calc(100% + 72px); height: 4px; background: repeating-linear-gradient(90deg, var(--ce-sol) 0 34px, transparent 34px 72px); animation: ce-camino .42s linear 3; }
 .ce-via.ce-sin-fin::after { animation-iteration-count: infinite; }
 @keyframes ce-camino { from { transform: none; } to { transform: translateX(-72px); } }
+
+/* ── Seguimiento del pedido: la moto oficial recorre la calle ── */
+.ce-calle { height: 124px; }
+.ce-calle > .ce-calle-casa { position: absolute; z-index: -2; right: 2px; bottom: 28px; width: 31%; height: auto; max-width: 130px; animation: none; }
+.ce-calle-tramo { position: absolute; left: 12.5%; width: 75%; bottom: 6px; transition: transform 1.5s cubic-bezier(.45,.05,.25,1); }
+.ce-calle-tramo img { display: block; width: 36%; max-width: 104px; height: auto; margin-left: -17%; transform-origin: 50% 92%; }
+.ce-calle-tramo img.ce-en-marcha { animation: ce-mece 1.4s ease-in-out 1.7s 10; }
+.ce-calle > .ce-via.ce-en-marcha::after { animation: ce-camino .6s linear 24; }
 
 /* ── Computadora: la app va al centro y Lomas a los lados ──
    La imagen solo se descarga en pantallas anchas. Un navegador sin :has() se
@@ -130,7 +143,8 @@
 .skeleton { background: linear-gradient(100deg, var(--shimmer-a) 30%, var(--shimmer-b) 50%, var(--shimmer-a) 70%); background-size: 250% 100%; animation: ce-shimmer 1.3s linear infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ce-pantalla, .ce-velo, .ce-hoja, .ce-paso, .ce-brota, .ce-cascada > *, .ce-chango, .ce-chango img, .ce-chango::before, .ce-arte, .ce-via::after, .skeleton, .fade-in { animation: none !important; }
+  .ce-pantalla, .ce-velo, .ce-hoja, .ce-paso, .ce-brota, .ce-cascada > *, .ce-chango, .ce-chango img, .ce-chango::before, .ce-arte, .ce-via::after, .ce-calle-tramo img, .skeleton, .fade-in { animation: none !important; }
+  .ce-calle-tramo { transition: none; }
   .ce-espera > * { opacity: 1; }
 }
 
