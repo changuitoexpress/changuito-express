@@ -478,7 +478,7 @@ it("keeps the wallet summary hidden after each query failure and restores it on 
   await page.getByText("$10,050", { exact: true }).waitFor();
   await page.getByText("50%", { exact: true }).waitFor();
   await page.getByRole("group", { name: "Seguimiento del pedido: En camino" }).first().waitFor();
-  await page.getByText("Actualizado en tiempo real · En camino", { exact: true }).first().waitFor();
+  await page.getByText("Va en camino a tu puerta.").first().waitFor();
   assert.equal(
     orderQueries.filter(function(query) {
       return new URLSearchParams(query).get("select") === "total_pagar";
