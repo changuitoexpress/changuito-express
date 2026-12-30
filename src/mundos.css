@@ -3,11 +3,9 @@
 .mu { --mu: #14784A; --mu-vivo: #1E9158; --mu-sombra: #0E5A37; --mu-tinta: #ffffff; --mu-boton: var(--boton-verde); --mu-dim: var(--color-green-dim); --mu-letra: var(--tinta-verde); min-height: 100vh; max-width: 480px; margin: 0 auto; background: var(--bg-base); color: var(--text-primary); font-family: var(--ce-texto); }
 .mu-toldo, .mu-guia { --mu: #0B4FA8; --mu-vivo: #1E6FC8; --mu-sombra: #083B80; --mu-boton: var(--boton-azul); --mu-dim: var(--color-blue-dim); --mu-letra: var(--tinta-azul); }
 .mu-camino { --mu: #CF2128; --mu-vivo: #D9232A; --mu-sombra: #A3161C; --mu-boton: var(--boton-rojo); --mu-dim: var(--color-red-dim); --mu-letra: var(--tinta-roja); }
-.mu-cartera { --mu: #F6C62F; --mu-vivo: #FFDD75; --mu-tinta: #14231B; }
 [data-theme="dark"] .mu { --mu: #0B3D28; --mu-vivo: #14784A; }
 [data-theme="dark"] :is(.mu-toldo, .mu-guia) { --mu: #072C61; --mu-vivo: #0B4FA8; }
 [data-theme="dark"] .mu-camino { --mu: #7A1216; --mu-vivo: #A3161C; }
-[data-theme="dark"] .mu-cartera { --mu: #2E2600; --mu-vivo: #574900; --mu-tinta: #F6C62F; }
 .mu-cab { position: relative; isolation: isolate; overflow: hidden; min-height: 212px; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 0; background: var(--mu); color: var(--mu-tinta); }
 .mu-cab::before { content: ""; position: absolute; z-index: -2; right: -140px; bottom: -130px; width: 420px; height: 420px; border-radius: 50%; background: radial-gradient(closest-side, var(--mu-vivo) 35%, transparent); }
 .mu-barra { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -27,7 +25,6 @@
 /* Directorio: las pestañas de la guía */
 .mu-guia .mu-dibujo { width: min(33%, 134px); right: 14px; }
 .mu-guia .mu-borde { height: 18px; background: linear-gradient(90deg, #1E9158 0 25%, #F6C62F 25% 50%, #D9232A 50% 75%, #14231B 75%); }
-.mu-cartera .mu-borde { height: 12px; background: #14784A; } .mu-cartera .mu-dibujo { bottom: 12px; }
 /* Autos: la calle */
 .mu-camino .mu-borde, .mu-casas .mu-borde { height: 30px; background: linear-gradient(90deg, #F6C62F 0 34px, transparent 34px) 0 11px/72px 4px repeat-x, #14231B; border-top: 3px solid #FFF6E1; }
 .mu-camino .mu-dibujo { bottom: 18px; } .mu-casas .mu-dibujo { bottom: 30px; }
