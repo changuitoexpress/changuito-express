@@ -12,33 +12,46 @@
     <link rel="manifest" href="/manifest.json" />
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="preload" as="image" href="/brand/changuito-512.webp" type="image/webp" imagesrcset="/brand/changuito-256.webp 256w, /brand/changuito-512.webp 512w, /brand/changuito-768.webp 768w" imagesizes="236px" fetchpriority="high" />
+    <link rel="preload" as="image" href="/brand/changuito-512.webp" type="image/webp" imagesrcset="/brand/changuito-256.webp 256w, /brand/changuito-384.webp 384w, /brand/changuito-512.webp 512w" imagesizes="(min-resolution: 2.5dppx) 236px, (min-resolution: 1.5dppx) 190px, 236px" fetchpriority="high" />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/archivo.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/dm-sans.woff2" crossorigin />
     <link rel="preconnect" href="https://pnkbjegziezjwpvcsykk.supabase.co" crossorigin />
     <title>Changuito Express</title>
     <script>
       try { var t = localStorage.getItem('changuito-theme'); document.documentElement.setAttribute('data-theme', t === 'dark' || t === 'light' ? t : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')); } catch (e) {}
-      // El cielo del arranque va con la hora del celular; con tema oscuro siempre es de noche.
-      (function (d, h) {
-        if (d.getAttribute('data-theme') !== 'dark' && h >= 6 && h < 19) return;
-        d.setAttribute('data-cielo', 'noche');
-        document.querySelector('meta[name="theme-color"]').setAttribute('content', '#050F2C');
-      })(document.documentElement, new Date().getHours());
+      /* La carga, la entrada y el pedido confirmado siguen la hora de Puebla. Va aquí
+         para que salga bien desde el primer cuadro. Para verla a otra hora: /?hora=18:00 */
+      window.ceHora = function () {
+        var r = Math.PI / 180, m = 'dia';
+        try {
+          var h = /[?&]hora=(\d{1,2})(?::|%3A)?(\d{2})?/i.exec(location.search) || /(\d+):(\d+)/.exec(new Date().toLocaleTimeString('en-GB', { timeZone: 'America/Mexico_City', hour: '2-digit', minute: '2-digit' }));
+          var min = h[1] % 24 * 60 + (+h[2] || 0), n = (Date.now() - Date.UTC(new Date().getUTCFullYear(), 0, 0)) / 864e5;
+          /* Salida y puesta del sol en Lomas, en minutos del día (la misma cuenta que la página web). */
+          var b = 2 * Math.PI * (n - 81) / 364, d = 23.45 * r * Math.sin(2 * Math.PI * (284 + n) / 365), l = 18.99 * r;
+          var medio = 753.1 - (9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b));
+          var luz = 4 / r * Math.acos((Math.sin(-0.833 * r) - Math.sin(l) * Math.sin(d)) / (Math.cos(l) * Math.cos(d)));
+          m = min < medio - luz - 15 || min >= medio + luz + 20 ? 'noche' : min < 660 ? 'manana' : min < medio + luz - 70 ? 'dia' : 'tarde';
+        } catch (e) {}
+        document.documentElement.setAttribute('data-momento', m);
+      };
+      window.ceHora();
+      window.ceCielo = { manana: '#145DB0', dia: '#0B4FA8', tarde: '#2B2E7D', noche: '#050F2C' }[document.documentElement.getAttribute('data-momento')];
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', window.ceCielo);
+      document.addEventListener('visibilitychange', window.ceHora);
     </script>
     <style>
       body { margin: 0; }
       /* Apertura: el arranque blanco del celular se abre a la autopista. El logotipo
          oficial va en camino; atrás pasan Lomas, el Popocatépetl y el Iztaccíhuatl.
          React sigue el mismo movimiento desde donde va (ver ChanguitoLoader). */
-      .ce-arranque { --suelo: max(calc(50% + 138px), 75%); --e: 1; position: relative; min-height: 100vh; min-height: 100dvh; overflow: hidden; isolation: isolate; background: linear-gradient(180deg, transparent var(--suelo), #1B7F4C 0, #0E5A37 calc(var(--suelo) + 166px)), linear-gradient(180deg, #0B4FA8 0, #1E7ACB calc(var(--suelo) - 390px), #62B6EA calc(var(--suelo) - 190px), #D3F0FB var(--suelo)); }
+      .ce-arranque { --suelo: max(calc(50% + 138px), 75%); --e: 1; --c1: #0B4FA8; --c2: #1E7ACB; --c3: #62B6EA; --c4: #D3F0FB; --s1: #1B7F4C; --s2: #0E5A37; position: relative; min-height: 100vh; min-height: 100dvh; overflow: hidden; isolation: isolate; background: linear-gradient(180deg, transparent var(--suelo), var(--s1) 0, var(--s2) calc(var(--suelo) + 166px)), linear-gradient(180deg, var(--c1) 0, var(--c2) calc(var(--suelo) - 390px), var(--c3) calc(var(--suelo) - 190px), var(--c4) var(--suelo)); }
       .ce-arranque::before { content: ""; position: absolute; z-index: -4; left: calc(50% + 86px * var(--e)); top: max(8px, calc(var(--suelo) - 470px * var(--e))); width: 220px; height: 220px; margin: -40px 0 0 -110px; border-radius: 50%; background: radial-gradient(closest-side, #FFF4C8 0 25%, #FFDF6B 29%, rgba(255,226,120,.42) 32%, rgba(255,236,170,.16) 62%, rgba(255,236,170,0)); }
       .ce-arranque::after { content: ""; position: absolute; inset: 0; z-index: 5; background: #ffffff; pointer-events: none; animation: ce-abre .5s ease-out both; animation-delay: var(--ce-t, 0ms); }
       .ce-arranque b { position: absolute; bottom: calc(100% - var(--suelo) - 4px); background: 0 100% / auto 100% repeat-x; }
-      .ce-arranque .ce-volcanes { z-index: -3; left: 50%; width: calc(1120px * var(--e)); height: calc(330px * var(--e)); margin-left: calc(-560px * var(--e)); background-image: url(/arte/volcanes-dia.webp); background-repeat: no-repeat; animation: ce-lejos 30s linear infinite alternate; animation-delay: var(--ce-t, 0ms); }
-      .ce-arranque .ce-autopista { z-index: -2; left: 0; width: calc(100% + 800px * var(--e)); height: calc(280px * var(--e)); background-image: url(/arte/autopista-dia.webp); animation: ce-pasa 8s linear infinite; animation-delay: var(--ce-t, 0ms); }
+      .ce-arranque .ce-volcanes { z-index: -3; left: 50%; width: calc(1120px * var(--e)); height: calc(330px * var(--e)); margin-left: calc(-560px * var(--e)); background-image: url(/arte/volcanes-dia.webp); background-image: image-set(url(/arte/volcanes-dia.avif) type("image/avif"), url(/arte/volcanes-dia.webp) type("image/webp")); background-repeat: no-repeat; animation: ce-lejos 30s linear infinite alternate; animation-delay: var(--ce-t, 0ms); }
+      .ce-arranque .ce-autopista { z-index: -2; left: 0; width: calc(100% + 800px * var(--e)); height: calc(280px * var(--e)); background-image: url(/arte/autopista-dia.webp); background-image: image-set(url(/arte/autopista-dia.avif) type("image/avif"), url(/arte/autopista-dia.webp) type("image/webp")); animation: ce-pasa 8s linear infinite; animation-delay: var(--ce-t, 0ms); }
       .ce-arranque i { position: absolute; left: 0; right: 0; top: var(--suelo); z-index: -1; height: 166px; background: linear-gradient(180deg, #FFF6E1 0 3px, #39444C 3px, #252D33 80px, #FFF6E1 80px 83px, transparent 83px); overflow: hidden; }
-      .ce-arranque i::before { content: ""; position: absolute; z-index: 1; top: 66px; left: 0; width: calc(100% + 432px); height: 100px; background: url(/arte/autopista-flores.webp) 0 0 / 432px 100px repeat-x; animation: ce-flores 1.68s linear infinite; }
+      .ce-arranque i::before { content: ""; position: absolute; z-index: 1; top: 66px; left: 0; width: calc(100% + 432px); height: 100px; background-image: url(/arte/autopista-flores.webp); background-image: image-set(url(/arte/autopista-flores.avif) type("image/avif"), url(/arte/autopista-flores.webp) type("image/webp")); background-size: 432px 100px; background-repeat: repeat-x; animation: ce-flores 1.68s linear infinite; }
       .ce-arranque i::after { content: ""; position: absolute; top: 46px; left: 0; width: calc(100% + 108px); height: 6px; background: repeating-linear-gradient(90deg, #F6C62F 0 56px, transparent 56px 108px); animation: ce-rueda .42s linear infinite; }
       .ce-arranque .ce-moto { position: absolute; left: 50%; top: var(--suelo); width: 236px; height: 236px; margin: -196px 0 0 -118px; animation: ce-arranca .8s cubic-bezier(.22,.8,.3,1) backwards; animation-delay: var(--ce-t, 0ms); }
       .ce-arranque .ce-moto::before { content: ""; position: absolute; left: 8%; right: 8%; bottom: -1%; height: 11%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.5), transparent); }
@@ -54,13 +67,17 @@
       @media (min-width: 1500px) { .ce-arranque { --e: 1.8; } }
       @media (min-width: 760px) and (max-height: 860px) { .ce-arranque { --e: 1.15; } }
       @media (max-height: 560px) { .ce-arranque { --suelo: calc(50% + 96px); --e: .8; } .ce-arranque .ce-moto { width: 200px; height: 200px; margin: -166px 0 0 -100px; } }
-      /* De noche (por la hora o por el tema oscuro): Orión se mete por el Popo y las Pléyades por el Izta. */
+      /* De noche, Orión se mete por el Popo y las Pléyades por el Izta. */
       .ce-arranque .ce-estrellas { display: none; z-index: -4; left: 50%; bottom: calc(100% - var(--suelo) + 290px * var(--e)); width: 780px; height: 420px; margin-left: -390px; background: url(/arte/estrellas.svg) 0 0 / 780px 420px no-repeat; }
       .ce-arranque .ce-estrellas::after { content: ""; position: absolute; left: 520px; top: 60px; width: 92px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #fff, rgba(255,255,255,0)); opacity: 0; animation: ce-fugaz 7s linear infinite; animation-delay: calc(var(--ce-t, 0ms) + 1100ms); }
       @keyframes ce-fugaz { 0% { opacity: 0; transform: rotate(-24deg) translateX(60px); } 2% { opacity: .95; } 9%,100% { opacity: 0; transform: rotate(-24deg) translateX(-230px); } }
-      [data-cielo="noche"] .ce-arranque .ce-estrellas { display: block; } [data-cielo="noche"] .ce-arranque::before { display: none; }
-      [data-cielo="noche"] .ce-arranque { background: linear-gradient(180deg, transparent var(--suelo), #0B4429 0, #072A1B calc(var(--suelo) + 166px)), linear-gradient(180deg, #050F2C 0, #0B2259 calc(var(--suelo) - 330px), #4150A8 var(--suelo)); }
-      [data-cielo="noche"] .ce-arranque i::before { filter: brightness(.42) saturate(.8); } [data-cielo="noche"] .ce-arranque .ce-volcanes { background-image: url(/arte/volcanes-noche.webp); } [data-cielo="noche"] .ce-arranque .ce-autopista { background-image: url(/arte/autopista-noche.webp); }
+      [data-momento="noche"] .ce-arranque .ce-estrellas { display: block; } [data-momento="noche"] .ce-arranque::before { display: none; }
+      [data-momento="noche"] .ce-arranque { --c1: #050F2C; --c2: #0B2259; --c3: #26398A; --c4: #4150A8; --s1: #0B4429; --s2: #072A1B; }
+      [data-momento="manana"] .ce-arranque { --c1: #145DB0; --c2: #2A74BE; --c3: #9AD5F4; --c4: #FFE9C4; }
+      [data-momento="tarde"] .ce-arranque { --c1: #2B2E7D; --c2: #7A3F8C; --c3: #E2705E; --c4: #FFC987; --s1: #17683F; --s2: #0B432A; }
+      [data-momento="tarde"] .ce-arranque::before { left: calc(50% + 10px * var(--e)); top: calc(var(--suelo) - 366px * var(--e)); background: radial-gradient(closest-side, #FFE7A6 0 25%, #FFB45A 29%, rgba(255,150,80,.45) 32%, rgba(255,140,90,.18) 62%, rgba(255,140,90,0)); }
+      [data-momento="tarde"] .ce-arranque i::before { filter: brightness(.72) sepia(.18); } [data-momento="tarde"] .ce-arranque .ce-volcanes { background-image: url(/arte/volcanes-tarde.webp); background-image: image-set(url(/arte/volcanes-tarde.avif) type("image/avif"), url(/arte/volcanes-tarde.webp) type("image/webp")); } [data-momento="tarde"] .ce-arranque .ce-autopista { background-image: url(/arte/autopista-tarde.webp); background-image: image-set(url(/arte/autopista-tarde.avif) type("image/avif"), url(/arte/autopista-tarde.webp) type("image/webp")); }
+      [data-momento="noche"] .ce-arranque i::before { filter: brightness(.42) saturate(.8); } [data-momento="noche"] .ce-arranque .ce-volcanes { background-image: url(/arte/volcanes-noche.webp); background-image: image-set(url(/arte/volcanes-noche.avif) type("image/avif"), url(/arte/volcanes-noche.webp) type("image/webp")); } [data-momento="noche"] .ce-arranque .ce-autopista { background-image: url(/arte/autopista-noche.webp); background-image: image-set(url(/arte/autopista-noche.avif) type("image/avif"), url(/arte/autopista-noche.webp) type("image/webp")); }
       @media (prefers-reduced-motion: reduce) { .ce-arranque b, .ce-arranque .ce-moto, .ce-arranque img, .ce-arranque i::before, .ce-arranque i::after, .ce-arranque b::after { animation: none; } }
     </style>
     <script>
@@ -72,7 +89,7 @@
     </script>
   </head>
   <body>
-    <div id="root"><div class="ce-arranque" role="status" aria-label="Cargando Changuito Express"><b class="ce-estrellas"></b><b class="ce-volcanes"></b><b class="ce-autopista"></b><i></i><div class="ce-moto"><img src="/brand/changuito-512.webp" srcset="/brand/changuito-256.webp 256w, /brand/changuito-512.webp 512w, /brand/changuito-768.webp 768w" sizes="236px" width="236" height="236" alt="Changuito Express" fetchpriority="high" /></div></div></div>
+    <div id="root"><div class="ce-arranque" role="status" aria-label="Cargando Changuito Express"><b class="ce-estrellas"></b><b class="ce-volcanes"></b><b class="ce-autopista"></b><i></i><div class="ce-moto"><img src="/brand/changuito-512.webp" srcset="/brand/changuito-256.webp 256w, /brand/changuito-384.webp 384w, /brand/changuito-512.webp 512w" sizes="(min-resolution: 2.5dppx) 236px, (min-resolution: 1.5dppx) 190px, 236px" width="236" height="236" alt="Changuito Express" fetchpriority="high" /></div></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,14 +1,25 @@
 /* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
-const CACHE = 'changuito-v6';
-const PRECACHE = ['/', '/brand/changuito-256.webp', '/brand/changuito-512.webp', '/brand/changuito-768.webp', '/arte/volcanes-dia.webp', '/arte/autopista-dia.webp', '/arte/autopista-flores.webp', '/arte/volcanes-noche.webp', '/arte/autopista-noche.webp', '/arte/estrellas.svg', '/brand/changuito-cara.webp', '/fonts/archivo.woff2', '/fonts/dm-sans.woff2'];
+const CACHE = 'changuito-v7';
+const PRECACHE = ['/', '/brand/changuito-384.webp', '/brand/changuito-512.webp', '/brand/changuito-cara.webp', '/fonts/archivo.woff2', '/fonts/dm-sans.woff2'];
+const ESCENA = ['volcanes-dia', 'volcanes-tarde', 'volcanes-noche', 'autopista-dia', 'autopista-tarde', 'autopista-noche', 'autopista-flores'];
 
 // La escena de arranque sale primero del telefono y se actualiza por detras:
 // asi aparece al instante aunque la red este lenta.
-const ARRANQUE = /^\/(arte\/((volcanes|autopista)-(dia|noche|flores)\.webp|estrellas\.svg)|brand\/changuito-(256|512|768)\.webp)$/;
+const ARRANQUE = /^\/(arte\/((volcanes|autopista)-(dia|tarde|noche|flores)\.(avif|webp)|estrellas\.svg)|brand\/changuito-(256|384|512)\.webp)$/;
 
 self.addEventListener('install', function(e) {
   e.waitUntil(
-    caches.open(CACHE).then(function(c) { return c.addAll(PRECACHE); })
+    caches.open(CACHE).then(function(c) {
+      // De la escena se guarda lo que el telefono ya bajo al abrir, sin pedir nada mas a la red.
+      const yaBajadas = ESCENA.map(function(n) { return '/arte/' + n + '.avif'; }).concat(ESCENA.map(function(n) { return '/arte/' + n + '.webp'; }), '/arte/estrellas.svg');
+      return c.addAll(PRECACHE).then(function() {
+        return Promise.all(yaBajadas.map(function(u) {
+          return fetch(u, { cache: 'only-if-cached', mode: 'same-origin' }).then(function(r) {
+            return r.status === 200 ? c.put(u, r) : undefined;
+          }).catch(function() {});
+        }));
+      });
+    })
   );
   self.skipWaiting();
 });

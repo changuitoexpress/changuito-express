@@ -20,8 +20,8 @@ export function Arte(props: { pieza: PiezaArte; className?: string; style?: Reac
   return <img className={"ce-arte" + (props.className ? " " + props.className : "")} src={"/arte/" + props.pieza + ".webp"} width={480} height={MEDIDAS_ARTE[props.pieza]} alt="" aria-hidden="true" decoding="async" style={props.style} />;
 }
 
-// Fondo de la portada. Con `cielo`, la entrada de Lomas en 3D (de día o de
-// noche según el tema); sin él, el color de la sección. El contenido va encima.
+// Fondo de la portada. Con `cielo`, la entrada de Lomas en 3D (mañana, día,
+// tarde o noche según la hora de Puebla); sin él, el color de la sección. El contenido va encima.
 export function Escena(props: { children: React.ReactNode; className?: string; cielo?: boolean; sinFin?: boolean; style?: React.CSSProperties }) {
   return (
     <div className={"ce-escena " + (props.cielo ? "ce-cielo " : "") + (props.className ?? "")} style={props.style}>

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { LOGO_SRC, LOGO_SRCSET } from "../brandAssets";
+import { LOGO_SIZES, LOGO_SRC, LOGO_SRCSET } from "../brandAssets";
 import { Changuito } from "./Changuito";
 
 // Pantalla de carga de marca: el logotipo oficial en movimiento. A pantalla
@@ -13,7 +13,7 @@ export default function ChanguitoLoader(props: { label?: string; fullScreen?: bo
     const barra = document.querySelector('meta[name="theme-color"]');
     if (!barra || !completa) return;
     const antes = barra.getAttribute("content") ?? "";
-    const cielo = document.documentElement.getAttribute("data-cielo") === "noche" ? "#050F2C" : "#0B4FA8";
+    const cielo = (window as { ceCielo?: string }).ceCielo ?? "#0B4FA8"; // el de la hora, puesto en index.html
     barra.setAttribute("content", cielo);
     return function () { if (barra.getAttribute("content") === cielo) barra.setAttribute("content", antes); };
   }, [completa]);
@@ -32,7 +32,7 @@ export default function ChanguitoLoader(props: { label?: string; fullScreen?: bo
       <b className="ce-autopista" aria-hidden="true" />
       <i aria-hidden="true" />
       <div className="ce-moto">
-        <img src={LOGO_SRC} srcSet={LOGO_SRCSET} sizes="236px" width={236} height={236} alt="" aria-hidden="true" decoding="async" />
+        <img src={LOGO_SRC} srcSet={LOGO_SRCSET} sizes={LOGO_SIZES} width={236} height={236} alt="" aria-hidden="true" decoding="async" />
       </div>
       {props.label && <p style={{ position: "absolute", left: 0, right: 0, top: "calc(var(--suelo) + 104px)", color: "#ffffff", fontSize: "15px", fontWeight: 700, textAlign: "center", padding: "0 24px" }}>{props.label}</p>}
     </div>
