@@ -142,7 +142,7 @@ test("God Mode: resumen, productos, negocios, otros y pedido por negocio", async
     await page.getByLabel("Abrir menú").click({ timeout: 20000 });
     await page.getByRole("button", { name: "God Mode" }).click();
 
-    await page.getByText("Tendencia de ventas").waitFor();
+    await page.getByText("Ventas por día").waitFor();
     assert.match(await page.locator("body").innerText(), /\$300/);
     await page.screenshot({ path: "/tmp/god-resumen.jpg" });
 
@@ -202,7 +202,7 @@ test("God Mode: resumen, productos, negocios, otros y pedido por negocio", async
     await yarvis.getByRole("button", { name: "Cerrar YARVIS" }).click();
     await page.setViewportSize({ width: 1280, height: 900 });
 
-    await page.getByRole("button", { name: /Pedidos/ }).click();
+    await page.getByRole("group", { name: "Secciones del panel" }).getByRole("button", { name: /Pedidos/ }).click();
     page.once("dialog", function (dialog) { dialog.accept(); });
     await page.getByRole("button", { name: "Marcar pedido de Domino Prueba como entregado" }).click();
     await page.waitForFunction(function () { return document.body.innerText.includes("Entregado"); });
@@ -213,14 +213,14 @@ test("God Mode: resumen, productos, negocios, otros y pedido por negocio", async
     await page.getByText("Conversa sobre este pedido").waitFor();
     await page.getByRole("button", { name: "Volver" }).click();
 
-    await page.getByRole("button", { name: /Mandaditos/ }).click();
+    await page.getByRole("group", { name: "Secciones del panel" }).getByRole("button", { name: /Mandaditos/ }).click();
     await page.getByText("Domino Prueba", { exact: true }).waitFor();
     await page.getByRole("button", { name: "Elegir destino" }).click();
     await page.getByLabel("Tipo de comida en Restaurantes").selectOption("hamburguesas");
     await page.getByRole("button", { name: "Mover a Restaurantes" }).click();
     await page.getByText("Domino Prueba ahora aparecerá en Restaurantes.").waitFor();
 
-    await page.getByRole("button", { name: /Restaurantes/ }).click();
+    await page.getByRole("group", { name: "Secciones del panel" }).getByRole("button", { name: /Restaurantes/ }).click();
     await page.getByText("Domino Prueba", { exact: true }).waitFor();
     await page.getByText("Hamburguesa clásica").waitFor();
     await page.getByText("Hamburguesa clásica").locator("xpath=../..").getByRole("button", { name: "Editar", exact: true }).click();
@@ -229,10 +229,10 @@ test("God Mode: resumen, productos, negocios, otros y pedido por negocio", async
     assert.ok(writes.some(function (w) { return w.startsWith("PATCH products") && w.includes("\"price\":89"); }));
     await page.screenshot({ path: "/tmp/god-productos.jpg" });
 
-    await page.getByRole("button", { name: /Otros/ }).click();
+    await page.getByRole("group", { name: "Secciones del panel" }).getByRole("button", { name: /Otros/ }).click();
     await page.getByText("Changui Shopping").first().waitFor();
     assert.deepEqual(pageErrors, []);
-    await page.getByRole("button", { name: /Restaurantes/ }).click();
+    await page.getByRole("group", { name: "Secciones del panel" }).getByRole("button", { name: /Restaurantes/ }).click();
     await page.getByRole("button", { name: "Editar", exact: true }).nth(1).click();
     await page.getByRole("dialog").getByText("Cashback a clientes (%)").waitFor();
     await page.screenshot({ path: "/tmp/god-negocios.jpg" });

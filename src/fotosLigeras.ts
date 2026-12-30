@@ -1,5 +1,5 @@
 /* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
-// Copias ligeras (WebP de 480 px, 38 KB o menos) de las fotos del Súper que pesan
+// Copias ligeras (WebP de 480 px, 39 KB o menos) de las fotos del Súper que pesan
 // demasiado en Supabase. La foto original no cambia: si el producto recibe otra
 // foto, su nombre ya no está aquí y se muestra la nueva.
 const ORIGEN = "/storage/v1/object/public/product-images/";
