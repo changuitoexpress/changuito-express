@@ -106,7 +106,7 @@ export default function AdminNegocios(props: { merchants: any[]; onCambio: () =>
           return (
             <div key={m.id} style={{ ...cardStyle, padding: '12px', display: 'flex', gap: '12px', alignItems: 'center' }}>
               <div style={{ width: '52px', height: '52px', borderRadius: '14px', overflow: 'hidden', background: 'var(--bg-base)', color: 'var(--text-muted)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
-                {m.image_url ? <img src={m.image_url} alt={m.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <Icono e="🏪" size={26} />}
+                {m.image_url ? <img src={m.image_url} loading="lazy" decoding="async" alt={m.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <Icono e="🏪" size={26} />}
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <p style={{ margin: 0, fontSize: '17px', lineHeight: 1.25, fontWeight: 800, color: 'var(--text-primary)', overflowWrap: 'anywhere' }}>{m.name}</p>

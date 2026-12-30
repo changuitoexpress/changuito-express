@@ -160,7 +160,7 @@ function Editor(props: { cfg: TablaCfg }) {
           return (
             <div key={f.id} style={{ ...cardStyle, padding: '12px', display: 'flex', gap: '12px', borderStyle: activa ? 'solid' : 'dashed', borderColor: activa ? 'var(--border-subtle)' : 'var(--text-muted)' }}>
               <div style={{ width: '56px', height: '56px', borderRadius: '12px', overflow: 'hidden', background: 'var(--bg-base)', color: 'var(--text-muted)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
-                {foto ? <img src={foto} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <IcChanguito size={40} />}
+                {foto ? <img src={foto} loading="lazy" decoding="async" alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <IcChanguito size={40} />}
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <p style={{ margin: 0, fontSize: '17px', lineHeight: 1.25, fontWeight: 800, color: 'var(--text-primary)', overflowWrap: 'anywhere' }}>{f[cfg.titleKey]}</p>

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { LOGO_SRC, LOGO_SRCSET } from "../brandAssets";
+import { LOGO_SIZES, LOGO_SRC, LOGO_SRCSET } from "../brandAssets";
 import { Changuito } from "./Changuito";
 
 // Pantalla de carga de marca: el logotipo oficial en movimiento. A pantalla
@@ -19,7 +19,7 @@ export default function ChanguitoLoader(props: { label?: string; fullScreen?: bo
     <div className="ce-arranque" role="status" aria-live="polite" aria-label={etiqueta} style={{ "--ce-t": avance } as React.CSSProperties}>
       <i aria-hidden="true" />
       <div className="ce-moto">
-        <img src={LOGO_SRC} srcSet={LOGO_SRCSET} sizes="260px" width={260} height={260} alt="" aria-hidden="true" decoding="async" />
+        <img src={LOGO_SRC} srcSet={LOGO_SRCSET} sizes={LOGO_SIZES} width={260} height={260} alt="" aria-hidden="true" decoding="async" />
       </div>
       {props.label && <p style={{ position: "absolute", top: "calc(50% + 176px)", color: "#ffffff", fontSize: "15px", fontWeight: 700, textAlign: "center", padding: "0 24px" }}>{props.label}</p>}
     </div>

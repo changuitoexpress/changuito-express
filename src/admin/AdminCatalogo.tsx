@@ -2,6 +2,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { supabase } from '../App';
+import { fotoLigera } from '../fotosLigeras';
 import { IcChanguito } from '../components/Icono';
 import { Aviso, Campo, Modal, PhotoPicker, btn, cardStyle, inputStyle, mxn, splitFotos } from './adminKit';
 
@@ -149,7 +150,7 @@ export default function AdminCatalogo(props: { merchants: any[] }) {
           return (
             <div key={p.id} style={{ ...cardStyle, padding: '12px', display: 'flex', gap: '12px', borderStyle: disponible ? 'solid' : 'dashed', borderColor: disponible ? 'var(--border-subtle)' : 'var(--text-muted)' }}>
               <div style={{ width: '64px', height: '64px', borderRadius: '12px', overflow: 'hidden', flexShrink: 0, background: 'var(--bg-base)', color: 'var(--text-muted)', display: 'grid', placeItems: 'center' }}>
-                {fotos[0] ? <img src={fotos[0]} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <IcChanguito size={44} />}
+                {fotos[0] ? <img src={fotoLigera(fotos[0])} loading="lazy" decoding="async" alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <IcChanguito size={44} />}
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <p style={{ margin: 0, fontSize: '17px', lineHeight: 1.25, fontWeight: 800, color: 'var(--text-primary)', overflowWrap: 'anywhere' }}>{p.name}</p>
