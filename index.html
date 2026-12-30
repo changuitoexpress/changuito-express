@@ -19,12 +19,29 @@
     <title>Changuito Express</title>
     <script>
       try { var t = localStorage.getItem('changuito-theme'); document.documentElement.setAttribute('data-theme', t === 'dark' || t === 'light' ? t : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')); } catch (e) {}
+      /* La carga, la entrada y el pedido confirmado siguen la hora de Puebla. Va aquí
+         para que salga bien desde el primer cuadro. Para verla a otra hora: /?hora=18:00 */
+      window.ceHora = function () {
+        var r = Math.PI / 180, m = 'dia';
+        try {
+          var h = /[?&]hora=(\d{1,2})(?::|%3A)?(\d{2})?/i.exec(location.search) || /(\d+):(\d+)/.exec(new Date().toLocaleTimeString('en-GB', { timeZone: 'America/Mexico_City', hour: '2-digit', minute: '2-digit' }));
+          var min = h[1] % 24 * 60 + (+h[2] || 0), n = (Date.now() - Date.UTC(new Date().getUTCFullYear(), 0, 0)) / 864e5;
+          /* Salida y puesta del sol en Lomas, en minutos del día (la misma cuenta que la página web). */
+          var b = 2 * Math.PI * (n - 81) / 364, d = 23.45 * r * Math.sin(2 * Math.PI * (284 + n) / 365), l = 18.99 * r;
+          var medio = 753.1 - (9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b));
+          var luz = 4 / r * Math.acos((Math.sin(-0.833 * r) - Math.sin(l) * Math.sin(d)) / (Math.cos(l) * Math.cos(d)));
+          m = min < medio - luz - 15 || min >= medio + luz + 20 ? 'noche' : min < 660 ? 'manana' : min < medio + luz - 70 ? 'dia' : 'tarde';
+        } catch (e) {}
+        document.documentElement.setAttribute('data-momento', m);
+      };
+      window.ceHora();
+      document.addEventListener('visibilitychange', window.ceHora);
     </script>
     <style>
       body { margin: 0; }
       /* Apertura: el logotipo oficial avanza y se asienta. React sigue el mismo
          movimiento desde donde va (ver ChanguitoLoader). */
-      .ce-arranque { position: relative; min-height: 100vh; min-height: 100dvh; overflow: hidden; display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg, transparent calc(50% + 140px), #1E9158 0, #0E5A37 100%), radial-gradient(58% 74px at 16% calc(50% + 140px), #14784A 99%, transparent), radial-gradient(52% 54px at 82% calc(50% + 140px), #14784A 99%, transparent), linear-gradient(180deg, #0B4FA8 0%, #1E7ACB 30%, #62B6EA 52%, #D3F0FB 68%); isolation: isolate; }
+      .ce-arranque { position: relative; min-height: 100vh; min-height: 100dvh; overflow: hidden; display: flex; align-items: center; justify-content: center; --c1: #0B4FA8; --c2: #1E7ACB; --c3: #62B6EA; --c4: #D3F0FB; --s1: #1E9158; --s2: #0E5A37; --s3: #14784A; background: linear-gradient(180deg, transparent calc(50% + 140px), var(--s1) 0, var(--s2) 100%), radial-gradient(58% 74px at 16% calc(50% + 140px), var(--s3) 99%, transparent), radial-gradient(52% 54px at 82% calc(50% + 140px), var(--s3) 99%, transparent), linear-gradient(180deg, var(--c1) 0%, var(--c2) 30%, var(--c3) 52%, var(--c4) 68%); isolation: isolate; }
       .ce-arranque::before { content: ""; position: absolute; z-index: -1; width: 520px; height: 520px; left: 50%; top: 50%; margin: -260px 0 0 -260px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,246,225,.75), rgba(255,246,225,0)); }
       .ce-arranque .ce-moto { position: relative; width: 260px; height: 260px; animation: ce-arranca .7s cubic-bezier(.22,.8,.3,1) backwards; animation-delay: var(--ce-t, 0ms); }
       .ce-arranque .ce-moto::before { content: ""; position: absolute; left: 8%; right: 8%; bottom: 0; height: 11%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.42), transparent); }
@@ -34,7 +51,9 @@
       @keyframes ce-arranca { 0% { transform: translateX(-90vw) rotate(-5deg); } 65% { transform: translateX(4%) rotate(2.5deg); } 100% { transform: none; } }
       @keyframes ce-espera { 0%,100% { transform: none; } 30% { transform: translateY(-2.2%) rotate(-1.1deg); } 65% { transform: translateY(-.6%) rotate(.9deg); } }
       @keyframes ce-rueda { to { transform: translateX(-72px); } }
-      [data-theme="dark"] .ce-arranque { background: linear-gradient(180deg, transparent calc(50% + 140px), #0E5A37 0, #07281A 100%), radial-gradient(58% 74px at 16% calc(50% + 140px), #0A4029 99%, transparent), radial-gradient(52% 54px at 82% calc(50% + 140px), #0A4029 99%, transparent), linear-gradient(180deg, #061539 0%, #0E2A6B 40%, #3B3C9A 68%); } [data-theme="dark"] .ce-arranque::before { background: radial-gradient(closest-side, rgba(120,150,255,.4), rgba(120,150,255,0)); }
+      [data-momento="manana"] .ce-arranque { --c1: #145DB0; --c2: #2A74BE; --c3: #9AD5F4; --c4: #FFE9C4; }
+      [data-momento="tarde"] .ce-arranque { --c1: #2B2E7D; --c2: #7A3F8C; --c3: #E2705E; --c4: #FFC987; --s1: #1B7A4C; --s2: #0C4A2E; --s3: #14603D; }
+      [data-momento="noche"] .ce-arranque { --c1: #061539; --c2: #0E2A6B; --c3: #2A3590; --c4: #4B4BB0; --s1: #0E5A37; --s2: #07281A; --s3: #0A4029; } [data-momento="noche"] .ce-arranque::before { background: radial-gradient(closest-side, rgba(120,150,255,.4), rgba(120,150,255,0)); }
       @media (prefers-reduced-motion: reduce) { .ce-arranque .ce-moto, .ce-arranque img, .ce-arranque i::after { animation: none; } }
     </style>
     <script>

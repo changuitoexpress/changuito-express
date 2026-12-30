@@ -32,16 +32,21 @@
   --ce-sol: #F6C62F;
   --ce-display: "Archivo Changuito", "Arial Black", system-ui, sans-serif;
   --ce-cielo: linear-gradient(180deg, #0B4FA8 0%, #1E7ACB 42%, #62B6EA 78%, #D3F0FB 100%);
-  --ce-ciudad: url("/arte/lomas-dia.webp");
   --ce-ciudad-ancha: url("/arte/lomas-ancha-dia.webp");
+  --ce-cielo-hora: linear-gradient(180deg, #0B4FA8 0%, #1E7ACB 42%, #62B6EA 78%, #D3F0FB 100%);
+  --ce-ciudad-hora: url("/arte/lomas-dia.webp");
   --ce-suelo: #1C2326;
   --ce-cta: #14784A;
   --ce-cta-tinta: #ffffff;
 }
+/* Entrada y pedido confirmado: la hora de Puebla (data-momento, en index.html) decide
+   el cielo y la ciudad, no el tema. Solo se descarga la ciudad que toca. */
+[data-momento="manana"] { --ce-cielo-hora: linear-gradient(180deg, #145DB0 0%, #2A74BE 42%, #9AD5F4 78%, #FFE9C4 100%); --ce-ciudad-hora: url("/arte/lomas-manana.webp"); }
+[data-momento="tarde"] { --ce-cielo-hora: linear-gradient(180deg, #2B2E7D 0%, #7A3F8C 42%, #E2705E 78%, #FFC987 100%); --ce-ciudad-hora: url("/arte/lomas-tarde.webp"); }
+[data-momento="noche"] { --ce-cielo-hora: linear-gradient(180deg, #061539 0%, #0E2A6B 58%, #3B3C9A 100%); --ce-ciudad-hora: url("/arte/lomas-noche.webp"); }
 [data-theme="dark"] {
   --ce-hondo: #0B3D28;
   --ce-cielo: linear-gradient(180deg, #061539 0%, #0E2A6B 58%, #3B3C9A 100%);
-  --ce-ciudad: url("/arte/lomas-noche.webp");
   --ce-ciudad-ancha: url("/arte/lomas-ancha-noche.webp");
   --ce-suelo: #05060F;
   --ce-loma: #14784A;
@@ -103,9 +108,9 @@
 /* ── Escena de la portada: luz, piso y camino ── */
 .ce-escena { position: relative; overflow: hidden; background: var(--ce-hondo); color: var(--ce-crema); isolation: isolate; }
 .ce-escena > .ce-sol { position: absolute; z-index: -3; border-radius: 50%; background: radial-gradient(closest-side, var(--ce-loma) 35%, transparent); width: 440px; height: 440px; right: -150px; bottom: -130px; }
-/* Con cielo: la entrada de Lomas, de día o de noche según el tema. */
-.ce-escena.ce-cielo { --ce-crema: #ffffff; background: var(--ce-cielo); }
-.ce-escena > .ce-ciudad { position: absolute; z-index: -2; left: 0; right: 0; bottom: 26px; aspect-ratio: 900 / 830; background: var(--ce-ciudad) 50% 0 / 100% auto no-repeat; }
+/* Con cielo: la entrada de Lomas, según la hora. */
+.ce-escena.ce-cielo { --ce-crema: #ffffff; background: var(--ce-cielo-hora); }
+.ce-escena > .ce-ciudad { position: absolute; z-index: -2; left: 0; right: 0; bottom: 26px; aspect-ratio: 900 / 830; background: var(--ce-ciudad-hora) 50% 0 / 100% auto no-repeat; }
 .ce-escena.ce-cielo > .ce-via { border-top-color: #EBE3D0; background: #1C2326; }
 .ce-escena > .ce-lomas { position: absolute; z-index: -2; left: -10%; right: -10%; bottom: 20px; height: 62px; background:
   radial-gradient(60% 100% at 22% 100%, var(--ce-loma-2) 99%, transparent),
