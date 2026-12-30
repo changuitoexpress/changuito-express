@@ -7,9 +7,9 @@ import { Arte, Changuito, type PiezaArte } from "./Changuito";
 
 // Piezas comunes de las secciones de Changuito (Shopping, Bazar, Directorio,
 // Autos y Bienes Raíces). Cada sección pone su color y su ambiente (mundos.css).
-export type NombreMundo = "carton" | "toldo" | "guia" | "camino" | "casas" | "cartera";
+export type NombreMundo = "carton" | "toldo" | "guia" | "camino" | "casas";
 
-const PIEZA: Record<NombreMundo, PiezaArte> = { carton: "cajas", toldo: "puesto", guia: "guia", camino: "auto", casas: "casas", cartera: "monedero" };
+const PIEZA: Record<NombreMundo, PiezaArte> = { carton: "cajas", toldo: "puesto", guia: "guia", camino: "auto", casas: "casas" };
 
 export function Mundo(props: { mundo: NombreMundo; children: React.ReactNode }) {
   return <div className={"mu mu-" + props.mundo + " ce-pantalla ce-columna"}>{props.children}</div>;
