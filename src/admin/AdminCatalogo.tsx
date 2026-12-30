@@ -1,6 +1,8 @@
 /* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
 import React, { useCallback, useEffect, useState } from 'react';
+import { Plus } from 'lucide-react';
 import { supabase } from '../App';
+import { IcChanguito } from '../components/Icono';
 import { Aviso, Campo, Modal, PhotoPicker, btn, cardStyle, inputStyle, mxn, splitFotos } from './adminKit';
 
 interface Producto {
@@ -129,37 +131,37 @@ export default function AdminCatalogo(props: { merchants: any[] }) {
         <Campo etiqueta="Buscar producto">
           <input value={busqueda} onChange={function (e) { setBusqueda(e.target.value); }} placeholder="Nombre o categoría" style={inputStyle} />
         </Campo>
-        <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
-          <input value={pct} onChange={function (e) { setPct(e.target.value); }} inputMode="decimal" placeholder="% precios" aria-label="Porcentaje de ajuste de precios" style={{ ...inputStyle, width: '96px' }} />
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '16px' }}>
+          <input value={pct} onChange={function (e) { setPct(e.target.value); }} inputMode="decimal" placeholder="% precios" aria-label="Porcentaje de ajuste de precios" style={{ ...inputStyle, flex: '1 1 96px', width: 'auto', minWidth: '96px' }} />
           <button type="button" style={btn('ghost')} onClick={ajustarPrecios}>Ajustar</button>
-          <button type="button" style={btn('primary')} onClick={function () { setEditando({ ...vacio }); setError(''); setOk(''); }}>+ Producto</button>
+          <button type="button" style={btn('primary')} onClick={function () { setEditando({ ...vacio }); setError(''); setOk(''); }}><Plus size={19} aria-hidden="true" /> Producto</button>
         </div>
       </div>
 
-      <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '0 0 10px' }}>
+      <p style={{ fontSize: '15px', color: 'var(--text-secondary)', margin: '0 0 10px' }}>
         {negocio?.name ?? 'Negocio'} · {visibles.length} productos {cargando ? '· cargando…' : ''}
       </p>
 
-      <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: 'repeat(auto-fill,minmax(280px,1fr))' }}>
+      <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: 'repeat(auto-fill,minmax(min(300px,100%),1fr))' }}>
         {visibles.map(function (p) {
           const fotos = splitFotos(p.image_url);
           const disponible = p.is_available ?? true;
           return (
-            <div key={p.id} style={{ ...cardStyle, padding: '12px', display: 'flex', gap: '12px', opacity: disponible ? 1 : 0.6 }}>
-              <div style={{ width: '64px', height: '64px', borderRadius: '12px', overflow: 'hidden', flexShrink: 0, background: '#F5F5F5', display: 'grid', placeItems: 'center', fontSize: '26px' }}>
-                {fotos[0] ? <img src={fotos[0]} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : '🐒'}
+            <div key={p.id} style={{ ...cardStyle, padding: '12px', display: 'flex', gap: '12px', borderStyle: disponible ? 'solid' : 'dashed', borderColor: disponible ? 'var(--border-subtle)' : 'var(--text-muted)' }}>
+              <div style={{ width: '64px', height: '64px', borderRadius: '12px', overflow: 'hidden', flexShrink: 0, background: 'var(--bg-base)', color: 'var(--text-muted)', display: 'grid', placeItems: 'center' }}>
+                {fotos[0] ? <img src={fotos[0]} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <IcChanguito size={44} />}
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ margin: 0, fontSize: '13px', fontWeight: 800, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</p>
-                <p style={{ margin: '2px 0 6px', fontSize: '11px', color: 'var(--text-muted)' }}>{p.category ?? 'Sin categoría'} · {fotos.length} foto(s)</p>
-                <p style={{ margin: '0 0 8px', fontSize: '15px', fontWeight: 900, color: 'var(--color-green)' }}>{mxn(Number(p.price))}</p>
+                <p style={{ margin: 0, fontSize: '17px', lineHeight: 1.25, fontWeight: 800, color: 'var(--text-primary)', overflowWrap: 'anywhere' }}>{p.name}</p>
+                <p style={{ margin: '2px 0 4px', fontSize: '14px', color: 'var(--text-secondary)' }}>{disponible ? '' : 'Pausado · '}{p.category ?? 'Sin categoría'} · {fotos.length === 1 ? '1 foto' : fotos.length + ' fotos'}</p>
+                <p style={{ margin: '0 0 8px', fontSize: '19px', fontWeight: 850, color: 'var(--text-primary)' }}>{mxn(Number(p.price))}</p>
                 <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                  <button type="button" style={{ ...btn('ghost'), padding: '6px 10px' }} onClick={function () {
+                  <button type="button" style={{ ...btn('ghost'), padding: '8px 12px' }} onClick={function () {
                     setEditando({ id: p.id, name: p.name, description: p.description ?? '', price: String(p.price), category: p.category ?? '', is_available: disponible, fotos: fotos });
                     setError(''); setOk('');
                   }}>Editar</button>
-                  <button type="button" style={{ ...btn('ghost'), padding: '6px 10px' }} onClick={function () { alternar(p); }}>{disponible ? 'Pausar' : 'Activar'}</button>
-                  <button type="button" style={{ ...btn('danger'), padding: '6px 10px' }} onClick={function () { eliminar(p); }}>Eliminar</button>
+                  <button type="button" style={{ ...btn('ghost'), padding: '8px 12px' }} onClick={function () { alternar(p); }}>{disponible ? 'Pausar' : 'Activar'}</button>
+                  <button type="button" style={{ ...btn('danger'), padding: '8px 12px' }} onClick={function () { eliminar(p); }}>Eliminar</button>
                 </div>
               </div>
             </div>
@@ -175,11 +177,11 @@ export default function AdminCatalogo(props: { merchants: any[] }) {
             <Campo etiqueta="Precio (MXN)"><input inputMode="decimal" value={editando.price} onChange={function (e) { setEditando({ ...editando, price: e.target.value }); }} style={inputStyle} /></Campo>
             <Campo etiqueta="Categoría"><input value={editando.category} onChange={function (e) { setEditando({ ...editando, category: e.target.value }); }} style={inputStyle} /></Campo>
           </div>
-          <Campo etiqueta="Fotos" ayuda="Con más de una foto el cliente verá un carrusel. Sin fotos se muestra el 🐒.">
+          <Campo etiqueta="Fotos" ayuda="Con más de una foto el cliente verá un carrusel. Sin fotos se muestra al Changuito.">
             <PhotoPicker fotos={editando.fotos} carpeta={'productos/' + merchantId} onChange={function (f) { setEditando({ ...editando, fotos: f }); }} />
           </Campo>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'var(--text-primary)', marginBottom: '16px' }}>
-            <input type="checkbox" checked={editando.is_available} onChange={function (e) { setEditando({ ...editando, is_available: e.target.checked }); }} /> Disponible para pedir
+          <label style={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '46px', fontSize: '16px', color: 'var(--text-primary)', marginBottom: '16px' }}>
+            <input type="checkbox" style={{ width: '22px', height: '22px' }} checked={editando.is_available} onChange={function (e) { setEditando({ ...editando, is_available: e.target.checked }); }} /> Disponible para pedir
           </label>
           <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
             <button type="button" style={btn('ghost')} onClick={function () { setEditando(null); }}>Cancelar</button>

@@ -1,19 +1,21 @@
 /* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
 import React, { useCallback, useEffect, useState } from 'react';
+import { Plus } from 'lucide-react';
 import { supabase } from '../App';
+import { IcChanguito, Icono } from '../components/Icono';
 import { Aviso, Campo, Modal, PhotoPicker, btn, cardStyle, inputStyle, splitFotos } from './adminKit';
 
 type Tipo = 'texto' | 'largo' | 'numero' | 'bool' | 'foto' | 'fotos';
 interface CampoCfg { clave: string; etiqueta: string; tipo: Tipo; requerido?: boolean }
 interface TablaCfg {
-  id: string; titulo: string; tabla: string; titleKey: string; subKey: string; fotoKey?: string;
+  id: string; icono: string; titulo: string; tabla: string; titleKey: string; subKey: string; fotoKey?: string;
   activoKey: string; activoValor: unknown; inactivoValor: unknown; orden: string; campos: CampoCfg[];
   valoresNuevos: Record<string, unknown>;
 }
 
 const TABLAS: TablaCfg[] = [
   {
-    id: 'shopping', titulo: '🛍️ Changui Shopping', tabla: 'changuishopping', titleKey: 'nombre', subKey: 'categoria', fotoKey: 'fotos',
+    id: 'shopping', icono: '🛍️', titulo: 'Changui Shopping', tabla: 'changuishopping', titleKey: 'nombre', subKey: 'categoria', fotoKey: 'fotos',
     activoKey: 'activo', activoValor: true, inactivoValor: false, orden: 'nombre', valoresNuevos: { activo: true, stock: 0, es_destacado: false },
     campos: [
       { clave: 'nombre', etiqueta: 'Nombre', tipo: 'texto', requerido: true },
@@ -31,7 +33,7 @@ const TABLAS: TablaCfg[] = [
     ],
   },
   {
-    id: 'servicios', titulo: '📇 Directorio de servicios', tabla: 'servicios', titleKey: 'nombre', subKey: 'categoria', fotoKey: 'imagen_url',
+    id: 'servicios', icono: '📇', titulo: 'Directorio de servicios', tabla: 'servicios', titleKey: 'nombre', subKey: 'categoria', fotoKey: 'imagen_url',
     activoKey: 'activo', activoValor: true, inactivoValor: false, orden: 'nombre', valoresNuevos: { activo: true, calificacion: 5 },
     campos: [
       { clave: 'nombre', etiqueta: 'Nombre', tipo: 'texto', requerido: true },
@@ -47,7 +49,7 @@ const TABLAS: TablaCfg[] = [
     ],
   },
   {
-    id: 'bazar', titulo: '🏷️ Bazar vecinal', tabla: 'bazar_items', titleKey: 'titulo', subKey: 'categoria',
+    id: 'bazar', icono: '🏷️', titulo: 'Bazar vecinal', tabla: 'bazar_items', titleKey: 'titulo', subKey: 'categoria',
     activoKey: 'estado', activoValor: 'activo', inactivoValor: 'inactivo', orden: 'created_at', valoresNuevos: { estado: 'activo', es_gratis: false },
     campos: [
       { clave: 'titulo', etiqueta: 'Título', tipo: 'texto', requerido: true },
@@ -148,25 +150,25 @@ function Editor(props: { cfg: TablaCfg }) {
       {ok && <Aviso tipo="ok" texto={ok} />}
       <div style={{ display: 'flex', gap: '10px', marginBottom: '14px', flexWrap: 'wrap' }}>
         <input value={busqueda} onChange={function (e) { setBusqueda(e.target.value); }} placeholder="Buscar…" aria-label="Buscar" style={{ ...inputStyle, flex: 1, minWidth: '180px' }} />
-        <button type="button" style={btn('primary')} onClick={function () { abrir(null); }}>+ Agregar</button>
+        <button type="button" style={btn('primary')} onClick={function () { abrir(null); }}><Plus size={19} aria-hidden="true" /> Agregar</button>
       </div>
-      <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '0 0 10px' }}>{visibles.length} registros {cargando ? '· cargando…' : ''}</p>
-      <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: 'repeat(auto-fill,minmax(280px,1fr))' }}>
+      <p style={{ fontSize: '15px', color: 'var(--text-secondary)', margin: '0 0 10px' }}>{visibles.length === 1 ? '1 registro' : visibles.length + ' registros'} {cargando ? '· cargando…' : ''}</p>
+      <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: 'repeat(auto-fill,minmax(min(300px,100%),1fr))' }}>
         {visibles.map(function (f) {
           const activa = f[cfg.activoKey] === cfg.activoValor;
           const foto = cfg.fotoKey ? splitFotos(f[cfg.fotoKey])[0] : undefined;
           return (
-            <div key={f.id} style={{ ...cardStyle, padding: '12px', display: 'flex', gap: '12px', opacity: activa ? 1 : 0.6 }}>
-              <div style={{ width: '56px', height: '56px', borderRadius: '12px', overflow: 'hidden', background: '#F5F5F5', display: 'grid', placeItems: 'center', fontSize: '22px', flexShrink: 0 }}>
-                {foto ? <img src={foto} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : '🐒'}
+            <div key={f.id} style={{ ...cardStyle, padding: '12px', display: 'flex', gap: '12px', borderStyle: activa ? 'solid' : 'dashed', borderColor: activa ? 'var(--border-subtle)' : 'var(--text-muted)' }}>
+              <div style={{ width: '56px', height: '56px', borderRadius: '12px', overflow: 'hidden', background: 'var(--bg-base)', color: 'var(--text-muted)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+                {foto ? <img src={foto} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <IcChanguito size={40} />}
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ margin: 0, fontSize: '13px', fontWeight: 800, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f[cfg.titleKey]}</p>
-                <p style={{ margin: '2px 0 8px', fontSize: '11px', color: 'var(--text-muted)' }}>{f[cfg.subKey] ?? '—'}{f.precio != null ? ' · $' + f.precio : ''}</p>
+                <p style={{ margin: 0, fontSize: '17px', lineHeight: 1.25, fontWeight: 800, color: 'var(--text-primary)', overflowWrap: 'anywhere' }}>{f[cfg.titleKey]}</p>
+                <p style={{ margin: '2px 0 8px', fontSize: '14px', color: 'var(--text-secondary)' }}>{activa ? '' : 'Oculto · '}{f[cfg.subKey] ?? 'Sin categoría'}{f.precio != null ? ' · $' + f.precio : ''}</p>
                 <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                  <button type="button" style={{ ...btn('ghost'), padding: '6px 10px' }} onClick={function () { abrir(f); }}>Editar</button>
-                  <button type="button" style={{ ...btn('ghost'), padding: '6px 10px' }} onClick={function () { alternar(f); }}>{activa ? 'Ocultar' : 'Mostrar'}</button>
-                  <button type="button" style={{ ...btn('danger'), padding: '6px 10px' }} onClick={function () { eliminar(f); }}>Eliminar</button>
+                  <button type="button" style={{ ...btn('ghost'), padding: '8px 12px' }} onClick={function () { abrir(f); }}>Editar</button>
+                  <button type="button" style={{ ...btn('ghost'), padding: '8px 12px' }} onClick={function () { alternar(f); }}>{activa ? 'Ocultar' : 'Mostrar'}</button>
+                  <button type="button" style={{ ...btn('danger'), padding: '8px 12px' }} onClick={function () { eliminar(f); }}>Eliminar</button>
                 </div>
               </div>
             </div>
@@ -180,8 +182,8 @@ function Editor(props: { cfg: TablaCfg }) {
             const v = editando.form[c.clave];
             const set = function (nv: any) { setEditando({ ...editando, form: { ...editando.form, [c.clave]: nv } }); };
             if (c.tipo === 'bool') return (
-              <label key={c.clave} style={{ display: 'flex', gap: '8px', alignItems: 'center', fontSize: '13px', color: 'var(--text-primary)', marginBottom: '12px' }}>
-                <input type="checkbox" checked={Boolean(v)} onChange={function (e) { set(e.target.checked); }} /> {c.etiqueta}
+              <label key={c.clave} style={{ display: 'flex', gap: '12px', alignItems: 'center', minHeight: '46px', fontSize: '16px', color: 'var(--text-primary)', marginBottom: '12px' }}>
+                <input type="checkbox" style={{ width: '22px', height: '22px' }} checked={Boolean(v)} onChange={function (e) { set(e.target.checked); }} /> {c.etiqueta}
               </label>
             );
             if (c.tipo === 'foto' || c.tipo === 'fotos') return (
@@ -212,7 +214,7 @@ export default function AdminTablas() {
     <div>
       <div style={{ display: 'flex', gap: '8px', marginBottom: '14px', flexWrap: 'wrap' }}>
         {TABLAS.map(function (t) {
-          return <button key={t.id} type="button" style={{ ...btn(t.id === id ? 'primary' : 'ghost'), padding: '8px 14px' }} onClick={function () { setId(t.id); }}>{t.titulo}</button>;
+          return <button key={t.id} type="button" style={{ ...btn(t.id === id ? 'primary' : 'ghost'), padding: '8px 14px' }} onClick={function () { setId(t.id); }}><Icono e={t.icono} size={19} />{t.titulo}</button>;
         })}
       </div>
       <Editor key={cfg.id} cfg={cfg} />

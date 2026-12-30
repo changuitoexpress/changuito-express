@@ -15,6 +15,8 @@ const ESTADOS: Record<string, { texto: string; fondo: string; tinta: string }> =
 export function colorEstado(estatus: string) {
   return ESTADOS[estatus] ?? ESTADOS.pendiente;
 }
+// Barras de las gráficas: siguen el tema para verse también en oscuro.
+export const BARRA_ESTADO: Record<string, string> = { pendiente: "var(--color-yellow)", en_camino: "var(--color-blue)", entregado: "var(--color-green)", cancelado: "var(--color-red)" };
 export function Estado(props: { estatus: string; texto?: string }) {
   const c = colorEstado(props.estatus);
   return <span style={{ flexShrink: 0, display: "inline-block", padding: "4px 11px", borderRadius: "999px", background: c.fondo, color: c.tinta, fontSize: "14px", lineHeight: 1.35, fontWeight: 800, whiteSpace: "nowrap" }}>{props.texto ?? c.texto}</span>;
