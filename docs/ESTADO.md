@@ -1,14 +1,23 @@
 # Estado de Changuito Express
 
-Última actualización: 30 dic 2026, por Claude Duet. Revisado contra `main` (commit `b7d5e96`), los PR del repo y la base de Supabase "Changuito App 3.3" (solo lectura).
+Última actualización: 30 dic 2026, por Claude Duet. Revisado contra `main` (commit `5dfd07d`), los PR del repo y la base de Supabase "Changuito App 3.3" (solo lectura).
 
 ## Publicado en `main` (producción en Vercel)
+
+### Fusionados la noche del 29 dic 2026 (PR #4, #9 y #8)
+- **PR #4, ChanguiBot y Mandaditos:** al nombrar una tienda («ve al Walmart»), el chat abre el encargo de esa tienda con el texto del cliente. Nada entra al carrito hasta que la persona toca «Agregar al carrito». Si nombra dos tiendas, pide una a la vez.
+- **PR #9, rediseño segunda etapa:** panel del repartidor con un botón grande por estado, cuánto cobrar y «Cómo llegar»; panel de administración con lo urgente arriba; la app abre más ligera (fotos ligeras y solo cuando se van a ver); carga, entrada y pedido confirmado siguen la hora de Puebla (`?hora=18:00` para probar otra); seguimiento con la moto avanzando según el estado real.
+- **PR #8, monedero y arranque:** ChanguiMonedero vuelve a la tarjeta dorada (como la pidió Gallo); arranque de Android en blanco con el logotipo; escena de carga con Lomas y los volcanes, de día o de noche.
+- Los tres son presentación o ChanguiBot: no cambian precios, envío, pagos, `api/`, `server/` ni la base de datos. Para deshacer, se revierte la fusión.
+- **Falta:** que Gallo los pruebe en su celular con su cuenta y haga un pedido de prueba verdadero. Ningún PR se probó en un teléfono real.
+- Pruebas que ya fallaban en `main` según el PR #8: God Mode, dictado y CRM de WhatsApp (3 de 103). La de YARVIS «tampered action approvals» falla a veces (según el PR #9).
+- Propuesta del PR #9, sin hacer: borrar `src/Dashboard.bak.tsx`, que nada usa.
 
 ### PR #6: rediseño visual (fusionado el 28 dic 2026)
 - La app tiene ahora la cara de la página web: colores nuevos, letra de títulos, piezas 3D, modo oscuro azul noche, panel del negocio con encabezado verde.
 - Solo presentación: no cambió pedidos, pagos, precios, base de datos ni WhatsApp.
 - Reglas para seguir y detalle archivo por archivo: `docs/rediseno-visual.md`.
-- Falta del rediseño: el panel del repartidor (`src/RepasDashboard.tsx`) tomó los colores pero conserva su acomodo y emojis de antes.
+- El panel del repartidor quedó con la cara nueva en el PR #9.
 
 ### PR #3: pedidos en vivo y comisión real (fusionado el 28 dic 2026)
 - `DashboardNegocio`: pestaña "Pedidos" (la primera), se actualiza sola (cada 15 s + realtime de Supabase) y avisa de pedidos nuevos. "Ventas" filtra por `negocio_id` y muestra venta, comisión y lo que le queda al negocio.
@@ -31,14 +40,11 @@ Montado sobre el CRM de WhatsApp que ya existía (`server/whatsapp`, `api/whatsa
 - `whatsapp_bot_reserve_send` evita mensajes duplicados.
 - Apagado salvo `WHATSAPP_BOT_ENABLED=true`. El número real está bloqueado en código; solo funciona con el número de prueba de Meta.
 - Pruebas: 13 del bot pasan; SQL probado en Postgres 16 local; tipos y build pasan.
-- Ya está actualizado sobre el `main` actual (`b7d5e96`, con el rediseño del PR #6). Revisado el 30 dic 2026.
-
-### PR #4: ChanguiBot abre el encargo cuando el cliente nombra una tienda (rama `claude/modest-ritchie-nq2mpf`)
-- Arregla el error de "ve al Walmart". No comparte archivos con el PR #5.
+- Parte de `b7d5e96` (con el PR #6). Después se fusionaron #4, #9 y #8, así que hay que actualizarlo sobre `main` antes de publicarlo. GitHub lo marca sin conflictos y el PR #9 dice que se cruza bien con él. Revisado el 30 dic 2026.
 
 ## Pendientes del bot de WhatsApp (nada de esto está hecho)
 1. Gallo crea la app y el número de prueba en Meta. (Gallo eligió empezar con el número de prueba.)
-2. Aplicar en Supabase el SQL del PR #5. Al 29 dic, la función `whatsapp_crear_pedidos` todavía no existe en la base.
+2. Aplicar en Supabase el SQL del PR #5. Al 30 dic, la función `whatsapp_crear_pedidos` todavía no existe en la base.
 3. Poner las variables del servidor en Vercel (tokens de Meta, `WHATSAPP_BOT_ENABLED`).
 4. Publicar el webhook y registrarlo en Meta.
 5. Plantillas de mensaje de Meta: **no creadas todavía**. Los avisos fuera de la ventana de 24 h las van a necesitar.
