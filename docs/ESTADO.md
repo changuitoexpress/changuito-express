@@ -1,6 +1,6 @@
 # Estado de Changuito Express
 
-Última actualización: 30 dic 2026, por Claude Duet. Revisado contra `main` (commit `5dfd07d`), los PR del repo y la base de Supabase "Changuito App 3.3" (solo lectura).
+Última actualización: 31 dic 2026, por Claude Duet. Revisado contra `main` (commit `5dfd07d`), los PR del repo y la base de Supabase "Changuito App 3.3" (solo lectura).
 
 ## Publicado en `main` (producción en Vercel)
 
@@ -40,7 +40,7 @@ Montado sobre el CRM de WhatsApp que ya existía (`server/whatsapp`, `api/whatsa
 - `whatsapp_bot_reserve_send` evita mensajes duplicados.
 - Apagado salvo `WHATSAPP_BOT_ENABLED=true`. El número real está bloqueado en código; solo funciona con el número de prueba de Meta.
 - Pruebas: 13 del bot pasan; SQL probado en Postgres 16 local; tipos y build pasan.
-- Parte de `b7d5e96` (con el PR #6). Después se fusionaron #4, #9 y #8, así que hay que actualizarlo sobre `main` antes de publicarlo. GitHub lo marca sin conflictos y el PR #9 dice que se cruza bien con él. Revisado el 30 dic 2026.
+- Ya está actualizado sobre el `main` actual (`5dfd07d`, con #4, #9 y #8) y GitHub lo marca sin conflictos. También guarda los productos del pedido en `items_detalle`, igual que el checkout de la app. Revisado el 31 dic 2026.
 
 ## Pendientes del bot de WhatsApp (nada de esto está hecho)
 1. Gallo crea la app y el número de prueba en Meta. (Gallo eligió empezar con el número de prueba.)
