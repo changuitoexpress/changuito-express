@@ -1,6 +1,6 @@
 # Estado de Changuito Express
 
-Última actualización: 31 dic 2026, por Claude Duet. Revisado contra `main` (commit `5dfd07d`), los PR del repo y la base de Supabase "Changuito App 3.3" (solo lectura).
+Última actualización: 31 dic 2026, por Claude Code (agrega el PR #10). Revisado por Claude Duet contra `main` (commit `5dfd07d`), los PR del repo y la base de Supabase "Changuito App 3.3" (solo lectura).
 
 ## Publicado en `main` (producción en Vercel)
 
@@ -30,6 +30,16 @@
 - PR #2: rediseño de la app (misma familia que la web QR, cada negocio con su identidad en `src/marcas.ts`).
 
 ## En borrador, sin publicar
+
+### PR #10: Restaurantes, barra nueva y registro de negocios (rama `claude/keen-gates-xg6fpt`, 31 dic 2026)
+- Barra de abajo sin Directorio (sigue en el menú) y con Súper grande al centro. Restaurantes con portada, «Abiertos ahora», categorías en círculo con iconos 3D (`src/components/IconoCategoria.tsx`) y anuncios hasta abajo, cada uno con su destino.
+- ChanguiBot en botón flotante y solo con dictado: Gallo pidió quitar la conversación por voz.
+- Registro de negocios (`src/RegistroNegocio.tsx`) con validación de zona, y «Negocios que quieren entrar» en God Mode, pestaña Restaurantes (`src/admin/AdminSolicitudes.tsx`).
+- **Supabase, sin aplicar:** `supabase_solicitudes_negocio.sql`. Solo agrega una tabla, un bucket privado y tres funciones. Se aplica junto con la publicación, con el sí de Gallo.
+- Corrige God Mode: guardar un negocio fallaba por usar columnas de horario que no existen.
+- Repartidor: la pantalla no se apaga con una entrega en camino (una línea en `RepasDashboard.tsx`; se une sin conflictos con el PR #5).
+- Las 3 pruebas de navegador que fallaban en `main` (God Mode, dictado y CRM) pasan: necesitan el servidor de pruebas encendido en el puerto 5173.
+- Por decidir: en God Mode, el interruptor abierto/cerrado no cambia lo que ve el cliente cuando el negocio tiene horario; manda el horario.
 
 ### PR #5: bot de WhatsApp que toma pedidos (rama `whatsapp-bot-pedidos`)
 Montado sobre el CRM de WhatsApp que ya existía (`server/whatsapp`, `api/whatsapp`, `WhatsAppCrm.tsx`, `docs/whatsapp-crm.md`; Cloud API directa de Meta).
