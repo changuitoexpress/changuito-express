@@ -14,8 +14,8 @@ export function Changuito(props: { size: number; sinFin?: boolean; quieto?: bool
 }
 
 // Piezas 3D propias de la marca (las mismas de la página web), en public/arte.
-export type PiezaArte = "super" | "cajas" | "puesto" | "guia" | "auto" | "casas" | "monedero" | "maqueta" | "chef" | "clienta";
-const MEDIDAS_ARTE: Record<PiezaArte, number> = { super: 349, cajas: 340, puesto: 368, guia: 528, auto: 233, casas: 318, monedero: 374, maqueta: 487, chef: 762, clienta: 762 };
+export type PiezaArte = "super" | "cajas" | "puesto" | "guia" | "auto" | "casas" | "monedero" | "maqueta" | "chef" | "clienta" | "restaurante";
+const MEDIDAS_ARTE: Record<PiezaArte, number> = { super: 349, cajas: 340, puesto: 368, guia: 528, auto: 233, casas: 318, monedero: 374, maqueta: 487, chef: 762, clienta: 762, restaurante: 427 };
 export function Arte(props: { pieza: PiezaArte; className?: string; style?: React.CSSProperties }) {
   return <img className={"ce-arte" + (props.className ? " " + props.className : "")} src={"/arte/" + props.pieza + ".webp"} width={480} height={MEDIDAS_ARTE[props.pieza]} alt="" aria-hidden="true" decoding="async" style={props.style} />;
 }
@@ -33,7 +33,7 @@ export function Escena(props: { children: React.ReactNode; className?: string; c
   );
 }
 
-// Portada de una sección (Súper, Mandaditos).
+// Portada de una sección (Súper, Restaurantes, Mandaditos).
 export function Portada(props: { etiqueta: string; titulo: string; texto: string; pieza: PiezaArte; como?: "h1" | "h2" }) {
   const Titulo = props.como ?? "h2";
   return (
@@ -43,7 +43,7 @@ export function Portada(props: { etiqueta: string; titulo: string; texto: string
         <Titulo className="ce-display" style={{ margin: "6px 0 8px", fontSize: "clamp(34px, 10.6vw, 44px)", lineHeight: 0.95, overflowWrap: "normal" }}>{props.titulo}</Titulo>
         <p style={{ margin: 0, maxWidth: "max(44vw - 12px, min(100vw, 480px) - 240px)", fontSize: "14px", lineHeight: 1.45, textWrap: "balance", color: "var(--ce-crema)", opacity: 0.94 }}>{props.texto}</p>
       </div>
-      <Arte pieza={props.pieza} style={{ position: "absolute", zIndex: -1, right: "-14px", bottom: "24px", width: "min(56%, 226px)" }} />
+      <Arte pieza={props.pieza} style={{ position: "absolute", zIndex: -1, right: "-14px", bottom: "24px", width: props.pieza === "restaurante" ? "min(50%, 200px)" : "min(56%, 226px)" }} />
       <Changuito size={98} style={{ position: "absolute", right: "44%", bottom: "2px" }} />
     </Escena>
   );

@@ -8,7 +8,8 @@ import { sumarComisiones } from './comisiones.js';
 import type { AppSession, Theme } from './App';
 import AdminResumen from './admin/AdminResumen';
 import AdminCatalogo from './admin/AdminCatalogo';
-import AdminNegocios from './admin/AdminNegocios';
+import AdminNegocios, { type Borrador } from './admin/AdminNegocios';
+import AdminSolicitudes, { useSolicitudesNegocio } from './admin/AdminSolicitudes';
 import AdminTablas from './admin/AdminTablas';
 import AdminMandaditos from './admin/AdminMandaditos';
 import PedidoChat from './components/PedidoChat';
@@ -254,6 +255,10 @@ export default function AdminGodMode(props: AdminProps) {
       .eq('rol', 'repartidor');
     setRepartidores(data ?? []);
   }, []);
+
+  // Negocios que piden entrar a la app (supabase_solicitudes_negocio.sql).
+  const solNegocio = useSolicitudesNegocio();
+  const [fichaNueva, setFichaNueva] = useState<{ solicitud: string; datos: Partial<Borrador> } | null>(null);
 
   const fetchSolicitudes = useCallback(async function() {
     const { data } = await supabase
@@ -634,7 +639,7 @@ export default function AdminGodMode(props: AdminProps) {
         etiqueta="Administración"
         titulo="Panel de control"
         onVolver={props.onVolver}
-        onActualizar={function(){ fetchMetricas(); fetchPedidos(); fetchMerchants(); fetchSolicitudes(); }}
+        onActualizar={function(){ fetchMetricas(); fetchPedidos(); fetchMerchants(); fetchSolicitudes(); solNegocio.recargar(); }}
         acciones={
           <>
             <button type="button" className="ce-press" onClick={function () { setYarvisAbierto(true); }} aria-label="Abrir asistente YARVIS"
@@ -646,7 +651,7 @@ export default function AdminGodMode(props: AdminProps) {
         }
       >
         <PestanasPanel deslizable activa={tab} onElegir={setTab}
-          opciones={PESTANAS.map(function(o){ return { ...o, cuenta: o.id === 'pedidos' ? pendientes : o.id === 'clientes' ? solicitudesPendientes.length : 0 }; })} />
+          opciones={PESTANAS.map(function(o){ return { ...o, cuenta: o.id === 'pedidos' ? pendientes : o.id === 'clientes' ? solicitudesPendientes.length : o.id === 'negocios' ? solNegocio.pendientes.length : 0 }; })} />
       </EncabezadoPanel>
 
       <div style={{ padding:'18px 16px calc(40px + env(safe-area-inset-bottom, 0px))' }}>
@@ -671,7 +676,11 @@ export default function AdminGodMode(props: AdminProps) {
                 <Pendiente icono="👤" cuenta={solicitudesPendientes.length} texto={solicitudesPendientes.length === 1 ? 'Solicitud de cuenta' : 'Solicitudes de cuenta'} nota="Alguien quiere publicar como agente."
                   onIr={function(){ setTab('clientes'); }} />
               )}
-              {metricas && pendientes === 0 && solicitudesPendientes.length === 0 && <TodoAlDia texto="Todo al día. No hay nada esperando." />}
+              {solNegocio.pendientes.length > 0 && (
+                <Pendiente icono="🏪" cuenta={solNegocio.pendientes.length} texto={solNegocio.pendientes.length === 1 ? 'Negocio quiere entrar' : 'Negocios quieren entrar'} nota="Revisa sus datos y decide si se sube a la app."
+                  onIr={function(){ setTab('negocios'); }} />
+              )}
+              {metricas && pendientes === 0 && solicitudesPendientes.length === 0 && solNegocio.pendientes.length === 0 && <TodoAlDia texto="Todo al día. No hay nada esperando." />}
             </section>
             <TituloPanel>Cómo va el negocio</TituloPanel>
             <AdminResumen totalClientes={metricas?.totalClientes ?? 0} negociosAbiertos={abiertos} totalNegocios={merchants.length} />
@@ -736,6 +745,8 @@ export default function AdminGodMode(props: AdminProps) {
         {/* ── TAB NEGOCIOS ── */}
         {tab === 'negocios' && (
           <div>
+            <AdminSolicitudes solicitudes={solNegocio.lista} merchants={merchants} onCambio={function(){ solNegocio.recargar(); fetchMerchants(); }}
+              onCrearFicha={function(s, datos){ setFichaNueva({ solicitud: s.id, datos }); }} />
             {syncMsg && <div role="status" style={{ marginBottom:'14px' }}><TodoAlDia texto={syncMsg} /></div>}
             <div style={{ ...cuadricula, marginBottom:'16px' }}>
               <MetricaCard emoji="🏪" titulo="Total negocios" valor={merchants.length} />
@@ -749,6 +760,13 @@ export default function AdminGodMode(props: AdminProps) {
               onCambio={function(){ fetchMerchants(); fetchMetricas(); }}
               abiertoAhora={estaAbiertoAhora}
               onToggle={toggleMerchant}
+              nuevo={fichaNueva?.datos}
+              onNuevoListo={async function(id){
+                const de = fichaNueva; setFichaNueva(null);
+                if (!id || !de) return;
+                await supabase.rpc('resolver_solicitud_negocio', { p_id: de.solicitud, p_decision: 'aprobada', p_merchant: id });
+                solNegocio.recargar();
+              }}
             />
             <TituloPanel style={{ margin:'30px 0 12px' }}>Productos</TituloPanel>
             <AdminCatalogo merchants={conCatalogo} />

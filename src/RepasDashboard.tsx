@@ -15,6 +15,7 @@ import { supabase, ThemeToggle } from "./App";
 import type { AppSession, Theme } from "./App";
 import PedidoChat from "./components/PedidoChat";
 import WhatsAppCrm from "./components/WhatsAppCrm";
+import { usePantallaEncendida } from "./hooks/usePantallaEncendida";
 // ─── Tipos ────────────────────────────────────────────────────────────────────
 interface Pedido {
   id: string;
@@ -155,6 +156,9 @@ export default function RepasDashboard(props: Props) {
   const misPedidos = pedidos.filter(function (p) {
     return p.repartidor_id === miId;
   });
+
+  // Con una entrega en camino, la pantalla no se apaga: dirección siempre a la vista.
+  usePantallaEncendida(hasAccess && misPedidos.some(function (p) { return p.estatus === "en_camino"; }));
 
   const disponibles = pedidos.filter(function (p) {
     return p.estatus === "pendiente" && !p.repartidor_id;

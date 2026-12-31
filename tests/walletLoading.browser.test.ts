@@ -5,7 +5,7 @@ import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { it } from "node:test";
-import { chromium } from "playwright";
+import { chromium, type Page } from "playwright";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const supabaseUrl = "https://wallet-fixture.supabase.co";
@@ -49,39 +49,43 @@ const freeShippingMilestones = [
     delivered: 0,
     used: 0,
     percent: "0%",
-    compactCycle: "0 de cada 10",
     dedicatedCycle: "0/10 pedidos",
-    compactRemaining: "10 pedidos",
+    compactProgress: "10 pedidos para tu envío gratis",
     dedicatedRemaining: "10 pedidos más",
   },
   {
     delivered: 9,
     used: 0,
     percent: "90%",
-    compactCycle: "9 de cada 10",
     dedicatedCycle: "9/10 pedidos",
-    compactRemaining: "1 pedido",
+    compactProgress: "1 pedido para tu envío gratis",
     dedicatedRemaining: "1 pedido más",
   },
   {
     delivered: 10,
     used: 0,
     percent: "100%",
-    compactCycle: "10 de cada 10",
     dedicatedCycle: "10/10 pedidos",
-    compactRemaining: "¡Disponible!",
+    compactProgress: "¡Tienes un envío gratis!",
     dedicatedRemaining: "¡Ya tienes envío gratis disponible!",
   },
   {
     delivered: 11,
     used: 1,
     percent: "10%",
-    compactCycle: "1 de cada 10",
     dedicatedCycle: "1/10 pedidos",
-    compactRemaining: "9 pedidos",
+    compactProgress: "9 pedidos para tu envío gratis",
     dedicatedRemaining: "9 pedidos más",
   },
 ];
+
+// The home shows a compact wallet button: one sentence plus a progress bar.
+async function waitForCompactWallet(page: Page, progress: string, percent: string) {
+  await page.locator(".ce-monedero").getByText(progress, { exact: true }).waitFor();
+  await page.waitForFunction(function (width) {
+    return (document.querySelector(".ce-monedero-barra i") as HTMLElement | null)?.style.width === width;
+  }, percent);
+}
 
 async function findAvailablePort(): Promise<number> {
   return new Promise(function (resolve, reject) {
@@ -677,8 +681,7 @@ it("keeps the wallet summary hidden after each query failure and restores it on 
   await page.locator("button").first().click();
   await page.getByRole("heading", { name: "¿Qué se te antoja?" }).waitFor();
   await page.getByRole("button", { name: "Restaurantes" }).first().click();
-  await page.getByText("5 de cada 10", { exact: true }).waitFor();
-  await page.getByText("50%", { exact: true }).waitFor();
+  await waitForCompactWallet(page, "5 pedidos para tu envío gratis", "50%");
   assert.ok(
     orderQueries.some(function(query) {
       const params = new URLSearchParams(query);
@@ -693,19 +696,19 @@ it("keeps the wallet summary hidden after each query failure and restores it on 
   await page.evaluate(function() {
     window.dispatchEvent(new Event("focus"));
   });
-  await page.getByText("No disponible", { exact: true }).waitFor();
+  await waitForCompactWallet(page, "Progreso no disponible", "0%");
   assert.equal(
-    await page.getByText("5 de cada 10", { exact: true }).count(),
+    await page.getByText("5 pedidos para tu envío gratis", { exact: true }).count(),
     0,
-    "A failed dashboard count must not keep the previous cycle count visible.",
+    "A failed dashboard count must not keep the previous remaining count visible.",
   );
   assert.equal(
-    await page.getByText("50%", { exact: true }).count(),
+    await page.locator('.ce-monedero-barra i[style*="50%"]').count(),
     0,
     "A failed dashboard count must not keep the previous progress percentage visible.",
   );
   assert.equal(
-    await page.getByText("¡Disponible!", { exact: true }).count(),
+    await page.getByText("¡Tienes un envío gratis!", { exact: true }).count(),
     0,
     "A failed dashboard count must not advertise a free-shipping reward.",
   );
@@ -720,8 +723,7 @@ it("keeps the wallet summary hidden after each query failure and restores it on 
   await page.evaluate(function() {
     window.dispatchEvent(new Event("focus"));
   });
-  await page.getByText("6 de cada 10", { exact: true }).waitFor();
-  await page.getByText("60%", { exact: true }).waitFor();
+  await waitForCompactWallet(page, "4 pedidos para tu envío gratis", "60%");
 
   for (const milestone of freeShippingMilestones) {
     wallet.envios_gratis_usados = milestone.used;
@@ -731,9 +733,7 @@ it("keeps the wallet summary hidden after each query failure and restores it on 
     await page.evaluate(function () {
       window.dispatchEvent(new Event("focus"));
     });
-    await page.getByText(milestone.compactCycle, { exact: true }).waitFor();
-    await page.getByText(milestone.percent, { exact: true }).waitFor();
-    await page.getByText(milestone.compactRemaining, { exact: true }).waitFor();
+    await waitForCompactWallet(page, milestone.compactProgress, milestone.percent);
   }
   deliveredOrders = [
     ...Array.from({ length: 4 }, function () {
@@ -749,16 +749,12 @@ it("keeps the wallet summary hidden after each query failure and restores it on 
   await page.evaluate(function () {
     window.dispatchEvent(new Event("focus"));
   });
-  await page.getByText("4 de cada 10", { exact: true }).waitFor();
-  await page.getByText("40%", { exact: true }).waitFor();
-  await page.getByText("6 pedidos", { exact: true }).waitFor();
+  await waitForCompactWallet(page, "6 pedidos para tu envío gratis", "40%");
   deliveredOrders[7].estatus = "entregado";
   await page.evaluate(function () {
     window.dispatchEvent(new Event("focus"));
   });
-  await page.getByText("5 de cada 10", { exact: true }).waitFor();
-  await page.getByText("50%", { exact: true }).waitFor();
-  await page.getByText("5 pedidos", { exact: true }).waitFor();
+  await waitForCompactWallet(page, "5 pedidos para tu envío gratis", "50%");
   deliveredOrders = Array.from({ length: 11 }, function () {
     return { total_pagar: 10, estatus: "entregado" };
   });

@@ -1,0 +1,63 @@
+/* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
+/* Registro de negocios, consulta de cobertura y selector de fotos. */
+.rg { padding: 18px 16px calc(40px + env(safe-area-inset-bottom, 0px)); }
+.rg h2 { font-family: var(--ce-display); font-weight: 850; letter-spacing: -.035em; font-size: 27px; line-height: 1.08; }
+.rg-nota { font-size: 15px; line-height: 1.45; color: var(--text-secondary); }
+.rg-pasos { display: flex; gap: 6px; margin: 0 0 18px; padding: 0; list-style: none; }
+.rg-pasos li { flex: 1; font-size: 14px; font-weight: 700; color: var(--text-muted); text-align: center; }
+.rg-pasos li::before { content: ""; display: block; height: 7px; margin-bottom: 7px; border-radius: 9px; background: var(--border-medium); }
+.rg-pasos li.va { color: var(--text-primary); }
+.rg-pasos li.va::before { background: var(--c); }
+.rg-campos { display: flex; flex-direction: column; gap: 18px; margin-top: 16px; }
+.sf { min-width: 0; margin: 0; padding: 0; border: 0; }
+.sf legend { margin: 0 0 7px; padding: 0; font-size: 15px; font-weight: 700; color: var(--text-secondary); }
+.rg-campos small, .sf small { display: block; margin-top: 6px; font-size: 14px; line-height: 1.4; color: var(--text-secondary); }
+.rg-campos fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.rg-campos legend { margin: 0 0 7px; padding: 0; font-size: 15px; font-weight: 700; color: var(--text-secondary); }
+.rg-par { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.rg-opcion { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 92px; padding: 10px; border: 2px solid var(--border-medium); border-radius: 18px; background: var(--bg-card); color: var(--text-primary); font-size: 16px; font-weight: 750; line-height: 1.2; }
+.rg-opcion[aria-pressed="true"] { border-color: var(--mu-letra); background: var(--mu-dim); }
+.rg-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.rg-dias button { min-height: 48px; border: 2px solid var(--border-medium); border-radius: 14px; background: var(--bg-card); color: var(--text-secondary); font-size: 16px; font-weight: 800; }
+.rg-dias button[aria-pressed="true"] { border-color: transparent; background: var(--mu-boton); color: #fff; }
+.rg-busca { position: relative; }
+.rg-busca > svg { position: absolute; left: 15px; top: 16px; color: var(--text-muted); pointer-events: none; }
+.rg .rg-busca input { padding-left: 44px; }
+.rg-lista { display: grid; margin-top: 8px; overflow: hidden; border: 1px solid var(--border-medium); border-radius: 16px; background: var(--bg-card); }
+.rg-lista button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 54px; padding: 8px 15px; text-align: left; font-size: 16px; font-weight: 700; color: var(--text-primary); }
+.rg-lista button + button { border-top: 1px solid var(--border-subtle); }
+.rg-lista span { flex-shrink: 0; font-size: 14px; font-weight: 600; color: var(--text-secondary); }
+.rg-elegido { display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 8px 8px 8px 14px; border: 2px solid var(--mu-letra); border-radius: 16px; background: var(--mu-dim); }
+.rg-elegido > svg { flex-shrink: 0; color: var(--mu-letra); }
+.rg-elegido > div { flex: 1; min-width: 0; }
+.rg-elegido strong { display: block; font-size: 17px; line-height: 1.2; }
+.rg-elegido div span { font-size: 14px; color: var(--text-secondary); }
+.rg-texto { min-height: 44px; padding: 0 12px; border-radius: 12px; color: var(--mu-letra); font-size: 15px; font-weight: 800; }
+.rg-aviso { padding: 13px 15px; border-radius: 16px; background: var(--color-yellow-dim); font-size: 15px; line-height: 1.45; color: var(--text-primary); }
+.rg-aviso .mu-boton { margin-top: 11px; }
+.sf-fotos { display: flex; flex-wrap: wrap; gap: 10px; }
+.sf-fotos > * { position: relative; width: 92px; height: 92px; overflow: hidden; border-radius: 16px; }
+.sf-fotos img { width: 100%; height: 100%; object-fit: cover; }
+.sf-fotos button { position: absolute; top: 0; right: 0; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 0 0 0 16px; background: rgba(0,0,0,.72); color: #fff; }
+.sf-fotos label { display: grid; place-items: center; align-content: center; gap: 4px; border: 2px dashed var(--text-muted); color: var(--text-secondary); font-size: 14px; font-weight: 700; cursor: pointer; }
+.sf-fotos label:focus-within { outline: 3px solid var(--mu-letra, #0B4FA8); outline-offset: 2px; }
+.sf-fotos input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.rg-check { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border-radius: 16px; background: var(--bg-card); border: 1px solid var(--border-medium); font-size: 16px; line-height: 1.4; font-weight: 600; }
+.rg-check input { flex-shrink: 0; width: 26px; height: 26px; accent-color: #14784A; }
+.rg-botones { display: flex; gap: 10px; margin-top: 22px; }
+.rg-botones .mu-boton { min-height: 56px; font-size: 17px; }
+.rg-botones .linea { width: auto; flex-shrink: 0; }
+.rg-resumen { margin: 14px 0 0; border-radius: 20px; background: var(--bg-card); border: 1px solid var(--border-subtle); box-shadow: var(--shadow-soft); overflow: hidden; }
+.rg-resumen > div { display: flex; align-items: flex-start; gap: 10px; padding: 14px 6px 14px 16px; }
+.rg-resumen > div + div { border-top: 1px solid var(--border-subtle); }
+.rg-resumen dl { flex: 1; min-width: 0; margin: 0; }
+.rg-resumen dt { font-size: 14px; font-weight: 700; color: var(--text-secondary); }
+.rg-resumen dd { margin: 2px 0 0; font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; white-space: pre-line; }
+.rg-mias { display: grid; gap: 10px; margin: 0 0 20px; }
+.rg-mias article { padding: 14px 16px; border-radius: 18px; background: var(--bg-card); border: 1px solid var(--border-subtle); box-shadow: var(--shadow-soft); }
+.rg-mias h3 { font-size: 17px; line-height: 1.25; }
+.rg-mias p { margin-top: 3px; font-size: 15px; line-height: 1.4; color: var(--text-secondary); }
+.rg-listo { text-align: center; }
+.rg-listo > .ce-chango { display: block; margin: 0 auto 10px; }
+.rg-listo > p { max-width: 34ch; margin: 10px auto 20px; font-size: 17px; line-height: 1.45; color: var(--text-secondary); text-wrap: balance; }
+@media (max-width: 350px) { .rg-dias { gap: 4px; } }

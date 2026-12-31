@@ -59,7 +59,7 @@ function SeccionCarrusel(props: { titulo: string; cantidad: number; onVerTodo: (
     const track = trackRef.current;
     if (track) track.scrollBy({ left: direccion * Math.max(160, track.clientWidth * 0.8), behavior: "smooth" });
   }
-  const flecha: React.CSSProperties = { width: "36px", height: "36px", borderRadius: "999px", display: "grid", placeItems: "center", background: "var(--bg-card)", color: "var(--text-primary)", border: "1px solid var(--border-subtle)", boxShadow: "var(--shadow-soft)" };
+  const flecha: React.CSSProperties = { width: "44px", height: "44px", borderRadius: "999px", placeItems: "center", background: "var(--bg-card)", color: "var(--text-primary)", border: "1px solid var(--border-subtle)", boxShadow: "var(--shadow-soft)" };
   return (
     <section ref={seccionRef} aria-label={props.titulo} aria-roledescription="carrusel" style={{ marginBottom: "26px" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", marginBottom: "10px" }}>
@@ -68,10 +68,10 @@ function SeccionCarrusel(props: { titulo: string; cantidad: number; onVerTodo: (
           <p style={{ fontSize: "14px", color: "var(--text-muted)", marginTop: "2px" }}>{props.cantidad} {props.cantidad === 1 ? "producto" : "productos"}</p>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "6px", flexShrink: 0 }}>
-          <button className="ce-press" onClick={props.onVerTodo} aria-label={"Ver todo " + props.titulo} style={{ minHeight: "36px", padding: "0 12px", borderRadius: "999px", fontSize: "14px", fontWeight: 800, color: "var(--tinta-verde)", background: "var(--color-green-dim)" }}>Ver todo</button>
+          <button className="ce-press" onClick={props.onVerTodo} aria-label={"Ver todo " + props.titulo} style={{ minHeight: "44px", padding: "0 14px", borderRadius: "999px", fontSize: "14px", fontWeight: 800, color: "var(--tinta-verde)", background: "var(--color-green-dim)" }}>Ver todo</button>
           {props.cantidad > 2 && <>
-            <button className="ce-press" aria-label={"Anteriores de " + props.titulo} disabled={inicio} onClick={function () { mover(-1); }} style={{ ...flecha, opacity: inicio ? .4 : 1 }}><ChevronLeft size={17} /></button>
-            <button className="ce-press" aria-label={"Siguientes de " + props.titulo} disabled={fin} onClick={function () { mover(1); }} style={{ ...flecha, opacity: fin ? .4 : 1 }}><ChevronRight size={17} /></button>
+            <button className="ce-press ce-flecha" aria-label={"Anteriores de " + props.titulo} disabled={inicio} onClick={function () { mover(-1); }} style={{ ...flecha, opacity: inicio ? .4 : 1 }}><ChevronLeft size={17} /></button>
+            <button className="ce-press ce-flecha" aria-label={"Siguientes de " + props.titulo} disabled={fin} onClick={function () { mover(1); }} style={{ ...flecha, opacity: fin ? .4 : 1 }}><ChevronRight size={17} /></button>
           </>}
         </div>
       </div>
