@@ -10,6 +10,9 @@ import {
 } from "lucide-react";
 import { Arte } from "./components/Changuito";
 import { Icono } from "./components/Icono";
+import PasoVolante from "./components/PasoVolante";
+import { faltaVolante, PEDIR_VOLANTE, registrarVolante } from "./volantes.js";
+import type { Volante } from "./volantes.js";
 import { EncabezadoPanel, Estado, PestanasPanel, TituloPanel, botonPrincipal, botonSecundario, pesos, tarjetaPanel, textoCobro } from "./components/Panel";
 import { supabase, ThemeToggle } from "./App";
 import type { AppSession, Theme } from "./App";
@@ -68,6 +71,9 @@ export default function RepasDashboard(props: Props) {
   const [pedidoAbierto, setPedAbi] = useState<string | null>(null);
   const [chatPedido, setChatPedido] = useState<Pedido | null>(null);
   const [accessRevoked, setAccessRevoked] = useState(false);
+  const [volantes, setVolantes] = useState<Record<string, Volante | null>>({});
+  const [avisoVolante, setAvisoVolante] = useState<string | null>(null);
+  const entregandoRef = useRef<string | null>(null);
   const accessRevokedRef = useRef(false);
   const miId = props.session.user.id;
   const puedeAcceder =
@@ -197,6 +203,23 @@ export default function RepasDashboard(props: Props) {
     if (!puedeAcceder || accessRevokedRef.current || !hasAccess) return;
     setChatPedido(pedido);
     setTab("chat");
+  }
+
+  // Antes de cerrar la entrega se contesta qué pasó con el volante. Guardarlo nunca detiene la entrega.
+  async function avanzarConVolante(pedido: Pedido) {
+    const volante = volantes[pedido.id] ?? null;
+    if (faltaVolante(pedido.estatus, volante)) {
+      setAvisoVolante(pedido.id);
+      return;
+    }
+    if (entregandoRef.current === pedido.id) return;
+    entregandoRef.current = pedido.id;
+    try {
+      if (pedido.estatus === "en_camino" && volante) await registrarVolante(supabase, pedido.id, volante);
+      await avanzarEstatus(pedido);
+    } finally {
+      entregandoRef.current = null;
+    }
   }
 
   function formatFecha(iso: string): string {
@@ -344,7 +367,17 @@ export default function RepasDashboard(props: Props) {
                       <MessageCircle size={20} aria-hidden="true" /> Chat
                     </button>
                   </div>
-                  <button type="button" className="ce-press" onClick={function () { avanzarEstatus(pedido); }} style={botonPrincipal}>
+                  {enCamino && PEDIR_VOLANTE && (
+                    <PasoVolante
+                      valor={volantes[pedido.id] ?? null}
+                      avisar={avisoVolante === pedido.id && !volantes[pedido.id]}
+                      onElegir={function (valor) {
+                        setVolantes(function (prev) { return { ...prev, [pedido.id]: valor }; });
+                        setAvisoVolante(null);
+                      }}
+                    />
+                  )}
+                  <button type="button" className="ce-press" onClick={function () { avanzarConVolante(pedido); }} style={botonPrincipal}>
                     <Icono e={cfg.nextIcono} size={24} strokeWidth={2.4} /> {cfg.nextLabel}
                   </button>
                 </article>

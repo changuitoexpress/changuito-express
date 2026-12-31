@@ -29,6 +29,17 @@
 ### Antes
 - PR #2: rediseño de la app (misma familia que la web QR, cada negocio con su identidad en `src/marcas.ts`).
 
+## En borrador: publicidad con volantes (rama `volante-entregado`, Claude Duet, 31 dic 2026)
+Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
+- **Panel del repartidor:** en cada pedido en camino hay una casilla «Volante entregado» y un botón «No traigo volantes». Para tocar «Marcar entregado» hay que contestar una de las dos.
+- **Nunca detiene una entrega:** si no hay señal o falta el SQL, el pedido se cierra igual y queda sin dato de volante. God Mode puede marcar entregado sin contestar.
+- **God Mode:** el detalle del pedido dice «Publicidad: volante entregado» o «no traía volantes».
+- **Para apagarlo** cuando no haya volantes: `PEDIR_VOLANTE = false` en `src/volantes.js`.
+- **Supabase, sin aplicar:** `supabase_volantes.sql`. Agrega la columna `pedidos.volante` y la función `registrar_volante` (solo contesta el repartidor asignado). No cambia permisos de la tabla, así que se puede correr antes o después del SQL del PR #5.
+- Toca `RepasDashboard.tsx` y `AdminGodMode.tsx` en líneas distintas a las de los PR #5 y #10.
+- **Falta:** verlo en un celular con una cuenta de repartidor. Solo sirve en pedidos que el repartidor cierra desde la app; al 31 dic hay una sola cuenta de repartidor.
+- La otra mitad, la sección «Anunciantes» de la página web, va en `changuito-qr-web`, rama `seccion-anunciantes`.
+
 ## En borrador, sin publicar
 
 ### PR #5: bot de WhatsApp que toma pedidos (rama `whatsapp-bot-pedidos`)
