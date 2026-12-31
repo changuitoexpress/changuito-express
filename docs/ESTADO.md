@@ -52,6 +52,23 @@ Montado sobre el CRM de WhatsApp que ya existía (`server/whatsapp`, `api/whatsa
 - Pruebas: 13 del bot pasan; SQL probado en Postgres 16 local; tipos y build pasan.
 - Ya está actualizado sobre el `main` actual (`5dfd07d`, con #4, #9 y #8) y GitHub lo marca sin conflictos. También guarda los productos del pedido en `items_detalle`, igual que el checkout de la app. Revisado el 31 dic 2026.
 
+## Qué sigue, en orden (31 dic 2026)
+1. Gallo da el sí al PR #10. Claude Code aplica `supabase_solicitudes_negocio.sql`, publica y revisa en vivo.
+2. Gallo prueba en su celular: un pedido de prueba, un registro de negocio y el ChanguiBot, escrito y dictado.
+3. Claude Duet actualiza el PR #5 sobre el `main` nuevo, corre todas las pruebas y le dice a Gallo qué cambia.
+4. Sigue el bot de WhatsApp, solo con el número de prueba de Meta y con el sí de Gallo en cada paso (ver la lista de abajo).
+5. Widget de Android de Jarvis: lo lleva Claude Code y espera la aprobación de Gallo.
+
+### Quién lleva qué
+- **Claude Code:** coordina la programación; la app (PR #10), la página web y el dashboard Jarvis.
+- **Claude Duet:** el bot de WhatsApp (PR #5) y este archivo al día.
+- **Programador de la app:** otra sesión de Claude Code, con permiso de Gallo. No cambiar `DashboardNegocio.tsx` sin avisarle.
+
+### Encargo para Claude Duet
+- Revisar el PR #10 sin modificarlo y decirle a Gallo si hay un error o algo que choque con el bot.
+- Mientras el PR #10 no se publique, no cambiar sus archivos. Si el bot necesita `AdminGodMode.tsx` o `RepasDashboard.tsx`, que sea lo mínimo y avisar.
+- Preparar, en español sencillo, los pasos que le tocan a Gallo en Meta.
+
 ## Pendientes del bot de WhatsApp (nada de esto está hecho)
 1. Gallo crea la app y el número de prueba en Meta. (Gallo eligió empezar con el número de prueba.)
 2. Aplicar en Supabase el SQL del PR #5. Al 30 dic, la función `whatsapp_crear_pedidos` todavía no existe en la base.
@@ -66,6 +83,9 @@ Ya revisado el 29 dic: en `pedidos`, `cliente_id`, `cliente_email` y `canal` ace
 - Comisión: 95 negocios tienen 15% y 51 tienen 10% (`merchants.commission`). Gallo lo va a decidir.
 - Ligar la cuenta de Gallo a un negocio en `merchant_admins` para que vea la pestaña Pedidos.
 - Alta en el SAT y verificación en Meta Business: Gallo las deja para el final.
+- Qué número de WhatsApp recibe los mensajes de publicidad.
+- Horarios sin confirmar: Philly Steak, Chuchos Special, Delicias Cabo San Lucas y Tacos Trípoli.
+- En God Mode, qué manda cuando un negocio tiene horario: el interruptor abierto/cerrado o el horario.
 
 ## Cómo mantener este archivo
 - Quien cambie algo importante (Claude Code o Claude Duet) actualiza este archivo en el mismo PR: qué cambió, en qué PR y con fecha. Cambia también la línea de "Última actualización".
