@@ -1,4 +1,5 @@
 /* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
+import { usePantallaEncendida } from "./hooks/usePantallaEncendida";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   AlertCircle,
@@ -15,7 +16,6 @@ import { supabase, ThemeToggle } from "./App";
 import type { AppSession, Theme } from "./App";
 import PedidoChat from "./components/PedidoChat";
 import WhatsAppCrm from "./components/WhatsAppCrm";
-import { usePantallaEncendida } from "./hooks/usePantallaEncendida";
 // ─── Tipos ────────────────────────────────────────────────────────────────────
 interface Pedido {
   id: string;
