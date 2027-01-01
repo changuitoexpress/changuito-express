@@ -387,6 +387,23 @@ async function decidir({ text, wamid, conversation, estado, consultar }) {
   };
 }
 
+// Someone from the team wrote in the CRM in the last 2 hours, or the owner wrote
+// from the phone (coexistence echo) in the last 12 hours.
+export async function personaContestoHace(conversationId, ahora = Date.now()) {
+  const hace = ms => encodeURIComponent(new Date(ahora - ms).toISOString());
+  const crm = await db("whatsapp_mensajes?select=id&conversation_id=eq." + conversationId +
+    "&direction=eq.out&actor_id=not.is.null&created_at=gt." + hace(HUMANO_RECIENTE_MS) + "&limit=1");
+  if (crm?.length) return true;
+  try {
+    const celular = await db("whatsapp_mensajes?select=id&conversation_id=eq." + conversationId +
+      "&direction=eq.out&origen=eq.celular&created_at=gt." + hace(HUMANO_PAUSA_MS) + "&limit=1");
+    return Boolean(celular?.length);
+  } catch {
+    // The origen column arrives with the January SQL; without it there are no echoes.
+    return false;
+  }
+}
+
 export async function responderConBot(config, inbound, deps = {}) {
   if (!botEnabled() || inbound?.direction !== "in" || inbound?.kind !== "text") return { skipped: "not_applicable" };
   const text = String(inbound.body ?? "").trim();
@@ -402,10 +419,7 @@ export async function responderConBot(config, inbound, deps = {}) {
   if (already?.length) return { sent: await enviarComoBot(config, conversation, nonce, already[0].body), resent: true };
   // If someone from the team wrote in this chat recently (in the CRM or from
   // the WhatsApp Business app on the phone), let them handle it.
-  const desde = encodeURIComponent(new Date(Date.now() - HUMANO_RECIENTE_MS).toISOString());
-  const humano = await db("whatsapp_mensajes?select=id&conversation_id=eq." + conversation.id +
-    "&direction=eq.out&or=(actor_id.not.is.null,origen.eq.celular)&created_at=gt." + desde + "&limit=1");
-  if (humano?.length) return { skipped: "human" };
+  if (await personaContestoHace(conversation.id)) return { skipped: "human" };
   const estado = await leerEstado(conversation.id);
   const decision = await decidir({
     text, wamid: inbound.wa_message_id, conversation, estado,

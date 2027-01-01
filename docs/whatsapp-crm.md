@@ -258,9 +258,19 @@ por dónde entran y salen los mensajes. Se elige con `WHATSAPP_CANAL`:
   (API de 360dialog: `POST /v1/configs/webhook` con `url` y `headers`). Sin ese
   encabezado el servidor responde 401.
 - 360dialog espera la respuesta en 5 segundos: el webhook guarda el evento,
-  contesta 200 y el bot trabaja en segundo plano (`waitUntil` de Vercel). Si algo
-  falla, el evento queda guardado; cada webhook nuevo reintenta uno viejo (hasta 5
-  intentos) y el admin puede reintentar desde el CRM.
+  contesta 200 y el bot trabaja en segundo plano (`waitUntil` de Vercel). Por eso
+  el canal `360dialog` necesita Vercel; en `server/production.js` no hay segundo
+  plano y una respuesta lenta hace que 360dialog reintente (sin duplicar nada).
+  Si algo falla, el evento queda guardado. Cada webhook nuevo reintenta un estado
+  de entrega viejo (hasta 5 intentos); los mensajes de clientes viejos no se
+  reintentan solos, para que el bot no conteste horas tarde. El admin puede
+  reintentar desde el CRM.
+- 360dialog liga una clave a un número, y el número de `WHATSAPP_DISPLAY_NUMBER`
+  debe ser el mismo de esa clave: es con el que se revisa la protección del número
+  real antes de enviar. Los eventos que no dicen su número se rechazan.
+- Orden al publicar: primero el SQL de este bloque en Supabase y después el
+  código. Si el código llega antes, el bot sigue contestando, pero los ecos del
+  celular fallan hasta que exista la columna `origen`.
 - Lo que Gallo manda desde el celular llega como `smb_message_echoes`. Se guarda
   como mensaje de salida con `origen = 'celular'` (el CRM lo marca "Desde el
   celular") y pausa al bot 12 horas en ese chat, para no contestar encima de él.
@@ -289,3 +299,11 @@ Para que otro bot que ya tomó el pedido lo meta a la app. Apagado salvo
 - Se guarda con el mismo formato del tablero: `detalle` «2 × Nombre ($50)» y
   «Cliente por WhatsApp: Nombre · +52…», `items_detalle` [{nombre,cantidad,importe}].
   Cuando un repartidor lo toma, la conversación se le asigna igual que con el bot.
+- El pedido queda en la bandeja del canal configurado (`WHATSAPP_TEST_PHONE_NUMBER_ID`
+  o `WHATSAPP_PHONE_NUMBER_ID`); si no hay canal, en una bandeja "http" que el CRM
+  no muestra. En México reusa el chat del cliente aunque llegue como 52… o 521….
+- Los avisos de estatus por WhatsApp solo salen si el cliente escribió en las
+  últimas 24 horas (regla de Meta). Un pedido de un cliente que nunca escribió a
+  ese número no recibe avisos.
+- Una clave repetida regresa los pedidos y totales guardados, aunque el catálogo
+  haya cambiado.

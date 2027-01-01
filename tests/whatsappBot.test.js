@@ -59,7 +59,13 @@ function harness(t, overrides = {}) {
     const path = url.pathname.replace("/rest/v1/", "");
     const q = url.searchParams;
     if (path === "whatsapp_mensajes" && method === "GET" && !q.get("client_nonce")) {
-      assert.equal(q.get("or"), "(actor_id.not.is.null,origen.eq.celular)");
+      if (q.get("origen")) {
+        assert.equal(q.get("origen"), "eq.celular");
+        if (state.sinColumnaOrigen) return json({ code: "42703", message: "column does not exist" }, 400);
+        state.desdeCelular = q.get("created_at");
+        return json(state.phoneRecent ? [{ id: "e" }] : []);
+      }
+      assert.equal(q.get("actor_id"), "not.is.null");
       return json(state.humanRecent ? [{ id: "h" }] : []);
     }
     if (path === "whatsapp_mensajes" && method === "GET") {
@@ -195,6 +201,23 @@ test("bot stays quiet when a team member wrote in the last two hours", async t =
   state.humanRecent = true;
   assert.equal((await say("hola", () => assert.fail("no model"))).skipped, "human");
   assert.equal(state.sent.length, 0);
+});
+
+test("bot stays quiet 12 hours after the owner wrote from the phone", async t => {
+  const { state, say } = harness(t);
+  state.phoneRecent = true;
+  assert.equal((await say("hola", () => assert.fail("no model"))).skipped, "human");
+  assert.equal(state.sent.length, 0);
+  const desde = Date.parse(state.desdeCelular.replace("gt.", ""));
+  assert.ok(Math.abs(Date.now() - 12 * 3600 * 1000 - desde) < 60000, "12 hour window");
+});
+
+test("bot keeps working when the January SQL column is not there yet", async t => {
+  const { state, say } = harness(t);
+  state.sinColumnaOrigen = true;
+  const r = await say("hola", async () => ({ ok: true, result: { reply: "Hola, ¿qué se te antoja?", items: [] } }));
+  assert.notEqual(r.skipped, "human");
+  assert.equal(state.sent.length, 1);
 });
 
 test("asking for a person pauses the bot", async t => {

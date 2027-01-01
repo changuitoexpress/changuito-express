@@ -36,6 +36,9 @@ export function extractEvents(payload, config, diagnosticReasons) {
     if (String(value?.metadata?.phone_number_id) !== config.numberId) {
       throw reject(403, "phone_number_id", "Este webhook solo admite el número configurado.");
     }
+    if (config.canal === "360dialog" && !value.metadata.display_phone_number) {
+      throw reject(403, "display_phone_number", "El evento no dice de qué número viene.");
+    }
     if (value.metadata.display_phone_number) {
       try {
         assertSafeSender(value.metadata.display_phone_number, config);
@@ -172,10 +175,10 @@ export async function processEvent(id, config) {
     throw error;
   }
 }
-export async function retryEvents(config, { maxAttempts } = {}) {
+export async function retryEvents(config, { maxAttempts, soloEstados } = {}) {
   // Durable, explicitly triggered retry; no promises left running after response.
   const cutoff = encodeURIComponent(new Date().toISOString());
-  const tope = Number.isInteger(maxAttempts) ? "&attempts=lt." + maxAttempts : "";
+  const tope = (Number.isInteger(maxAttempts) ? "&attempts=lt." + maxAttempts : "") + (soloEstados ? "&id=like.status:*" : "");
   const events = await db("whatsapp_webhook_events?select=id&or=(status.in.(pending,failed),and(status.eq.processing,lease_until.lt." + cutoff + "))" + tope + "&order=created_at.asc&limit=1");
   let processed = 0, failed = 0;
   for (const event of events ?? []) {
@@ -259,9 +262,10 @@ export async function handleWhatsAppWebhook(req, res) {
       // unprocessed stays queued for the admin retry.
       const trabajo = (async () => {
         for (const e of pending) await processEvent(e.id, config).catch(() => {});
-        // One older event that failed (for example a status that arrived before
-        // its message) gets another try, at most 5 in total.
-        await retryEvents(config, { maxAttempts: 5 }).catch(() => {});
+        // One older delivery status that failed (it arrived before its message)
+        // gets another try, at most 5 in total. Old customer messages are not
+        // retried here, so the bot never answers hours late; the admin can.
+        await retryEvents(config, { maxAttempts: 5, soloEstados: true }).catch(() => {});
       })();
       if (!despues(trabajo)) await trabajo;
       logReasons(diagnosticReasons);

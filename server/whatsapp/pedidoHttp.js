@@ -11,9 +11,9 @@
 //   con las mismas reglas del bot (negocios abiertos, precio confirmado, salsas).
 // - "clave" identifica el pedido. Si llega dos veces, se crea una sola vez.
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { configStatus, errorReply, fail, normalizePhone, parseJson, rawBody, requireConfig, sendJson } from "./config.js";
+import { errorReply, fail, normalizePhone, numeroDelCanal, parseJson, rawBody, sendJson } from "./config.js";
 import { armarResumen, cargarCatalogo, formaPagoDe, MAX_NEGOCIOS, pedidosDesdeResumen } from "./bot.js";
-import { rpc } from "./store.js";
+import { db, rpc } from "./store.js";
 
 const VENTANA_S = 300;
 
@@ -59,7 +59,19 @@ export function leerSolicitud(body) {
   return { clave, telefono, nombre, direccion, formaPago, borrador };
 }
 
+// A repeated key returns what was stored, even if the catalog changed since.
+async function yaRegistrado(clave, leer) {
+  const links = await leer("whatsapp_pedidos?select=pedido_id&origen_wamid=eq." + encodeURIComponent("http:" + clave) + "&limit=10");
+  if (!links?.length) return null;
+  const ids = links.map(l => l.pedido_id);
+  const pedidos = await leer("pedidos?select=id,total_pagar,costo_envio&id=in.(" + ids.map(encodeURIComponent).join(",") + ")");
+  const suma = (k) => Math.round((pedidos ?? []).reduce((a, p) => a + Number(p[k] ?? 0), 0) * 100) / 100;
+  return { ok: true, repetido: true, pedidos: ids, total: suma("total_pagar"), envio: suma("costo_envio") };
+}
+
 export async function crearPedidoHttp(solicitud, deps = {}) {
+  const previo = await yaRegistrado(solicitud.clave, deps.db ?? db);
+  if (previo) return previo;
   const catalog = await (deps.cargarCatalogo ?? cargarCatalogo)();
   const resumen = armarResumen(solicitud.borrador, catalog);
   if (resumen.faltantes.length) throw fail(409, "Hay productos que no existen, no tienen precio o su negocio está cerrado.");
@@ -68,7 +80,8 @@ export async function crearPedidoHttp(solicitud, deps = {}) {
   if (unidades(resumen.borrador) !== unidades(solicitud.borrador)) throw fail(409, "Revisa las cantidades del pedido.");
   if (resumen.faltanSalsas.length) throw fail(409, "Faltan o sobran salsas en: " + resumen.faltanSalsas.map(l => l.name).join(", ") + ".");
   if (resumen.grupos.length > MAX_NEGOCIOS) throw fail(409, "Un pedido puede juntar hasta " + MAX_NEGOCIOS + " negocios.");
-  const numberId = configStatus().configured ? requireConfig().numberId : "http";
+  // Filed under the WhatsApp inbox when a channel is set; "http" otherwise.
+  const numberId = numeroDelCanal() ?? "http";
   const result = await (deps.rpc ?? rpc)("whatsapp_pedido_http", {
     p_number: numberId, p_phone: solicitud.telefono, p_name: solicitud.nombre, p_clave: solicitud.clave,
     p_pedidos: pedidosDesdeResumen(resumen, { display_name: solicitud.nombre, phone: solicitud.telefono }),

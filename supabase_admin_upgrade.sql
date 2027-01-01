@@ -1160,14 +1160,25 @@ END $$;
 CREATE OR REPLACE FUNCTION public.whatsapp_pedido_http(
   p_number text,p_phone text,p_name text,p_clave text,p_pedidos jsonb,p_direccion text,p_forma_pago text)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
-DECLARE v_contact uuid; v_conv uuid;
+DECLARE v_contact uuid; v_conv uuid; v_nac text;
 BEGIN
   IF p_clave IS NULL OR p_clave !~ '^[A-Za-z0-9:._-]{8,100}$' THEN RAISE EXCEPTION 'Clave de pedido no válida'; END IF;
   IF p_phone IS NULL OR p_phone !~ '^[1-9][0-9]{6,14}$' THEN RAISE EXCEPTION 'Número no válido'; END IF;
   PERFORM pg_advisory_xact_lock(hashtext('whatsapp_pedido_http:'||p_clave));
-  INSERT INTO public.whatsapp_contactos(phone,display_name) VALUES(p_phone,left(p_name,160))
-    ON CONFLICT(phone) DO UPDATE SET display_name=coalesce(nullif(EXCLUDED.display_name,''),whatsapp_contactos.display_name)
-    RETURNING id INTO v_contact;
+  -- Mexico: WhatsApp may write the same cellphone as 52… or 521…. Reuse the
+  -- chat the customer already has on this number so notices reach it.
+  IF p_phone ~ '^521?[0-9]{10}$' THEN
+    v_nac := right(p_phone,10);
+    SELECT k.id INTO v_contact FROM public.whatsapp_contactos k
+      JOIN public.whatsapp_conversaciones wc ON wc.contact_id=k.id AND wc.phone_number_id=p_number
+      WHERE k.phone IN ('52'||v_nac,'521'||v_nac)
+      ORDER BY wc.last_inbound_at DESC NULLS LAST LIMIT 1;
+  END IF;
+  IF v_contact IS NULL THEN
+    INSERT INTO public.whatsapp_contactos(phone,display_name) VALUES(p_phone,left(p_name,160))
+      ON CONFLICT(phone) DO UPDATE SET display_name=coalesce(nullif(EXCLUDED.display_name,''),whatsapp_contactos.display_name)
+      RETURNING id INTO v_contact;
+  END IF;
   INSERT INTO public.whatsapp_conversaciones(contact_id,phone_number_id)
     VALUES(v_contact,p_number) ON CONFLICT(phone_number_id,contact_id) DO NOTHING;
   SELECT id INTO v_conv FROM public.whatsapp_conversaciones WHERE contact_id=v_contact AND phone_number_id=p_number;

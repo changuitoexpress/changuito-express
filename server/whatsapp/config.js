@@ -43,6 +43,9 @@ export function configStatus() {
   const missing = VARIABLES[canal].filter(key => !process.env[key]?.trim());
   if (canal === "meta_prueba" && process.env.WHATSAPP_MODE !== "test") missing.push("WHATSAPP_MODE=test");
   if (canal === "360dialog" && (process.env.WHATSAPP_WEBHOOK_TOKEN ?? "").trim().length < 32) missing.push("WHATSAPP_WEBHOOK_TOKEN (32 caracteres o más)");
+  if (canal === "meta_prueba" && process.env.WHATSAPP_ALLOWED_RECIPIENTS?.trim().toLowerCase() === "todos") {
+    missing.push("WHATSAPP_ALLOWED_RECIPIENTS (el número de prueba necesita una lista, no \"todos\")");
+  }
   return { configured: missing.length === 0, missing, mode: canal === "meta_prueba" ? "test" : "live",
     channelLabel: ETIQUETAS[canal], pendingEvents: 0 };
 }
@@ -71,6 +74,14 @@ export function requireConfig() {
   };
   if (config.displayNumber) assertSafeSender(config.displayNumber, config);
   return config;
+}
+// Only the channel's number id, without sender or recipient checks. Used to
+// file HTTP orders under the same inbox; null when it is not set.
+export function numeroDelCanal() {
+  const canal = canalActual();
+  if (!CANALES.includes(canal)) return null;
+  const id = String((canal === "meta_prueba" ? process.env.WHATSAPP_TEST_PHONE_NUMBER_ID : process.env.WHATSAPP_PHONE_NUMBER_ID) ?? "").trim();
+  return /^\d{5,30}$/.test(id) ? id : null;
 }
 // Nombre anterior; todo el código del CRM lo sigue usando.
 export const requireTestConfig = requireConfig;

@@ -72,6 +72,12 @@ function red(state = {}) {
       if (url.searchParams.has("or")) events = events.filter(e => e.status !== "processed" && e.status !== "processing").slice(0, 1);
       return json(events);
     }
+    if (table === "whatsapp_pedidos") {
+      assert.match(url.searchParams.get("origen_wamid"), /^eq\.http:/);
+      const guardada = state.claveGuardada && url.searchParams.get("origen_wamid") === "eq.http:" + state.claveGuardada;
+      return json(guardada ? [{ pedido_id: "p-1" }, { pedido_id: "p-2" }] : []);
+    }
+    if (table === "pedidos") return json([{ id: "p-1", total_pagar: 115, costo_envio: 65 }, { id: "p-2", total_pagar: 28, costo_envio: 0 }]);
     if (table === "products") return json([
       { id: "p1", merchant_id: NEG1, name: "Taco de pastor", price: 25 },
       { id: "p2", merchant_id: NEG2, name: "Tortillas 1 kg", price: 28 },
@@ -104,7 +110,8 @@ test("canal predeterminado sigue siendo el número de prueba y no acepta 'todos'
     WHATSAPP_TEST_PHONE_NUMBER_ID: "123456789012345", WHATSAPP_ALLOWED_RECIPIENTS: "todos" });
   assert.equal(configStatus().channelLabel, "Meta · número de prueba");
   assert.equal(configStatus().mode, "test");
-  assert.throws(() => requireConfig(), /lista de destinatarios/);
+  assert.equal(configStatus().configured, false);
+  assert.throws(() => requireConfig(), /necesita una lista/);
   process.env.WHATSAPP_ALLOWED_RECIPIENTS = "15555550123";
   const config = requireConfig();
   assert.equal(config.canal, "meta_prueba");
@@ -191,6 +198,9 @@ test("un evento de otro número se rechaza aunque traiga el token", t => {
   const otro = payload360("messages", { messages: [] });
   otro.entry[0].changes[0].value.metadata.display_phone_number = "+1 555 555 1111";
   assert.throws(() => extractEvents(otro, config), /otro número/);
+  const sinNumero = payload360("messages", { messages: [] });
+  delete sinNumero.entry[0].changes[0].value.metadata.display_phone_number;
+  assert.throws(() => extractEvents(sinNumero, config), /de qué número/);
   const otroId = payload360("messages", { messages: [] });
   otroId.entry[0].changes[0].value.metadata.phone_number_id = "111";
   assert.throws(() => extractEvents(otroId, config), /número configurado/);
@@ -258,8 +268,26 @@ test("el punto HTTP calcula precios con el catálogo y guarda el formato del tab
   assert.match(a.detalle, /^2 × Taco de pastor \(\$50\)/);
   assert.match(a.detalle, /Cliente por WhatsApp: Vecina · \+5215512345678$/);
   assert.deepEqual(a.items_detalle, [{ nombre: "Taco de pastor", cantidad: 2, importe: 50 }]);
-  state.pedidoRespuesta = { ok: true, existing: true, pedidos: ["p-1"] };
-  assert.equal((await invoke(handlePedidoHttp, pedidoFirmado(PEDIDO))).body.repetido, true);
+});
+
+test("una clave repetida regresa lo guardado, aunque el negocio ya haya cerrado", async t => {
+  entorno(t, { PEDIDOS_HTTP_SECRETO: SECRETO, PEDIDOS_HTTP_ACTIVO: "true" });
+  const state = red({ claveGuardada: "bot-externo-0001" });
+  const res = await invoke(handlePedidoHttp, pedidoFirmado({ ...PEDIDO, productos: [{ id: "p3", cantidad: 1 }] }));
+  assert.equal(res.status, 200, JSON.stringify(res.body));
+  assert.deepEqual(res.body, { ok: true, repetido: true, pedidos: ["p-1", "p-2"], total: 143, envio: 65 });
+  assert.equal(state.rpcs.length, 0);
+  assert.equal(state.calls.some(c => c.path.endsWith("/products")), false);
+});
+
+test("el pedido por HTTP se archiva en la bandeja del canal sin revisar remitentes", async t => {
+  entorno(t, { PEDIDOS_HTTP_SECRETO: SECRETO, PEDIDOS_HTTP_ACTIVO: "true", ...DIALOG, WHATSAPP_DISPLAY_NUMBER: "522223339999" });
+  const state = red();
+  // The real number is not authorized, so WhatsApp sends would refuse; orders still enter.
+  assert.throws(() => requireConfig(), /protegido/);
+  const res = await invoke(handlePedidoHttp, pedidoFirmado(PEDIDO));
+  assert.equal(res.status, 200, JSON.stringify(res.body));
+  assert.equal(state.rpcs.find(r => r.name === "whatsapp_pedido_http").body.p_number, "998877665544332");
 });
 
 test("el punto HTTP no crea pedidos con productos cerrados, inexistentes o datos incompletos", async t => {
@@ -274,4 +302,17 @@ test("el punto HTTP no crea pedidos con productos cerrados, inexistentes o datos
   assert.throws(() => leerSolicitud({ ...PEDIDO, productos: [] }), /productos/);
   assert.throws(() => leerSolicitud({ ...PEDIDO, productos: [{ id: "p1", cantidad: 0 }] }), /cantidad/);
   assert.throws(() => leerSolicitud({ ...PEDIDO, telefono: "abc" }), /Número/);
+});
+
+test("el reintento automático de 360dialog solo toca estados, no mensajes viejos", async t => {
+  entorno(t, DIALOG);
+  const state = red();
+  const body = Buffer.from(JSON.stringify(payload360("smb_message_echoes", {
+    message_echoes: [{ id: "wamid.eco3", from: "15555550000", to: "5215512345678", timestamp: "1", type: "text", text: { body: "x" } }],
+  })));
+  await invoke(handleWhatsAppWebhook, { body, headers: { "x-changuito-token": TOKEN } });
+  const retry = state.calls.filter(c => c.path.endsWith("/whatsapp_webhook_events") && c.method === "GET" && c.search.has("or"));
+  assert.equal(retry.length, 1);
+  assert.equal(retry[0].search.get("id"), "like.status:*");
+  assert.equal(retry[0].search.get("attempts"), "lt.5");
 });

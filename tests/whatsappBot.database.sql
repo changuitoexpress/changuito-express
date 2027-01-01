@@ -115,6 +115,12 @@ BEGIN
   IF has_function_privilege('authenticated','public.whatsapp_pedido_http(text,text,text,text,jsonb,text,text)','EXECUTE')
     OR has_function_privilege('anon','public.whatsapp_registrar_eco(text,text,text,text,timestamptz)','EXECUTE')
     THEN RAISE EXCEPTION 'new functions exposed to clients'; END IF;
+  -- Mexican 52/521 forms reuse the chat the customer already has.
+  m := public.whatsapp_ingest('fixture-bot-channel','5215512340000','Cliente MX','fixture-mx:'||n,'Hola','text',NULL,now());
+  res := public.whatsapp_pedido_http('fixture-bot-channel','525512340000','Cliente MX','fixture-mx-'||left(n::text,8),jsonb_build_array(
+    jsonb_build_object('negocio_id',neg1,'negocio_nombre','X','subtotal',50,'costo_envio',50,'total_pagar',100,'detalle','x')),'Calle Lomas 9','efectivo');
+  IF (SELECT conversation_id FROM public.whatsapp_pedidos WHERE pedido_id=(res->'pedidos'->>0)::uuid)<>(m->>'conversation_id')::uuid
+    THEN RAISE EXCEPTION 'mx number not matched to existing chat'; END IF;
   RAISE NOTICE 'BOT SQL TESTS PASSED';
 END $test$;
 ROLLBACK;
