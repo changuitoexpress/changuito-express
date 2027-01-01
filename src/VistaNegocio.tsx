@@ -1060,14 +1060,14 @@ export default function VistaNegocio(props: VistaNegocioProps) {
 
                 <CamposEntrega entrega={entrega} acento="var(--nb-p)" fondo="var(--nb-dim)" />
 
+                {pieCaja(<>
                 {errorPedido !== '' && <p role="alert" style={{ fontSize:"15px", fontWeight:700, color:"var(--tinta-roja)", marginBottom:"10px" }}><Icono e="⚠" size={16} style={{ marginRight: "6px", verticalAlign: "-3px" }} />{errorPedido}</p>}
-                {pieCaja(
                 <button onClick={function(){ const pendiente = faltaEntrega(); setErrorPedido(pendiente); if (!pendiente) setPaso('pago'); }}
                   disabled={!dirSeleccionada && !formaNueva}
                   style={{ width:"100%", background:"var(--nb-p)", color:"var(--nb-pi)", fontWeight:900, fontSize:"16px", padding:"17px", borderRadius:"20px", border:"none", cursor: (!dirSeleccionada && !formaNueva) ? "not-allowed" : "pointer", opacity: (!dirSeleccionada && !formaNueva) ? 0.5 : 1 }}>
                   Continuar →
                 </button>
-                )}
+                </>)}
               </div>
             )}
 

@@ -439,7 +439,8 @@ export default function RepasDashboard(props: Props) {
         {/* ── DISPONIBLES ── */}
         {tab === "disponibles" && (
           <div>
-            {disponibles.length === 0 && Vacio("Todo al día", "No hay pedidos pendientes por tomar.", "cajas")}
+            {loading && disponibles.length === 0 && <div className="skeleton" style={{ height: "210px", borderRadius: "20px" }} />}
+            {!loading && disponibles.length === 0 && Vacio("Todo al día", "No hay pedidos pendientes por tomar.", "cajas")}
             {disponibles.length > 0 && <TituloPanel>Esperan repartidor</TituloPanel>}
             {disponibles.map(function (pedido) {
               return (
