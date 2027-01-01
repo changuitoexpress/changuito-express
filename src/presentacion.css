@@ -157,7 +157,8 @@
 }
 /* En espera de los dibujos, todo en el primer cuadro; si no llegan a tiempo, sin movimiento. */
 .ce-festin-espera > *, .ce-festin-espera .ce-chango img, .ce-festin-espera .ce-antojos * { animation-play-state: paused !important; }
-.ce-festin-quieto > *, .ce-festin-quieto > .ce-chango img { animation: none !important; }
+.ce-festin-quieto > .ce-arte { animation: ce-llega .6s var(--ease-out) backwards; }
+.ce-festin-quieto > .ce-chango img { animation: none; }
 /* Humo del taco del letrero: tres bocanadas suaves, sin filtros. */
 .ce-humo { position: absolute; right: calc(.54 * var(--local) - 26px); bottom: calc(.86 * var(--local) + 16px); width: 20px; height: 38px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,246,225,.6), transparent); opacity: 0; animation: ce-humo 1.8s ease-out 1s 2; }
 .ce-humo:nth-child(2) { margin-right: 14px; animation-delay: 1.5s; } .ce-humo:nth-child(3) { margin-right: -18px; animation-delay: 1.9s; }

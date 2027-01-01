@@ -60,7 +60,7 @@ Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
 ## En borrador, sin publicar
 
 ### Animación propia de Restaurantes (rama `animacion-restaurantes`, 1 ene 2027)
-- El local brota del piso y cuatro antojos salen del techo y le caen a Changuito, que ya los espera estacionado. Dura unos siete segundos y termina en la portada quieta. Empieza cuando ya bajaron los dibujos; si tardan más de 1.5 s, sale la portada quieta.
+- El local brota del piso y cuatro antojos salen del techo y le caen a Changuito, que ya los espera estacionado. Dura unos siete segundos y termina en la portada quieta. Empieza cuando ya bajaron los dibujos; si tardan más de 1.5 s o uno da error, sale la portada quieta. Al publicar, quitar arriba la frase de que la portada no tiene animación exclusiva.
 - Solo cambia `Changuito.tsx` (`Portada`, `Antojos`) y `presentacion.css` (`.ce-festin`). Usa dibujos que la app ya tenía. Con «menos movimiento» se ve la portada quieta.
 - Gallo pidió hacerla; publicarla espera su sí después de verla. La rama `animacion-restaurantes-demo` es solo para enseñarla, con base inventada: **no fusionar**.
 
