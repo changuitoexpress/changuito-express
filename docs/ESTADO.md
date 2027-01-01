@@ -60,7 +60,7 @@ Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
 ## En borrador, sin publicar
 
 ### Correcciones de la auditoría del PR #10 (Claude Code, 1 ene 2027, rama `claude/keen-gates-xg6fpt`)
-Un auditor aparte revisó el PR #10 ya publicado: 7 de 10, con 11 fallas. En la segunda revisión, también 7: encontró 7 fallas en las correcciones. Todas están corregidas aquí.
+Un auditor aparte revisó el PR #10 ya publicado: 7 de 10, con 11 fallas. En la segunda revisión, también 7: encontró 7 fallas en las correcciones. Todas están corregidas aquí. Tercera y última: 9 de 10. Queda una falla menor sin corregir: si una ficha que vino de una solicitud se abre con el botón «Cerrado» de la lista, queda abierta a todas horas, sin el horario que mandó el negocio. Hay que abrirla desde su solicitud; si ya pasó, en Editar, «Ponerle horario».
 - **Grave, está en vivo hasta que se publique esto:** en God Mode, quitarle los 7 días a un negocio lo dejaba abierto siempre. Ahora queda cerrado y la pantalla lo avisa; al volver a marcar días se abre de verdad, también para el cobro en línea. Mientras tanto, no quitar todos los días.
 - **Negocios sin horario:** el editor ya dice «sale abierto a todas horas» en vez de siete «Cerrado», y «Ponerle horario» llena toda la semana.
 - **Ningún negocio queda escondido:** cada giro del registro tiene su sección. Secciones nuevas en Restaurantes: Saludable, Panadería y Pasteles, Postres y Helados, Bebidas y «Más opciones». En Mandaditos, «Más negocios». Solo se ven cuando tienen negocios.
