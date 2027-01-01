@@ -786,6 +786,7 @@ function ModalMandadito(props: {
         )}
         <textarea
           aria-label="Tu pedido por escrito"
+          maxLength={1500}
           autoFocus
           value={props.texto}
           onChange={function (e) {

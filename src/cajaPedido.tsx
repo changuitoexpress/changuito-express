@@ -104,7 +104,7 @@ export function useEntrega(activo: boolean, direccion: DireccionGuardada | null,
 
   return {
     telefono, setTelefono, nombre, zonas, zona, elegirZona, fueraDeLista, setFueraDeLista, falta, recordar,
-    tarifa: zona ? Number(zona.costo_envio) : ENVIO_SIN_ZONA,
+    tarifa: Number(zona?.costo_envio ?? ENVIO_SIN_ZONA),
   };
 }
 export type Entrega = ReturnType<typeof useEntrega>;
@@ -133,6 +133,16 @@ export async function guardarDireccion(clienteId: string, entrega: Entrega, dato
   return data as DireccionGuardada;
 }
 
+// Si se cortó la señal justo al guardar, el reintento lleva la misma clave y la base
+// contesta con el pedido que ya entró, en vez de crear otro.
+let intento: { firma: string; clave: string } | null = null;
+function claveDelIntento(firma: string): string | null {
+  if (intento?.firma !== firma) {
+    try { intento = { firma, clave: crypto.randomUUID() }; } catch { return null; }
+  }
+  return intento.clave;
+}
+
 /** Guarda el pedido completo y devuelve el enlace de WhatsApp con el resumen. */
 export async function registrarPedido(datos: {
   carrito: CartItem[];
@@ -149,12 +159,16 @@ export async function registrarPedido(datos: {
   const telefono = limpiarTelefono(datos.entrega.telefono);
   const pedidos = armarPedidos({
     carrito: datos.carrito.filter(function (i) { return !esItemBloqueado(i); }),
-    fraccionamiento: zona ? { nombre: zona.nombre, costo_envio: Number(zona.costo_envio) } : null,
+    fraccionamiento: zona ? { nombre: zona.nombre, costo_envio: datos.entrega.tarifa } : null,
     envioGratis: datos.envioGratis,
-    clienteNombre: datos.clienteNombre,
     salsas: function (i) { return salsasPorUnidad(i.id) > 0 ? resumenSalsas(i.salsas) || "por confirmar" : ""; },
   });
-  const direccion = textoDireccion(datos.direccion, zona?.nombre);
+  // Las referencias y las instrucciones viajan con el teléfono: solo las ve quien entrega.
+  const direccion = textoDireccion({ ...datos.direccion, referencias: null }, zona?.nombre);
+  const conReferencias = textoDireccion(datos.direccion, zona?.nombre);
+  const referencias = (datos.direccion.referencias ?? "").trim();
+  const instrucciones = [referencias && "Referencias: " + referencias, (datos.direccion.preferencias_entrega ?? "").trim()].filter(Boolean).join(" · ");
+  const clave = claveDelIntento(JSON.stringify([datos.clienteId, pedidos, telefono, datos.formaPago, conReferencias, instrucciones, datos.envioGratis]));
   await guardarPedidos(supabase, {
     pedidos,
     clienteId: datos.clienteId,
@@ -162,15 +176,18 @@ export async function registrarPedido(datos: {
     telefono,
     formaPago: datos.formaPago,
     direccion,
-    instrucciones: datos.direccion.preferencias_entrega,
+    direccionSinSql: conReferencias,
+    instrucciones,
+    clave,
     fraccionamientoId: zona?.id ?? null,
     envioGratis: datos.envioGratis,
   });
+  intento = null;
   return "https://wa.me/" + WHATSAPP_PEDIDOS + "?text=" + encodeURIComponent(mensajeWhatsApp({
     pedidos,
     clienteNombre: datos.clienteNombre,
     telefono,
-    direccion,
+    direccion: conReferencias,
     fraccionamiento: zona?.nombre ?? null,
     instrucciones: datos.direccion.preferencias_entrega,
     pago: datos.nombrePago,
