@@ -134,6 +134,32 @@
 .ce-via.ce-sin-fin::after { animation-iteration-count: infinite; }
 @keyframes ce-camino { from { transform: none; } to { transform: translateX(-72px); } }
 
+/* ── Portada de Restaurantes: el local se abre y los antojos le caen a Changuito ──
+   --local es el ancho del dibujo (igual que en Portada). Cada antojo es una caja que
+   va del letrero del taco a la moto: la caja camina de lado y la foto sube y cae. */
+.ce-festin { --local: min(50vw, 200px); --sale: .95s; --paso: .62s; --vuelo: .9s; }
+.ce-festin > .ce-arte { transform-origin: 50% 100%; animation: ce-abre .8s cubic-bezier(.3,.7,.3,1) backwards; }
+@keyframes ce-abre { 0% { opacity: 0; transform: scale(.55, .08); } 30% { opacity: 1; } 55% { transform: scale(.95, 1.1); } 75% { transform: scale(1.04, .95); } 90% { transform: scale(.99, 1.02); } 100% { transform: none; } }
+.ce-festin > .ce-chango { animation: none; }
+.ce-festin > .ce-via::after { animation: none; }
+/* Un brinquito por cada antojo que atrapa y, al final, el vaivén de siempre. */
+.ce-festin > .ce-chango img { animation: ce-atrapa var(--paso) ease-out calc(var(--sale) + var(--vuelo) - .06s) 4, ce-mece 2.4s ease-in-out 4.4s 2; }
+.ce-festin > .ce-chango::before { animation: none; }
+@keyframes ce-atrapa { 0%, 62%, 100% { transform: none; } 14% { transform: scale(1.07, .9); } 36% { transform: translateY(-5%) scale(.98, 1.04); } }
+.ce-antojos { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.ce-antojo { position: absolute; right: calc(.54 * var(--local) - 14px); bottom: calc(.765 * var(--local) - 2px); width: calc(44% + 63px - .54 * var(--local)); height: 56px; opacity: 0; animation: ce-antojo-lado var(--vuelo) linear calc(var(--sale) + var(--i) * var(--paso)) both; }
+.ce-antojo img { position: absolute; right: -28px; top: 0; width: 56px; height: 56px; animation: ce-antojo-cae var(--vuelo) linear calc(var(--sale) + var(--i) * var(--paso)) both; }
+@keyframes ce-antojo-lado { 0% { opacity: 0; transform: none; } 12%, 90% { opacity: 1; } 100% { opacity: 0; transform: translateX(-100%); } }
+@keyframes ce-antojo-cae {
+  0% { transform: translateY(14px) scale(.3); animation-timing-function: cubic-bezier(.2,.7,.4,1); }
+  34% { transform: translateY(-5px) rotate(-14deg) scale(1); animation-timing-function: cubic-bezier(.5,0,.85,.6); }
+  100% { transform: translateY(calc(.765 * var(--local) - 34px)) rotate(-62deg) scale(.5); }
+}
+/* Humo del taco del letrero: tres bocanadas suaves, sin filtros. */
+.ce-humo { position: absolute; right: calc(.54 * var(--local) - 26px); bottom: calc(.86 * var(--local) + 16px); width: 20px; height: 38px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,246,225,.6), transparent); opacity: 0; animation: ce-humo 1.8s ease-out 1s 3; }
+.ce-humo:nth-child(2) { margin-right: 14px; animation-delay: 1.5s; } .ce-humo:nth-child(3) { margin-right: -18px; animation-delay: 1.9s; }
+@keyframes ce-humo { 0% { opacity: 0; transform: translateY(8px) scale(.5); } 35% { opacity: .75; transform: translateY(-6px) translateX(3px) scale(.9); } 100% { opacity: 0; transform: translateY(-30px) translateX(-3px) scale(1.4); } }
+
 /* ── Seguimiento del pedido: la moto oficial recorre la calle ── */
 .ce-calle { height: 124px; }
 .ce-calle > .ce-calle-casa { position: absolute; z-index: -2; right: 2px; bottom: 28px; width: 31%; height: auto; max-width: 130px; animation: none; }
@@ -158,6 +184,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ce-pantalla, .ce-velo, .ce-hoja, .ce-paso, .ce-brota, .ce-cascada > *, .ce-chango, .ce-chango img, .ce-chango::before, .ce-arte, .ce-via::after, .ce-calle-tramo img, .skeleton, .fade-in { animation: none !important; }
+  .ce-festin > *, .ce-festin > .ce-chango img { animation: none !important; }
+  .ce-antojos { display: none; }
   .ce-calle-tramo { transition: none; }
   .ce-espera > * { opacity: 1; }
 }

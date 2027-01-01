@@ -59,6 +59,11 @@ Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
 
 ## En borrador, sin publicar
 
+### Animación propia de Restaurantes (rama `animacion-restaurantes`, 1 ene 2027)
+- El local brota del piso y cuatro antojos salen del techo y le caen a Changuito, que ya los espera estacionado. Dura unos cinco segundos y termina en la portada quieta.
+- Solo cambia `Changuito.tsx` (`Portada`, `Antojos`) y `presentacion.css` (`.ce-festin`). Usa dibujos que la app ya tenía. Con «menos movimiento» se ve la portada quieta.
+- Gallo pidió hacerla; publicarla espera su sí después de verla. La rama `animacion-restaurantes-demo` es solo para enseñarla, con base inventada: **no fusionar**.
+
 ### PR #5: bot de WhatsApp que toma pedidos (rama `whatsapp-bot-pedidos`)
 Montado sobre el CRM de WhatsApp que ya existía (`server/whatsapp`, `api/whatsapp`, `WhatsAppCrm.tsx`, `docs/whatsapp-crm.md`; Cloud API directa de Meta).
 - `bot.js`: etapas armando, direccion, pago, confirmar, en_curso, humano. Usa catálogo y precios reales. Solo crea el pedido cuando el cliente confirma. Se calla si alguien del equipo atiende o el cliente pide una persona.
