@@ -72,9 +72,9 @@ export function Aviso(props: { children: React.ReactNode }) {
 
 export type Destino = "tiendita" | "restaurantes" | "mandaditos" | "shopping" | "bazar" | "servicios";
 const DESTINOS: { id: Destino; label: string; icono: string }[] = [
-  { id: "restaurantes", label: "Restaurantes", icono: "🍽️" },
-  { id: "mandaditos", label: "Mandaditos", icono: "🛵" },
   { id: "tiendita", label: "Súper", icono: "🛒" },
+  { id: "mandaditos", label: "Mandaditos", icono: "🛵" },
+  { id: "restaurantes", label: "Restaurantes", icono: "🍽️" },
   { id: "shopping", label: "Shopping", icono: "🛍️" },
   { id: "bazar", label: "Bazar", icono: "🏘" },
 ]; // El Directorio se abre desde el menú de la esquina.
@@ -83,8 +83,8 @@ export function BarraInferior(props: { activo: Destino; onIr: (d: Destino) => vo
     <nav className="ce-barra" aria-label="Secciones">
       {DESTINOS.map(function (d) {
         return (
-          <button type="button" key={d.id} className={d.id === "tiendita" ? "ce-centro" : undefined} aria-current={props.activo === d.id ? "page" : undefined} onClick={function () { if (props.activo !== d.id) props.onIr(d.id); }}>
-            <i aria-hidden="true">{d.id === "tiendita" ? <span><IconoCategoria nombre="Supermercados" emoji={d.icono} size={46} /></span> : <Icono e={d.icono} size={23} />}</i><span>{d.label}</span>
+          <button type="button" key={d.id} className={d.id === "restaurantes" ? "ce-centro" : undefined} aria-current={props.activo === d.id ? "page" : undefined} onClick={function () { if (props.activo !== d.id) props.onIr(d.id); }}>
+            <i aria-hidden="true">{d.id === "restaurantes" ? <span><IconoCategoria nombre="Hamburguesas" emoji={d.icono} size={46} /></span> : <Icono e={d.icono} size={23} />}</i><span>{d.label}</span>
           </button>
         );
       })}

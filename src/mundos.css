@@ -73,7 +73,7 @@
 .mu-hueco h2 { font-size: 26px; } .mu-hueco p { max-width: 32ch; margin: 8px auto 18px; font-size: 16px; line-height: 1.45; color: var(--text-secondary); text-wrap: balance; }
 .mu-hueco .mu-boton { width: auto; min-width: 210px; margin: 0 auto; }
 
-/* Barra inferior, igual en toda la app: el Súper al centro y, en la orilla, los
+/* Barra inferior, igual en toda la app: Restaurantes al centro y, en la orilla, los
    cuatro colores de Changuito. Donde el celular deja dibujar bajo sus botones,
    esa franja crece hasta cubrirlos; donde no, él los pinta de blanco. */
 .ce-barra { position: fixed; left: 50%; bottom: 0; z-index: 90; transform: translateX(-50%); display: flex; justify-content: space-between; width: 100%; max-width: 480px; padding: 6px 5px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--bg-nav); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-top: 1px solid var(--border-subtle); }
@@ -82,10 +82,10 @@
 /* Cinco destinos en 320 px: es el único texto de menos de 14 px en la app. */
 .ce-barra button > span { font-size: clamp(11px, 3.35vw, 13px); font-weight: 650; letter-spacing: -.03em; line-height: 1; }
 .ce-barra::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(4px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(90deg, #14784A 25%, #F6C62F 25% 50%, #CF2128 50% 75%, #0B4FA8 75%); }
-.ce-barra .ce-centro { flex: 0 0 74px; justify-content: flex-end; color: var(--text-primary); }
+.ce-barra .ce-centro { flex: 0 0 auto; min-width: 74px; justify-content: flex-end; color: var(--text-primary); }
 .ce-barra .ce-centro > i { position: relative; width: 66px; height: 66px; margin: -40px 0 0; border-radius: 50%; background: conic-gradient(from -45deg, #F6C62F 25%, #CF2128 25% 50%, #0B4FA8 50% 75%, #14784A 75%); box-shadow: 0 0 0 4px var(--bg-card), 0 8px 18px rgba(10,20,14,.28); transition: transform .18s ease; }
 .ce-barra .ce-centro > i > span { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: radial-gradient(circle at 34% 26%, #fff 30%, #FFF1C2); }
-.ce-barra .ce-centro > span { font-size: clamp(13px, 3.8vw, 15px); font-weight: 850; padding-bottom: 3px; }
+.ce-barra .ce-centro > span { font-size: clamp(11.5px, 3.5vw, 14px); font-weight: 850; padding-bottom: 3px; }
 .ce-barra .ce-centro:active > i { transform: scale(.94); }
 .ce-barra button[aria-current="page"] { color: var(--tinta-verde); }
 .ce-barra button[aria-current="page"]:not(.ce-centro) > i { background: #14784A; color: #fff; }
