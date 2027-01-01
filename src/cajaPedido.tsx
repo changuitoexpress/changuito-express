@@ -181,13 +181,9 @@ export async function registrarPedido(datos: {
     fraccionamientoId: zona?.id ?? null,
     envioGratis: datos.envioGratis,
   });
-<<<<<<< HEAD
+  intento = null;
   // Prueba: sin número de destino y con letrero.
   return "https://wa.me/?text=" + encodeURIComponent("*PRUEBA, NO ES UN PEDIDO*\n" + mensajeWhatsApp({
-=======
-  intento = null;
-  return "https://wa.me/" + WHATSAPP_PEDIDOS + "?text=" + encodeURIComponent(mensajeWhatsApp({
->>>>>>> pedido-completo-avisos
     pedidos,
     clienteNombre: datos.clienteNombre,
     telefono,
