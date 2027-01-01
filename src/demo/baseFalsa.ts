@@ -1,6 +1,6 @@
 /* SOLO PARA PROBAR. Base de mentira con datos inventados: no se conecta a Supabase. No fusionar. */
 type Fila = Record<string, any>;
-const CLAVE = "changuito-demo-v1";
+const CLAVE = "changuito-demo-animacion-v1";
 const USUARIOS: Record<string, Fila> = {
   cliente: { id: "c0000000-0000-4000-8000-000000000001", email: "ana@demo.test", nombre: "Ana Prueba", rol: "cliente", telefono: null },
   repartidor: { id: "d0000000-0000-4000-8000-000000000001", email: "beto@demo.test", nombre: "Beto Prueba", rol: "repartidor", telefono: null },
@@ -15,7 +15,7 @@ function producto(n: number, merchant_id: string, name: string, price: number, c
 }
 const INICIO = function (): Record<string, Fila[]> {
   return {
-    merchants: [negocio(T, "Tacos de Prueba", "taqueria"), negocio(C, "Café de Prueba", "cafeteria"), negocio(M, "Farmacia de Prueba", "mandaditos"), negocio(S, "Súper de Prueba", "tiendita")],
+    merchants: [negocio(T, "Tacos de Prueba", "taqueria"), negocio(C, "Café de Prueba", "cafeteria"), negocio("a0000000-0000-4000-8000-000000000005", "Pizzas de Prueba", "pizzeria"), negocio("a0000000-0000-4000-8000-000000000006", "Hamburguesas de Prueba", "hamburguesas"), negocio(M, "Farmacia de Prueba", "mandaditos"), negocio(S, "Súper de Prueba", "tiendita")],
     products: [
       producto(1, T, "Orden de pastor", 95, "Tacos"), producto(2, T, "Gringa", 78.5, "Tacos"), producto(3, T, "Agua de jamaica", 30, "Bebidas"),
       producto(4, C, "Capuchino", 55, "Café"), producto(5, C, "Panqué de elote", 48, "Pan"),

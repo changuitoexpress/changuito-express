@@ -9,7 +9,8 @@ import React, {
   useRef,
   useCallback,
 } from "react";
-import { createClient } from "@supabase/supabase-js";
+import { createClient } from "./demo/baseFalsa";
+import BarraDemo from "./demo/BarraDemo";
 import {
   Sun,
   Moon,
@@ -928,7 +929,7 @@ export default function App() {
   const [sessionExpiryWarning, setSessionExpiryWarning] = useState(false);
   const [booting, setBooting] = useState<boolean>(true);
   const [pantalla, setPantalla] = useState<Pantalla>("dashboard");
-  const [pestanaInicial, setPestanaInicial] = useState<PestanaInicio>("tiendita");
+  const [pestanaInicial, setPestanaInicial] = useState<PestanaInicio>("restaurantes");
   const [vistaRegistro, setVistaRegistro] = useState<"cobertura" | undefined>(undefined);
   function irAlInicio(d?: string) {
     setPestanaInicial(d === "restaurantes" || d === "mandaditos" ? d : "tiendita");
@@ -1191,6 +1192,7 @@ export default function App() {
         {NOMBRES_PANTALLA[pantalla]}
       </div>
       <ToastRack toasts={toasts} />
+      <BarraDemo />
       {mpNotice && (
         <div
           role={mpNotice.status === "error" || mpNotice.status === "rejected" ? "alert" : "status"}
