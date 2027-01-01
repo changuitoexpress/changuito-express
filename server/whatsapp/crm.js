@@ -153,7 +153,7 @@ export async function handleWhatsAppCrm(req, res) {
       });
       sendJson(res, 200, result);
     } else if (action === "retry") {
-      sendJson(res, 200, await retryEvents(requireTestConfig()));
+      sendJson(res, 200, await retryEvents(requireTestConfig(), { maxAttempts: 20 }));
     } else throw fail(404, "Acción no encontrada.");
   } catch (error) { errorReply(res, error); }
 }

@@ -23,6 +23,11 @@ function logReasons(reasons) {
   }
 }
 
+// 52… and 521… are the same Mexican cellphone.
+function mismoNumero(a, b) {
+  const corto = x => { try { return normalizePhone(x).replace(/^521?(?=\d{10}$)/, ""); } catch { return null; } };
+  return corto(a) !== null && corto(a) === corto(b);
+}
 export function extractEvents(payload, config, diagnosticReasons) {
   if (payload?.object !== "whatsapp_business_account") {
     throw reject(400, "object_type", "Objeto de webhook no válido.");
@@ -42,12 +47,12 @@ export function extractEvents(payload, config, diagnosticReasons) {
     if (value.metadata.display_phone_number) {
       try {
         assertSafeSender(value.metadata.display_phone_number, config);
-        if (config.displayNumber && normalizePhone(value.metadata.display_phone_number) !== config.displayNumber) {
-          throw reject(403, "display_phone_number", "El evento es de otro número.");
-        }
       } catch (error) {
         throw tagged(error, error.status === 403 ? "real_number_protection" : "display_phone_number");
       }
+    }
+    if (config.displayNumber && !mismoNumero(value.metadata.display_phone_number, config.displayNumber)) {
+      throw reject(403, "display_phone_number", "El evento es de otro número.");
     }
     for (const m of value.messages ?? []) {
       let phone;

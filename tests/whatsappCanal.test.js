@@ -75,7 +75,8 @@ function red(state = {}) {
     if (table === "whatsapp_pedidos") {
       assert.match(url.searchParams.get("origen_wamid"), /^eq\.http:/);
       const guardada = state.claveGuardada && url.searchParams.get("origen_wamid") === "eq.http:" + state.claveGuardada;
-      return json(guardada ? [{ pedido_id: "p-1" }, { pedido_id: "p-2" }] : []);
+      const contacto = { conversation: { contact: { phone: state.telefonoGuardado ?? "5215512345678" } } };
+      return json(guardada ? [{ pedido_id: "p-1", ...contacto }, { pedido_id: "p-2", ...contacto }] : []);
     }
     if (table === "pedidos") return json([{ id: "p-1", total_pagar: 115, costo_envio: 65 }, { id: "p-2", total_pagar: 28, costo_envio: 0 }]);
     if (table === "products") return json([
@@ -201,6 +202,9 @@ test("un evento de otro número se rechaza aunque traiga el token", t => {
   const sinNumero = payload360("messages", { messages: [] });
   delete sinNumero.entry[0].changes[0].value.metadata.display_phone_number;
   assert.throws(() => extractEvents(sinNumero, config), /de qué número/);
+  const formaLarga = payload360("messages", { messages: [] });
+  formaLarga.entry[0].changes[0].value.metadata.display_phone_number = "+1 555 555 0000";
+  assert.doesNotThrow(() => extractEvents(formaLarga, config));
   const otroId = payload360("messages", { messages: [] });
   otroId.entry[0].changes[0].value.metadata.phone_number_id = "111";
   assert.throws(() => extractEvents(otroId, config), /número configurado/);
@@ -278,6 +282,10 @@ test("una clave repetida regresa lo guardado, aunque el negocio ya haya cerrado"
   assert.deepEqual(res.body, { ok: true, repetido: true, pedidos: ["p-1", "p-2"], total: 143, envio: 65 });
   assert.equal(state.rpcs.length, 0);
   assert.equal(state.calls.some(c => c.path.endsWith("/products")), false);
+  // Same key from the 52 form of the same phone is the same customer.
+  assert.equal((await invoke(handlePedidoHttp, pedidoFirmado({ ...PEDIDO, telefono: "525512345678" }))).status, 200);
+  state.telefonoGuardado = "5215599999999";
+  assert.equal((await invoke(handlePedidoHttp, pedidoFirmado(PEDIDO))).status, 409);
 });
 
 test("el pedido por HTTP se archiva en la bandeja del canal sin revisar remitentes", async t => {

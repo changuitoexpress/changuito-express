@@ -121,6 +121,16 @@ BEGIN
     jsonb_build_object('negocio_id',neg1,'negocio_nombre','X','subtotal',50,'costo_envio',50,'total_pagar',100,'detalle','x')),'Calle Lomas 9','efectivo');
   IF (SELECT conversation_id FROM public.whatsapp_pedidos WHERE pedido_id=(res->'pedidos'->>0)::uuid)<>(m->>'conversation_id')::uuid
     THEN RAISE EXCEPTION 'mx number not matched to existing chat'; END IF;
+  -- Echo to the 52 form pauses the chat the customer has under 521.
+  PERFORM public.whatsapp_registrar_eco('fixture-bot-channel','525512340000','fixture-mx-eco:'||n,'Voy',now());
+  IF (SELECT etapa FROM public.whatsapp_bot_estado WHERE conversation_id=(m->>'conversation_id')::uuid)<>'humano'
+    THEN RAISE EXCEPTION 'mx echo did not pause the existing chat'; END IF;
+  IF (SELECT count(*) FROM public.whatsapp_contactos WHERE phone='525512340000')<>0 THEN RAISE EXCEPTION 'mx echo duplicated contact'; END IF;
+  -- An echo 20 hours old is stored but pauses nothing.
+  m := public.whatsapp_ingest('fixture-bot-channel','15555550144','Tarde','fixture-late-in:'||n,'Hola','text',NULL,now());
+  PERFORM public.whatsapp_registrar_eco('fixture-bot-channel','15555550144','fixture-late:'||n,'Viejo',now()-interval '20 hours');
+  IF EXISTS(SELECT 1 FROM public.whatsapp_bot_estado WHERE conversation_id=(m->>'conversation_id')::uuid)
+    THEN RAISE EXCEPTION 'late echo paused the bot'; END IF;
   RAISE NOTICE 'BOT SQL TESTS PASSED';
 END $test$;
 ROLLBACK;

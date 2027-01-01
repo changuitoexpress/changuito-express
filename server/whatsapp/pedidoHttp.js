@@ -60,9 +60,12 @@ export function leerSolicitud(body) {
 }
 
 // A repeated key returns what was stored, even if the catalog changed since.
-async function yaRegistrado(clave, leer) {
-  const links = await leer("whatsapp_pedidos?select=pedido_id&origen_wamid=eq." + encodeURIComponent("http:" + clave) + "&limit=10");
+async function yaRegistrado(clave, telefono, leer) {
+  const links = await leer("whatsapp_pedidos?select=pedido_id,conversation:whatsapp_conversaciones(contact:whatsapp_contactos(phone))&origen_wamid=eq." + encodeURIComponent("http:" + clave) + "&limit=10");
   if (!links?.length) return null;
+  const corto = x => String(x ?? "").replace(/^521?(?=\d{10}$)/, "");
+  const guardado = links[0].conversation?.contact?.phone;
+  if (guardado && corto(guardado) !== corto(telefono)) throw fail(409, "Esa clave ya se usó para otro cliente.");
   const ids = links.map(l => l.pedido_id);
   const pedidos = await leer("pedidos?select=id,total_pagar,costo_envio&id=in.(" + ids.map(encodeURIComponent).join(",") + ")");
   const suma = (k) => Math.round((pedidos ?? []).reduce((a, p) => a + Number(p[k] ?? 0), 0) * 100) / 100;
@@ -70,7 +73,7 @@ async function yaRegistrado(clave, leer) {
 }
 
 export async function crearPedidoHttp(solicitud, deps = {}) {
-  const previo = await yaRegistrado(solicitud.clave, deps.db ?? db);
+  const previo = await yaRegistrado(solicitud.clave, solicitud.telefono, deps.db ?? db);
   if (previo) return previo;
   const catalog = await (deps.cargarCatalogo ?? cargarCatalogo)();
   const resumen = armarResumen(solicitud.borrador, catalog);

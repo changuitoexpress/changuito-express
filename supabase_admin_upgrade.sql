@@ -1131,7 +1131,7 @@ END $$;
 CREATE OR REPLACE FUNCTION public.whatsapp_registrar_eco(
   p_number text,p_phone text,p_wamid text,p_text text,p_time timestamptz)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
-DECLARE v_contact uuid; v_conv public.whatsapp_conversaciones; v_msg public.whatsapp_mensajes;
+DECLARE v_contact uuid; v_conv public.whatsapp_conversaciones; v_msg public.whatsapp_mensajes; v_nac text;
 BEGIN
   IF p_phone IS NULL OR p_phone !~ '^[1-9][0-9]{6,14}$' THEN RAISE EXCEPTION 'Número no válido'; END IF;
   IF coalesce(p_wamid,'')='' THEN RAISE EXCEPTION 'Mensaje sin identificador'; END IF;
@@ -1139,8 +1139,18 @@ BEGIN
   IF EXISTS(SELECT 1 FROM public.whatsapp_mensajes WHERE wa_message_id=p_wamid) THEN
     RETURN jsonb_build_object('ok',true,'existing',true);
   END IF;
-  INSERT INTO public.whatsapp_contactos(phone) VALUES(p_phone)
-    ON CONFLICT(phone) DO UPDATE SET phone=EXCLUDED.phone RETURNING id INTO v_contact;
+  -- Mexico: the same cellphone can come as 52… or 521…; pause the chat the customer has.
+  IF p_phone ~ '^521?[0-9]{10}$' THEN
+    v_nac := right(p_phone,10);
+    SELECT k.id INTO v_contact FROM public.whatsapp_contactos k
+      JOIN public.whatsapp_conversaciones wc ON wc.contact_id=k.id AND wc.phone_number_id=p_number
+      WHERE k.phone IN ('52'||v_nac,'521'||v_nac)
+      ORDER BY wc.last_inbound_at DESC NULLS LAST LIMIT 1;
+  END IF;
+  IF v_contact IS NULL THEN
+    INSERT INTO public.whatsapp_contactos(phone) VALUES(p_phone)
+      ON CONFLICT(phone) DO UPDATE SET phone=EXCLUDED.phone RETURNING id INTO v_contact;
+  END IF;
   INSERT INTO public.whatsapp_conversaciones(contact_id,phone_number_id)
     VALUES(v_contact,p_number) ON CONFLICT(phone_number_id,contact_id) DO NOTHING;
   SELECT * INTO v_conv FROM public.whatsapp_conversaciones WHERE contact_id=v_contact AND phone_number_id=p_number FOR UPDATE;
@@ -1149,8 +1159,11 @@ BEGIN
     ON CONFLICT(wa_message_id) DO NOTHING RETURNING * INTO v_msg;
   IF NOT FOUND THEN RETURN jsonb_build_object('ok',true,'existing',true); END IF;
   UPDATE public.whatsapp_conversaciones SET last_message_at=greatest(last_message_at,v_msg.created_at) WHERE id=v_conv.id;
-  INSERT INTO public.whatsapp_bot_estado(conversation_id,etapa,updated_at) VALUES(v_conv.id,'humano',now())
-    ON CONFLICT(conversation_id) DO UPDATE SET etapa='humano',updated_at=now();
+  -- The 12-hour pause counts from when the owner wrote; a very late echo pauses nothing.
+  IF v_msg.created_at > now()-interval '12 hours' THEN
+    INSERT INTO public.whatsapp_bot_estado(conversation_id,etapa,updated_at) VALUES(v_conv.id,'humano',least(v_msg.created_at,now()))
+      ON CONFLICT(conversation_id) DO UPDATE SET etapa='humano',updated_at=greatest(whatsapp_bot_estado.updated_at,least(EXCLUDED.updated_at,now()));
+  END IF;
   RETURN jsonb_build_object('ok',true,'existing',false,'message',to_jsonb(v_msg));
 END $$;
 
