@@ -929,7 +929,6 @@ export default function App() {
   const [booting, setBooting] = useState<boolean>(true);
   const [pantalla, setPantalla] = useState<Pantalla>("dashboard");
   const [pestanaInicial, setPestanaInicial] = useState<PestanaInicio>("tiendita");
-  const [publicarEnBazar, setPublicarEnBazar] = useState(false);
   const [vistaRegistro, setVistaRegistro] = useState<"cobertura" | undefined>(undefined);
   function irAlInicio(d?: string) {
     setPestanaInicial(d === "restaurantes" || d === "mandaditos" ? d : "tiendita");
@@ -944,8 +943,6 @@ export default function App() {
     error?: string;
     whatsappUrl?: string;
   } | null>(null);
-  // El formulario del bazar se abre solo una vez por anuncio.
-  useEffect(function () { if (pantalla !== "bazar") setPublicarEnBazar(false); }, [pantalla]);
   const { theme, toggle } = useTheme();
   const { toasts, push } = useToast();
   const [carritoGlobal, setCarritoGlobal] = useState<any[]>(function () {
@@ -1366,9 +1363,7 @@ export default function App() {
           session={session}
           theme={theme}
           onThemeToggle={toggle}
-          onIrBazar={function (publicar) {
-            setPublicarEnBazar(publicar === true);
-            if (publicar) setPestanaInicial("restaurantes");
+          onIrBazar={function () {
             setPantalla("bazar");
           }}
           onIrRegistro={function (vista) {
@@ -1433,7 +1428,6 @@ export default function App() {
 
       {pantalla === "bazar" && (
         <BazarVecinal
-          publicar={publicarEnBazar}
           session={session}
           theme={theme}
           onThemeToggle={toggle}

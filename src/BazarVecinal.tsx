@@ -33,8 +33,6 @@ interface BazarProps {
   onIrDashboard?: (d?: Destino) => void;
   onIrServicios?: () => void;
   onIrShopping?:  () => void;
-  /** Llega desde un anuncio: abre directo el formulario para publicar. */
-  publicar?:      boolean;
 }
 
 // ─── Categorías ───────────────────────────────────────────────────────────────
@@ -59,7 +57,7 @@ export default function BazarVecinal(props: BazarProps) {
   const [error, setError]               = useState('');
   const [catActiva, setCatActiva]       = useState('todos');
   const [search, setSearch]             = useState('');
-  const [modalPublicar, setModalPublicar] = useState(props.publicar === true);
+  const [modalPublicar, setModalPublicar] = useState(false);
   const [detalleItem, setDetalleItem]   = useState<BazarItem | null>(null);
 
   const miId        = props.session.user.id;
@@ -113,7 +111,7 @@ export default function BazarVecinal(props: BazarProps) {
     <Mundo mundo="toldo">
       <Cabecera mundo="toldo" titulo="Bazar Vecinal" texto="Compra y vende entre vecinos de Lomas." onVolver={props.onVolver}
         tema={<ThemeToggle theme={props.theme} onToggle={props.onThemeToggle} />}
-        accion={(puedePublicar || props.publicar) && <button type="button" className="mu-boton amarillo ce-press" style={{ width: "auto" }} onClick={function () { setModalPublicar(true); }}><Plus size={18} /> Publicar</button>} />
+        accion={puedePublicar && <button type="button" className="mu-boton amarillo ce-press" style={{ width: "auto" }} onClick={function () { setModalPublicar(true); }}><Plus size={18} /> Publicar</button>} />
       <Filtros buscar="Buscar en el bazar" valor={search} onBuscar={setSearch} activa={catActiva} onElegir={setCatActiva}
         opciones={CATEGORIAS.map(function (c) { return { id: c.id, label: c.label, icono: EMOJI_CAT[c.id] ?? "🏘" }; })} />
 

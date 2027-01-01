@@ -22,6 +22,8 @@ Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
 - **Barra de abajo:** Súper, Mandaditos, **Restaurantes grande al centro**, Shopping y Bazar. Gallo pidió Restaurantes en medio; el orden de los otros cuatro lo eligió Claude Duet y Gallo lo puede cambiar. El Directorio sigue en el menú de la esquina. La app sigue abriendo en Súper.
 - **Restaurantes:** portada propia, «Abiertos ahora», categorías en círculo con iconos 3D (`src/components/IconoCategoria.tsx`) y anuncios hasta abajo, que se deslizan solos y llevan cada uno a su lugar. La portada usa la misma animación de entrada que Súper y Mandaditos; no tiene una exclusiva.
 - **ChanguiBot** en botón flotante y solo con dictado: Gallo pidió quitar la conversación por voz.
+- Monedero en una tarjeta de un renglón, volcanes nuevos en la entrada y fotos al publicar en el Bazar.
+- **Bazar:** el anuncio solo lleva a ver el Bazar. Publicar sigue limitado a los mismos permisos de antes. El PR lo abría a cualquier cliente, sin revisión; falta que Gallo lo decida.
 - **Registro de negocios** (`src/RegistroNegocio.tsx`) con validación de zona, y «Negocios que quieren entrar» en God Mode, pestaña Restaurantes (`src/admin/AdminSolicitudes.tsx`).
 - **Supabase, aplicado el 1 ene 2027:** `supabase_solicitudes_negocio.sql`. Solo agrega una tabla, un bucket privado y tres funciones.
 - Corrige God Mode: guardar un negocio fallaba por usar columnas de horario que no existen.

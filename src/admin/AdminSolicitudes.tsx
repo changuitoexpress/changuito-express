@@ -123,7 +123,7 @@ function Tarjeta(props: { s: SolicitudNegocio; repetido: any | null; abre: boole
   async function abrirEnLaApp() {
     setOcupado(true); setError('');
     const semana = s.dias.map(function (dia) { return { dia, apertura: s.abre.slice(0, 5), cierre: s.cierra.slice(0, 5) }; });
-    const { data, error: e } = await supabase.from('merchants').update(columnasHorario(semana)).eq('id', s.merchant_id).select('id');
+    const { data, error: e } = await supabase.from('merchants').update({ ...columnasHorario(semana), is_open: true }).eq('id', s.merchant_id).select('id');
     setOcupado(false);
     if (e || !data?.length) { setError('No se pudo abrir. Revisa tu internet y vuelve a intentar.'); return; }
     props.onCambio();

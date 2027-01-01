@@ -126,7 +126,7 @@ interface DashboardProps {
   theme: Theme;
   onThemeToggle: () => void;
   pestanaInicial?: MainTab;
-  onIrBazar?: (publicar?: boolean) => void;
+  onIrBazar?: () => void;
   onIrRegistro?: (vista?: "cobertura") => void;
   onIrServicios?: () => void;
   onIrAdmin?: () => void;
@@ -675,7 +675,7 @@ function SeccionH(props: {
 const PHONE_PUBLICIDAD = "522228586650";
 const MENSAJE_PUBLICIDAD =
   "Hola, Changuito. Vengo de la app Changuito Express y quiero anunciar mi negocio en el espacio de publicidad de Restaurantes.\n\nNombre del negocio: \nQué vendo: \nDónde estoy en Lomas: \nDesde qué fecha y por cuánto tiempo: \nMi nombre: \n\n¿Qué opciones y precios tienen?";
-function Anuncios(props: { onUnirme: () => void; onCobertura: () => void; onPublicar: () => void }) {
+function Anuncios(props: { onUnirme: () => void; onCobertura: () => void; onBazar: () => void }) {
   const fila = useRef<HTMLDivElement>(null);
   const tocado = useRef(false);
   const [actual, setActual] = useState(0);
@@ -683,7 +683,7 @@ function Anuncios(props: { onUnirme: () => void; onCobertura: () => void; onPubl
     { bg: "#F6C62F", tinta: "#14231B", e: "Publicidad", t: "Tu anuncio aquí", s: "Que todo Lomas vea tu negocio.", boton: "Pedir informes", href: enlaceWhatsApp(PHONE_PUBLICIDAD, MENSAJE_PUBLICIDAD) },
     { bg: "#FFF6E1", tinta: "#14231B", e: "Para negocios", t: "¿Tienes un negocio?", s: "Súbelo a Changuito Express.", boton: "Registrarlo", pieza: "chef", ir: props.onUnirme },
     { bg: "#14784A", tinta: "#ffffff", e: "Zona de reparto", t: "Lomas 1, 2, 3 y La\u00a0Vista", s: "Busca tu fraccionamiento.", boton: "Ver si llegamos", pieza: "maqueta", ir: props.onCobertura },
-    { bg: "#0B4FA8", tinta: "#ffffff", e: "Bazar Vecinal", t: "Vende entre vecinos", s: "Publica lo que ya no usas.", boton: "Publicar", pieza: "puesto", ir: props.onPublicar },
+    { bg: "#0B4FA8", tinta: "#ffffff", e: "Bazar Vecinal", t: "Entre vecinos", s: "Mira lo que venden en Lomas.", boton: "Ver el Bazar", pieza: "puesto", ir: props.onBazar },
   ];
   const total = anuncios.length;
   useEffect(function () {
@@ -3703,7 +3703,7 @@ export default function Dashboard(props: DashboardProps) {
           <Anuncios
             onUnirme={function () { props.onIrRegistro?.(); }}
             onCobertura={function () { props.onIrRegistro?.("cobertura"); }}
-            onPublicar={function () { props.onIrBazar?.(true); }}
+            onBazar={function () { props.onIrBazar?.(); }}
           />
         </div>
       );

@@ -1,5 +1,5 @@
 -- Solicitudes de negocios que quieren entrar a Changuito Express.
--- Solo agrega cosas nuevas (una tabla, dos funciones y una carpeta privada de fotos);
+-- Solo agrega cosas nuevas (una tabla, tres funciones y una carpeta privada de fotos);
 -- no cambia ninguna tabla que ya exista. Se puede ejecutar más de una vez.
 --
 -- El negocio llena el formulario dentro de la app. La base vuelve a revisar todo
@@ -132,7 +132,7 @@ BEGIN
   INSERT INTO public.solicitudes_negocio (user_id, nombre, giro, descripcion, responsable, telefono, redes, tipo_local,
     fraccionamiento_id, fraccionamiento, zona, direccion, referencias, lat, lng, gps_en_zona, dias, abre, cierra, preparacion, productos, fotos)
   VALUES (v_uid, btrim(p->>'nombre'), btrim(p->>'giro'), btrim(p->>'descripcion'), btrim(p->>'responsable'), v_tel,
-    nullif(left(btrim(coalesce(p->>'redes','')),160),''), p->>'tipo_local', v_fr.id, v_fr.nombre, v_fr.zona,
+    nullif(left(btrim(coalesce(p->>'redes','')),160),''), p->>'tipo_local', v_fr.id, v_fr.nombre, coalesce(v_fr.zona, ''),
     btrim(p->>'direccion'), nullif(left(btrim(coalesce(p->>'referencias','')),300),''), v_lat, v_lng,
     CASE WHEN v_lat IS NULL THEN NULL ELSE public.punto_en_zona_changuito(v_lat, v_lng) END,
     v_dias, v_abre, v_cierra, nullif(left(btrim(coalesce(p->>'preparacion','')),40),''),
