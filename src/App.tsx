@@ -9,7 +9,8 @@ import React, {
   useRef,
   useCallback,
 } from "react";
-import { createClient } from "@supabase/supabase-js";
+import { createClient } from "./demo/baseFalsa";
+import BarraDemo from "./demo/BarraDemo";
 import {
   Sun,
   Moon,
@@ -1187,6 +1188,7 @@ export default function App() {
         {NOMBRES_PANTALLA[pantalla]}
       </div>
       <ToastRack toasts={toasts} />
+      <BarraDemo />
       {mpNotice && (
         <div
           role={mpNotice.status === "error" || mpNotice.status === "rejected" ? "alert" : "status"}

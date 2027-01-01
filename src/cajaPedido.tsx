@@ -10,7 +10,6 @@ import { esItemBloqueado } from "./priceGuard";
 import { ENVIO_SIN_ZONA, armarPedidos, guardarPedidos, limpiarTelefono, mensajeWhatsApp, textoDireccion, verTelefono } from "./pedidoCompleto.js";
 import type { CartItem } from "./Dashboard";
 
-const WHATSAPP_PEDIDOS = "522223339999";
 // Así queda anotada la dirección de quien no encontró su fraccionamiento, para no preguntarle cada vez.
 const FUERA_DE_LISTA = "Fuera de la lista";
 
@@ -166,7 +165,8 @@ export async function registrarPedido(datos: {
     fraccionamientoId: zona?.id ?? null,
     envioGratis: datos.envioGratis,
   });
-  return "https://wa.me/" + WHATSAPP_PEDIDOS + "?text=" + encodeURIComponent(mensajeWhatsApp({
+  // Prueba: sin número de destino y con letrero.
+  return "https://wa.me/?text=" + encodeURIComponent("*PRUEBA, NO ES UN PEDIDO*\n" + mensajeWhatsApp({
     pedidos,
     clienteNombre: datos.clienteNombre,
     telefono,
