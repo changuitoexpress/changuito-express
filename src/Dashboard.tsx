@@ -1797,9 +1797,8 @@ function ModalCheckout(props: {
 
             {(formaNueva || dirSeleccionada) && <CamposEntrega entrega={entrega} acento="var(--color-yellow)" fondo="var(--color-yellow-dim)" />}
 
-            {error && <div style={{ marginBottom: "12px" }}><Aviso>{error}</Aviso></div>}
-
             <div className="ce-pie">
+              {error && <div style={{ marginBottom: "12px" }}><Aviso>{error}</Aviso></div>}
               {totalConocido ? lineaTotal("Total con envío", total) : lineaTotal("Subtotal, sin envío", subtotal)}
             <div style={{ display: "flex", gap: "10px" }}>
               <button

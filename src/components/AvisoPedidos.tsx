@@ -163,6 +163,14 @@ export default function AvisoPedidos(props: Props) {
     try { localStorage.setItem("changuito.avisos-despues", "1"); } catch { /* vuelve a salir */ }
   }
 
+  // La invitación va abajo: se deja espacio para que no tape el último botón del panel.
+  const invitando = !hay && props.enPanel && invitar && estadoPermiso === "default";
+  useEffect(function () {
+    if (!invitando) return;
+    document.body.style.paddingBottom = "96px";
+    return function () { document.body.style.paddingBottom = ""; };
+  }, [invitando]);
+
   const franja: React.CSSProperties = { position: "fixed", zIndex: 10003, left: "50%", transform: "translateX(-50%)", width: "min(460px, calc(100% - 24px))", boxSizing: "border-box", borderRadius: "22px", boxShadow: "var(--shadow-float)", fontFamily: "var(--ce-texto)" };
   if (hay) {
     const t = textoAviso(porAvisar);
@@ -182,7 +190,7 @@ export default function AvisoPedidos(props: Props) {
       </div>
     );
   }
-  if (props.enPanel && invitar && estadoPermiso === "default") {
+  if (invitando) {
     return (
       <div role="status" style={{ ...franja, bottom: "calc(env(safe-area-inset-bottom, 0px) + 14px)", display: "flex", alignItems: "center", gap: "8px", padding: "10px 6px 10px 16px", background: "#14231B", color: "#ffffff" }}>
         <p style={{ flex: 1, margin: 0, fontSize: "15px", lineHeight: 1.3, fontWeight: 650 }}>¿Te aviso en este teléfono cuando entre un pedido?</p>
