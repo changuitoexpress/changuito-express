@@ -57,6 +57,7 @@ const RegistroNegocio = lazy(function () {
 const ChangoMonedero = lazy(function () {
   return import("./ChangoMonedero");
 });
+import { unPasoAtras } from "./atras";
 import {
   completeProfileSetup,
   resendConfirmationEmail,
@@ -979,6 +980,7 @@ export default function App() {
     history.pushState({ changuito: true }, '');
     function handlePop() {
       history.pushState({ changuito: true }, '');
+      if (unPasoAtras()) return;
       if (pantalla !== 'dashboard') setPantalla('dashboard');
     }
     window.addEventListener('popstate', handlePop);

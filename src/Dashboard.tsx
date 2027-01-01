@@ -295,7 +295,13 @@ const SECCIONES_REST = [
     emoji: "🥩",
     customId: "seccion-cheese",
   },
+  { titulo: "Saludable", cats: ["saludable"], emoji: "🥗" },
+  { titulo: "Panadería y Pasteles", cats: ["panaderia y pasteles"], emoji: "🥖" },
+  { titulo: "Postres y Helados", cats: ["postres y helados"], emoji: "🍦" },
+  { titulo: "Bebidas", cats: ["bebidas"], emoji: "🥤" },
 ];
+// Categorías que no son comida: no salen en Restaurantes.
+const NO_ES_COMIDA = ["mandaditos", "tiendita", "changui super", "changuito super", "lavanderias", "mascotas"];
 
 const SECCIONES_MAND = [
   {
@@ -429,6 +435,8 @@ const SECCIONES_PEDIDOS_ESCRITOS = [
     }).flatMap(function (section) { return section.keys; }),
   },
   ...SECCIONES_MAND,
+  // Al final, los que no caen en ninguna sección: así ningún negocio queda escondido.
+  { titulo: "Más negocios", emoji: "🏪", keys: [] as string[] },
 ];
 
 
@@ -3113,10 +3121,14 @@ export default function Dashboard(props: DashboardProps) {
     });
   }
 
+  // Sin palabras clave devuelve los mandaditos que no salen en ninguna otra sección.
   function porKeys(keys: string[]): Merchant[] {
     return porHorario.lista.filter(function (m) {
       if (m.category?.toLowerCase() !== "mandaditos") return false;
       const n = sinAcentos(m.name);
+      if (keys.length === 0) {
+        return !SECCIONES_MAND.some(function (s) { return s.keys.some(function (k) { return n.includes(sinAcentos(k)); }); });
+      }
       return keys.some(function (k) {
         return n.includes(sinAcentos(k));
       });
@@ -3663,6 +3675,9 @@ export default function Dashboard(props: DashboardProps) {
     );
     if (tabActiva === "restaurantes") {
       const deRestaurantes = new Set(SECCIONES_REST.flatMap(function (sec) { return porCats(sec.cats, (sec as any).names).map(function (m) { return m.id; }); }));
+      // Una categoría escrita a mano que no existe: el negocio sale al final, no desaparece.
+      const sinSeccion = porHorario.lista.filter(function (m) { return !deRestaurantes.has(m.id) && !NO_ES_COMIDA.includes(normalizarCategoriaRestaurante(m.category)); });
+      sinSeccion.forEach(function (m) { deRestaurantes.add(m.id); });
       const restaurantesAbiertos = porHorario.lista.filter(function (m) { return porHorario.abiertos.has(m.id) && deRestaurantes.has(m.id); });
       return (
         <div style={{ paddingBottom: "40px" }}>
@@ -3699,6 +3714,7 @@ export default function Dashboard(props: DashboardProps) {
                 />
               );
             })}
+            {sinSeccion.length > 0 && <SeccionH titulo="Más opciones" emoji="🍽️" merchants={sinSeccion} loading={false} onSelect={setSelectedMerchant} />}
           </div>
           <Anuncios
             onUnirme={function () { props.onIrRegistro?.(); }}
@@ -4677,9 +4693,10 @@ export default function Dashboard(props: DashboardProps) {
       <style>{`::-webkit-scrollbar{display:none;}*{-webkit-tap-highlight-color:transparent;box-sizing:border-box;}button{font-family:inherit;}`}</style>
 
       {/* ChanguiBot IA */}
-      {props.onAddToCart && !changuiAbierto && (
-        <button type="button" className="ce-bot ce-press" title="ChanguiBot IA" aria-label="ChanguiBot IA" onClick={function () { setChanguiAbierto(true); }}>
+      {props.onAddToCart && (!changuiAbierto || !ChanguitoAI) && (
+        <button type="button" className="ce-bot ce-press" title="ChanguiBot IA" aria-label="ChanguiBot IA" aria-busy={changuiAbierto} onClick={function () { setChanguiAbierto(true); }}>
           <Icono e="🐒" size={54} />
+          {changuiAbierto && <span role="status">Abriendo…</span>}
         </button>
       )}
       {botSinSenal && (

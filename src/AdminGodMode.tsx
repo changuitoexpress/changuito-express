@@ -770,7 +770,8 @@ export default function AdminGodMode(props: AdminProps) {
               onNuevoListo={async function(id){
                 const de = fichaNueva; setFichaNueva(null);
                 if (!id || !de) return;
-                await supabase.rpc('resolver_solicitud_negocio', { p_id: de.solicitud, p_decision: 'aprobada', p_merchant: id });
+                const r = await supabase.rpc('resolver_solicitud_negocio', { p_id: de.solicitud, p_decision: 'aprobada', p_merchant: id });
+                if (r.error || !r.data?.ok) setError('La ficha sí se guardó, pero no quedó unida a su solicitud. No crees otra: en la solicitud toca «usar su ficha».');
                 solNegocio.recargar();
               }}
             />

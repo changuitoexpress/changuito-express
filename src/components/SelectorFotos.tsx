@@ -1,7 +1,7 @@
 /* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
 // Elegir fotos desde el celular. Se quedan en el teléfono hasta que se envía el
 // formulario, ya achicadas.
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Camera, X } from "lucide-react";
 import { Aviso } from "./Mundo";
 import "../registro.css";
@@ -33,6 +33,9 @@ async function achicar(archivo: File): Promise<Blob> {
 export function SelectorFotos(props: { titulo: string; nota?: string; max: number; fotos: Foto[]; onCambio: (f: Foto[]) => void }) {
   const [error, setError] = useState("");
   const [abriendo, setAbriendo] = useState(false);
+  // Las fotos de este momento: mientras unas se abren, la persona puede quitar otras.
+  const actuales = useRef(props.fotos);
+  actuales.current = props.fotos;
   async function elegir(e: React.ChangeEvent<HTMLInputElement>) {
     const archivos = Array.from(e.target.files ?? []).slice(0, props.max - props.fotos.length);
     e.target.value = "";
@@ -44,7 +47,7 @@ export function SelectorFotos(props: { titulo: string; nota?: string; max: numbe
       catch { setError("No pudimos abrir una de las fotos. Prueba con otra."); }
     }
     setAbriendo(false);
-    if (nuevas.length) props.onCambio(props.fotos.concat(nuevas));
+    if (nuevas.length) props.onCambio(actuales.current.concat(nuevas));
   }
   return (
     <fieldset className="sf">
@@ -59,9 +62,9 @@ export function SelectorFotos(props: { titulo: string; nota?: string; max: numbe
           );
         })}
         {props.fotos.length < props.max && (
-          <label>
+          <label aria-busy={abriendo}>
             <Camera size={22} aria-hidden="true" />{abriendo ? "Abriendo…" : "Agregar"}
-            <input type="file" accept="image/*" multiple={props.max > 1} onChange={elegir} aria-label={"Agregar: " + props.titulo} />
+            <input type="file" accept="image/*" multiple={props.max > 1} disabled={abriendo} onChange={elegir} aria-label={"Agregar: " + props.titulo} />
           </label>
         )}
       </div>

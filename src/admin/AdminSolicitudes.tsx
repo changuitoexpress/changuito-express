@@ -23,17 +23,21 @@ export interface SolicitudNegocio {
 export function useSolicitudesNegocio() {
   const [lista, setLista] = useState<SolicitudNegocio[]>([]);
   const recargar = useCallback(async function () {
-    const { data } = await supabase.from('solicitudes_negocio').select('*').order('created_at', { ascending: false }).limit(60);
+    // Por estado: primero aprobadas y pendientes, para que las rechazadas nunca las dejen fuera.
+    const { data } = await supabase.from('solicitudes_negocio').select('*').order('estado').order('created_at', { ascending: false }).limit(500);
     if (data) setLista(data as SolicitudNegocio[]);
   }, []);
   useEffect(function () { void recargar(); }, [recargar]);
   return { lista, pendientes: lista.filter(function (s) { return s.estado === 'pendiente'; }), recargar };
 }
 
-// Categoría con la que se guarda en la app cada tipo del formulario.
+// Categoría con la que se guarda en la app cada tipo del formulario. Las de comida deben
+// existir en SECCIONES_REST (Dashboard); lo que no está aquí se propone en Mandaditos.
 const CATEGORIA: Record<string, string> = {
   'Desayunos y Comidas': 'Desayunos y Comidas', 'Tacos': 'Taqueria', 'Tortas': 'Tortas', 'Cemitas': 'Cemitas', 'Memelas y antojitos': 'Memelas', 'Hamburguesas': 'Hamburguesas',
   'Pizzas': 'Pizzeria', 'Pollos y alitas': 'Pollos Preparados', 'Pescados y Mariscos': 'Pescados y Mariscos', 'Pozole': 'Pozoleria', 'Comida Asiática': 'Comida Asiatica', 'Cafetería': 'Cafeteria',
+  'Barbacoa': 'Barbacoa', 'Birria': 'Birria', 'Carnitas': 'Carnitas', 'Barbacoa, birria o carnitas': 'Barbacoa', 'Crepas y waffles': 'Crepas', 'Elotes y esquites': 'Elotes y Esquites',
+  'Comida saludable': 'Saludable', 'Panadería y pasteles': 'Panaderia y Pasteles', 'Postres y helados': 'Postres y Helados', 'Bebidas': 'Bebidas',
 };
 
 function llano(t: string): string { return t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, ''); }
@@ -120,6 +124,15 @@ function Tarjeta(props: { s: SolicitudNegocio; repetido: any | null; abre: boole
     setRechazando(false); props.onCambio();
   }
 
+  // El negocio ya tiene ficha (o se guardó y no alcanzó a unirse): se usa esa en vez de crear otra.
+  async function usarFicha(id: string) {
+    setOcupado(true); setError('');
+    const { data, error: e } = await supabase.rpc('resolver_solicitud_negocio', { p_id: s.id, p_decision: 'aprobada', p_merchant: id });
+    setOcupado(false);
+    if (e || !data?.ok) { setError(data?.error ?? 'No se guardó. Revisa tu internet y vuelve a intentar.'); return; }
+    props.onCambio();
+  }
+
   async function abrirEnLaApp() {
     setOcupado(true); setError('');
     const semana = s.dias.map(function (dia) { return { dia, apertura: s.abre.slice(0, 5), cierre: s.cierra.slice(0, 5) }; });
@@ -204,7 +217,8 @@ function Tarjeta(props: { s: SolicitudNegocio; repetido: any | null; abre: boole
             {s.estado === 'pendiente' && !rechazando && <button type="button" style={btn('green')} disabled={ocupado} onClick={function () { void resolver('aprobada'); }}><Check size={18} aria-hidden="true" />Aprobar</button>}
             {s.estado === 'pendiente' && <button type="button" style={btn('danger')} disabled={ocupado} onClick={function () { if (rechazando) void resolver('rechazada'); else setRechazando(true); }}>{rechazando ? 'Rechazar y guardar' : 'Rechazar'}</button>}
             {rechazando && <button type="button" style={btn('ghost')} onClick={function () { setRechazando(false); setError(''); }}>Cancelar</button>}
-            {s.estado === 'aprobada' && !s.merchant_id && <button type="button" style={btn('primary')} disabled={ocupado} onClick={function () { void crearFicha(); }}><Store size={18} aria-hidden="true" />{ocupado ? 'Preparando…' : 'Crear su ficha'}</button>}
+            {s.estado === 'aprobada' && !s.merchant_id && props.repetido && <button type="button" style={btn('primary')} disabled={ocupado} onClick={function () { void usarFicha(props.repetido.id); }}><Check size={18} aria-hidden="true" />Es {props.repetido.name}: usar su ficha</button>}
+            {s.estado === 'aprobada' && !s.merchant_id && <button type="button" style={btn(props.repetido ? 'ghost' : 'primary')} disabled={ocupado} onClick={function () { void crearFicha(); }}><Store size={18} aria-hidden="true" />{ocupado ? 'Preparando…' : props.repetido ? 'Es otro: crear su ficha' : 'Crear su ficha'}</button>}
             {s.estado === 'aprobada' && s.merchant_id && !props.abre && <button type="button" style={btn('primary')} disabled={ocupado} onClick={function () { void abrirEnLaApp(); }}><Store size={18} aria-hidden="true" />Ya tiene menú: abrir en la app</button>}
             {!rechazando && <a href={enlaceWhatsApp('52' + s.telefono, mensaje)} target="_blank" rel="noreferrer" style={{ ...btn('ghost'), textDecoration: 'none' }}><MessageCircle size={18} aria-hidden="true" />{s.estado === 'pendiente' ? 'Preguntarle' : 'Avisarle'}</a>}
           </div>

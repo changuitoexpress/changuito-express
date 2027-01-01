@@ -8,6 +8,7 @@ import { supabase, ThemeToggle } from "./App";
 import type { AppSession, Theme } from "./App";
 import { Aviso, Cabecera, Mundo } from "./components/Mundo";
 import { Changuito } from "./components/Changuito";
+import { alVolver, unPasoAtras } from "./atras";
 import { clearFormDraft, readFormDraft, writeFormDraft } from "./formDrafts";
 import { enlaceWhatsApp } from "./enlaceWhatsApp";
 import { buscarLugares, ordenarLugares, puntoEnZona, zonaBonita, type Lugar } from "./fraccionamientos";
@@ -19,7 +20,7 @@ const BORRADOR = "registro-negocio";
 const CUBETA = "solicitudes-negocio";
 const GIROS = [
   "Desayunos y Comidas", "Tacos", "Tortas", "Cemitas", "Memelas y antojitos", "Hamburguesas", "Pizzas", "Pollos y alitas", "Pescados y Mariscos",
-  "Pozole", "Barbacoa, birria o carnitas", "Comida Asiática", "Comida saludable", "Cafetería", "Panadería y pasteles", "Postres y helados",
+  "Pozole", "Barbacoa", "Birria", "Carnitas", "Elotes y esquites", "Crepas y waffles", "Comida Asiática", "Comida saludable", "Cafetería", "Panadería y pasteles", "Postres y helados",
   "Bebidas", "Abarrotes", "Frutas y Verduras", "Carnicería o pollería", "Farmacia", "Papelería", "Mascotas", "Lavandería", "Otro",
 ];
 const TIEMPOS = ["10-20 min", "20-30 min", "30-45 min", "45-60 min", "Sobre pedido"];
@@ -144,7 +145,7 @@ export default function RegistroNegocio(props: { session: AppSession; theme: The
   const cobertura = props.vista === "cobertura";
   return (
     <Mundo mundo="casas">
-      <Cabecera mundo="casas" pieza={cobertura ? "maqueta" : "restaurante"} onVolver={props.onVolver}
+      <Cabecera mundo="casas" pieza={cobertura ? "maqueta" : "restaurante"} onVolver={function () { if (!unPasoAtras()) props.onVolver(); }}
         titulo={cobertura ? "¿Llegamos contigo?" : "Sube tu negocio"}
         texto={cobertura ? "Busca tu fraccionamiento y mira cuánto cuesta el envío." : "Para negocios que están en nuestra zona de reparto."}
         tema={<ThemeToggle theme={props.theme} onToggle={props.onThemeToggle} />} />
@@ -179,6 +180,14 @@ function Formulario(props: { session: AppSession; onVolver: () => void }) {
     setError(""); setCaido(false); setPaso(n);
     requestAnimationFrame(function () { inicio.current?.scrollIntoView({ block: "start" }); });
   }
+  useEffect(function () {
+    // «Volver» regresa un paso, para no perder las fotos ya elegidas.
+    return alVolver(function () {
+      if (listo || paso === 0) return false;
+      if (!enviando) irA(paso - 1);
+      return true;
+    });
+  }, [paso, listo, enviando]);
   function seguir() {
     const falta = faltaEn(paso, d, fotos);
     if (falta) { setError(falta); return; }
@@ -234,7 +243,8 @@ function Formulario(props: { session: AppSession; onVolver: () => void }) {
   }
 
   const porWhatsApp = enlaceWhatsApp(PHONE_NEGOCIOS, "Hola, Changuito. Vengo de la app Changuito Express y quiero subir mi negocio.\n\nNegocio: " + d.nombre + "\nQué es: " + giro + "\nQué vendo: " + d.descripcion +
-    "\nDónde estoy: " + d.direccion + (d.lugar ? ", " + d.lugar.nombre + " (" + zonaBonita(d.lugar.zona) + ")" : "") + "\nHorario: " + horario.replace("\n", ". ") + "\nResponsable: " + d.responsable + "\nWhatsApp: " + soloTelefono(d.telefono));
+    "\nDónde estoy: " + d.direccion + (d.lugar ? ", " + d.lugar.nombre + " (" + zonaBonita(d.lugar.zona) + ")" : "") + "\nHorario: " + horario.replace("\n", ". ") + "\nResponsable: " + d.responsable + "\nWhatsApp: " + soloTelefono(d.telefono) +
+    (d.productos.trim() ? "\n\nProductos y precios:\n" + d.productos.trim().slice(0, 900) + (d.productos.trim().length > 900 ? "…" : "") : "") + (nFotos ? "\n\nAhorita mando las fotos por aquí." : ""));
 
   if (listo) {
     return (

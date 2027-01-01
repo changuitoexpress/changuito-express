@@ -19,6 +19,8 @@ export interface Borrador {
   /** Un turno por día (0 = domingo), igual que en la página web. */
   semana: TurnoSemanal[];
   semanaTocada?: boolean;
+  /** Cómo sale hoy en la app si no tiene horario. */
+  abierto?: boolean;
   address?: string;
   cashback_pct: string;
   fotos: string[];
@@ -53,8 +55,20 @@ export function columnasHorario(semana: TurnoSemanal[]) {
   return { horario_semanal: orden.length > 0 ? orden : null, horario_apertura: apertura || null, horario_cierre: cierre || null };
 }
 
-function EditorHorario(props: { semana: TurnoSemanal[]; onCambio: (s: TurnoSemanal[]) => void }) {
+const estiloNota: React.CSSProperties = { margin: '6px 0 0', fontSize: '14px', lineHeight: 1.4, color: 'var(--text-secondary)' };
+
+function EditorHorario(props: { semana: TurnoSemanal[]; tocada: boolean; abierto: boolean; onCambio: (s: TurnoSemanal[]) => void }) {
   const primero = props.semana[0];
+  // Sin horario guardado manda el botón Abierto/Cerrado: decirlo, en vez de pintar siete «Cerrado».
+  if (props.semana.length === 0 && !props.tocada) {
+    return (
+      <fieldset style={{ minWidth: 0, margin: '0 0 16px', padding: 0, border: 0 }}>
+        <legend style={{ padding: 0, fontSize: '15px', fontWeight: 750, color: 'var(--text-primary)', marginBottom: '6px' }}>Horario de cada día</legend>
+        <p style={{ ...estiloNota, margin: '0 0 10px', fontSize: '15px' }}>{props.abierto ? 'No tiene horario: sale abierto a todas horas, todos los días.' : 'No tiene horario: sale cerrado hasta que lo abras con su botón.'}</p>
+        <button type="button" style={btn('ghost')} onClick={function () { props.onCambio(SEMANA.map(function (dia) { return { dia, apertura: '09:00', cierre: '21:00' }; })); }}>Ponerle horario</button>
+      </fieldset>
+    );
+  }
   function poner(dia: number, cambio: Partial<TurnoSemanal> | null) {
     const resto = props.semana.filter(function (t) { return t.dia !== dia; });
     if (!cambio) { props.onCambio(resto); return; }
@@ -80,7 +94,9 @@ function EditorHorario(props: { semana: TurnoSemanal[]; onCambio: (s: TurnoSeman
           </div>
         );
       })}
-      <p style={{ margin: '6px 0 0', fontSize: '14px', lineHeight: 1.4, color: 'var(--text-secondary)' }}>El negocio sale abierto en la app esos días y a esas horas.</p>
+      {props.semana.length > 0
+        ? <p style={estiloNota}>El negocio sale abierto en la app esos días y a esas horas.</p>
+        : <p role="status" style={{ ...estiloNota, padding: '11px 13px', borderRadius: '14px', background: 'var(--color-red-dim)', color: 'var(--text-primary)', fontSize: '15px', fontWeight: 700 }}>Sin días marcados, el negocio queda cerrado. Su horario se borra: para abrirlo otra vez, márcale días aquí.</p>}
     </fieldset>
   );
 }
@@ -106,7 +122,7 @@ export default function AdminNegocios(props: { merchants: any[]; onCambio: () =>
     setEditando({
       id: m.id, name: m.name ?? '', seccion: sec, cocina: sec === 'restaurantes' ? (m.category ?? '') : '',
       description: m.description ?? '', phone_number: m.phone_number ?? '', delivery_time: m.delivery_time ?? '',
-      semana: semanaDe(m),
+      semana: semanaDe(m), abierto: !!m.is_open,
       cashback_pct: m.cashback_pct == null ? '' : String(m.cashback_pct),
       fotos: m.image_url ? [m.image_url] : [], soportaCashback: 'cashback_pct' in m,
     });
@@ -136,6 +152,8 @@ export default function AdminNegocios(props: { merchants: any[]; onCambio: () =>
     if (editando.semanaTocada) {
       if (editando.semana.some(function (t) { return !t.apertura || !t.cierre || t.apertura === t.cierre; })) { setError('Revisa la hora de cada día abierto.'); return; }
       Object.assign(fila, columnasHorario(editando.semana));
+      // Sin horario manda is_open: si se quitaron todos los días, el negocio se cierra de verdad.
+      if (editando.semana.length === 0) fila.is_open = false;
     }
     if (editando.soportaCashback) {
       const t = editando.cashback_pct.trim();
@@ -218,7 +236,7 @@ export default function AdminNegocios(props: { merchants: any[]; onCambio: () =>
           </div>
           {props.nuevo
             ? <p style={{ fontSize: '15px', lineHeight: 1.45, color: 'var(--text-secondary)', margin: '0 0 16px' }}>Se guarda cerrado. Sube su menú en Productos y luego ábrelo desde su solicitud, con el horario que mandó.</p>
-            : <EditorHorario semana={editando.semana} onCambio={function (semana) { setEditando({ ...editando, semana, semanaTocada: true }); }} />}
+            : <EditorHorario semana={editando.semana} tocada={!!editando.semanaTocada} abierto={!!editando.abierto} onCambio={function (semana) { setEditando({ ...editando, semana, semanaTocada: true }); }} />}
           {editando.soportaCashback ? (
             <Campo etiqueta="Cashback a clientes (%)" ayuda="Vacío = regla anterior (5% en Cubiertos, Atómica y Trípoli; 0% en los demás). Se acredita al marcar el pedido como entregado.">
               <input inputMode="decimal" value={editando.cashback_pct} onChange={function (e) { setEditando({ ...editando, cashback_pct: e.target.value }); }} style={inputStyle} />

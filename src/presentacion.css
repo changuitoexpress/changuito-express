@@ -214,6 +214,7 @@ body:has(.ce-hoja, .mu-hoja, [aria-modal="true"]) .ce-instalar { display: none; 
 /* ── ChanguiBot: flota sobre la barra y sube si aparece el carrito ── */
 .ce-bot { position: fixed; z-index: 93; right: max(12px, calc(50vw - 228px)); bottom: calc(92px + env(safe-area-inset-bottom, 0px)); width: 60px; height: 60px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 34% 24%, #FFE58A, #F6C62F 62%); box-shadow: 0 0 0 3px #fff, 0 8px 20px rgba(10,20,14,.32); }
 [data-theme="dark"] .ce-bot { box-shadow: 0 0 0 3px #111B2F, 0 8px 20px rgba(0,0,0,.5); }
+.ce-bot > span[role] { position: absolute; top: 50%; right: calc(100% + 12px); padding: 9px 14px; transform: translateY(-50%); border-radius: 99px; background: var(--bg-card); color: var(--text-primary); font-size: 15px; font-weight: 750; white-space: nowrap; box-shadow: 0 6px 18px rgba(10,20,14,.28); }
 body:has(.ce-carrito) .ce-bot, body:has(.ce-instalar) .ce-bot { bottom: calc(174px + env(safe-area-inset-bottom, 0px)); }
 body:has(.ce-carrito):has(.ce-instalar) .ce-bot { bottom: calc(244px + env(safe-area-inset-bottom, 0px)); }
 body:has(.ce-hoja, .mu-hoja, [aria-modal="true"]) .ce-bot { display: none; }
