@@ -60,12 +60,12 @@ Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
 ## En borrador, sin publicar
 
 ### Correcciones de la auditoría del PR #10 (Claude Code, 1 ene 2027, rama `claude/keen-gates-xg6fpt`)
-Un auditor aparte revisó el PR #10 ya publicado: 7 de 10. Esto corrige lo que encontró.
-- **Grave, está en vivo hasta que se publique esto:** en God Mode, quitarle los 7 días a un negocio lo dejaba abierto siempre. Ahora queda cerrado y la pantalla lo avisa. Mientras tanto, no quitar todos los días.
+Un auditor aparte revisó el PR #10 ya publicado: 7 de 10, con 11 fallas. En la segunda revisión, también 7: encontró 7 fallas en las correcciones. Todas están corregidas aquí.
+- **Grave, está en vivo hasta que se publique esto:** en God Mode, quitarle los 7 días a un negocio lo dejaba abierto siempre. Ahora queda cerrado y la pantalla lo avisa; al volver a marcar días se abre de verdad, también para el cobro en línea. Mientras tanto, no quitar todos los días.
 - **Negocios sin horario:** el editor ya dice «sale abierto a todas horas» en vez de siete «Cerrado», y «Ponerle horario» llena toda la semana.
 - **Ningún negocio queda escondido:** cada giro del registro tiene su sección. Secciones nuevas en Restaurantes: Saludable, Panadería y Pasteles, Postres y Helados, Bebidas y «Más opciones». En Mandaditos, «Más negocios». Solo se ven cuando tienen negocios.
-- **Registro:** el botón Atrás regresa un paso y conserva las fotos (`src/atras.ts`); ya no se pierden fotos al elegir más; el WhatsApp de respaldo lleva productos y precios.
-- **Solicitudes:** si el negocio ya tiene ficha, se puede usar esa en vez de crear otra. El panel trae hasta 500 solicitudes y deja las rechazadas al final.
+- **Registro:** el botón Atrás regresa un paso y conserva las fotos (`src/atras.ts`); ya no se pierden fotos al elegir más; el WhatsApp de respaldo lleva productos y precios; si la señal se cuelga, avisa a los 45 segundos.
+- **Solicitudes:** si el negocio ya tiene ficha, se puede usar esa en vez de crear otra (pide confirmación). Las reglas están en `src/fichaNegocio.js`, con pruebas. El panel trae hasta 500 solicitudes y deja las rechazadas al final.
 - **ChanguiBot:** dice «Abriendo…» mientras descarga.
 - **Supabase, por aplicar:** volver a correr `supabase_solicitudes_negocio.sql`. Agrega un tope de 40 fotos por persona al día y rechaza días o fotos vacías. No borra nada. La app funciona igual si todavía no se aplica.
 - **Por decidir:** Lavandería Express y PetShop Lomas no salen en ninguna sección, solo en el buscador. Ya era así; no se movieron.

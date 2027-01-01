@@ -42,6 +42,13 @@ type TipoFoto = "menu" | "logo" | "lugar";
 type Fotos = Record<TipoFoto, Foto[]>;
 interface Mia { id: string; nombre: string; estado: string; nota_admin: string | null; created_at: string }
 
+// Con la señal colgada una subida nunca contesta: a los 45 segundos se avisa y se ofrece WhatsApp.
+function conLimite<T>(tarea: PromiseLike<T>): Promise<T> {
+  let reloj: ReturnType<typeof setTimeout>;
+  const limite = new Promise<never>(function (_, mal) { reloj = setTimeout(function () { mal(new Error("sin respuesta")); }, 45000); });
+  return Promise.race([tarea, limite]).finally(function () { clearTimeout(reloj); });
+}
+
 function soloTelefono(t: string): string {
   const n = t.replace(/\D/g, "");
   return n.length === 12 && n.startsWith("52") ? n.slice(2) : n;
@@ -161,7 +168,7 @@ function Formulario(props: { session: AppSession; onVolver: () => void }) {
   const [paso, setPaso] = useState(0);
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState("");
-  const [caido, setCaido] = useState(false);
+  const [caido, setCaido] = useState<"" | "internet" | "tope">("");
   const [listo, setListo] = useState(false);
   const [gps, setGps] = useState<"" | "buscando" | "sin permiso">("");
   const [mias, setMias] = useState<Mia[]>([]);
@@ -177,7 +184,7 @@ function Formulario(props: { session: AppSession; onVolver: () => void }) {
 
   function pon(cambio: Partial<Datos>) { setError(""); setD(function (a) { return { ...a, ...cambio }; }); }
   function irA(n: number) {
-    setError(""); setCaido(false); setPaso(n);
+    setError(""); setCaido(""); setPaso(n);
     requestAnimationFrame(function () { inicio.current?.scrollIntoView({ block: "start" }); });
   }
   useEffect(function () {
@@ -209,7 +216,7 @@ function Formulario(props: { session: AppSession; onVolver: () => void }) {
 
   async function enviar() {
     for (let i = 0; i < 3; i++) { const falta = faltaEn(i, d, fotos); if (falta) { irA(i); setError(falta); return; } }
-    setError(""); setCaido(false);
+    setError(""); setCaido("");
     try {
       // Cada foto se sube una sola vez: si algo falla, al reintentar siguen las que faltan.
       let n = 0;
@@ -220,7 +227,7 @@ function Formulario(props: { session: AppSession; onVolver: () => void }) {
           if (!foto.ruta) {
             setEnviando("Subiendo foto " + n + " de " + nFotos + "…");
             const ruta = carpeta.current + "/" + tipo + "-" + Date.now().toString(36) + n + ".jpg";
-            const { error: e } = await supabase.storage.from(CUBETA).upload(ruta, foto.blob, { contentType: "image/jpeg", upsert: false });
+            const { error: e } = await conLimite(supabase.storage.from(CUBETA).upload(ruta, foto.blob, { contentType: "image/jpeg", upsert: false }));
             if (e) throw e;
             foto.ruta = ruta;
           }
@@ -228,23 +235,25 @@ function Formulario(props: { session: AppSession; onVolver: () => void }) {
         }
       }
       setEnviando("Enviando…");
-      const { data, error: e } = await supabase.rpc("enviar_solicitud_negocio", { p: {
+      const { data, error: e } = await conLimite(supabase.rpc("enviar_solicitud_negocio", { p: {
         nombre: d.nombre, giro, descripcion: d.descripcion, responsable: d.responsable, telefono: soloTelefono(d.telefono), redes: d.redes,
         tipo_local: d.tipo_local, fraccionamiento_id: d.lugar?.id, direccion: d.direccion, referencias: d.referencias, lat: d.lat, lng: d.lng, confirma_zona: d.confirma,
         dias: d.dias, abre: d.abre, cierra: d.cierra, preparacion: d.preparacion, productos: d.productos, fotos: rutas,
-      } });
+      } }));
       if (e) throw e;
       if (!data?.ok) { setError(data?.error ?? "No pudimos recibir la solicitud."); return; }
       clearFormDraft(uid, BORRADOR);
       setListo(true);
       requestAnimationFrame(function () { inicio.current?.scrollIntoView({ block: "start" }); });
-    } catch { setCaido(true); }
+    } catch (e) { setCaido(/row-level security/i.test((e as Error)?.message ?? "") ? "tope" : "internet"); }
     finally { setEnviando(""); }
   }
 
+  // Por letras completas: cortar un emoji a la mitad rompe el enlace.
+  const menu = Array.from(d.productos.trim());
   const porWhatsApp = enlaceWhatsApp(PHONE_NEGOCIOS, "Hola, Changuito. Vengo de la app Changuito Express y quiero subir mi negocio.\n\nNegocio: " + d.nombre + "\nQué es: " + giro + "\nQué vendo: " + d.descripcion +
     "\nDónde estoy: " + d.direccion + (d.lugar ? ", " + d.lugar.nombre + " (" + zonaBonita(d.lugar.zona) + ")" : "") + "\nHorario: " + horario.replace("\n", ". ") + "\nResponsable: " + d.responsable + "\nWhatsApp: " + soloTelefono(d.telefono) +
-    (d.productos.trim() ? "\n\nProductos y precios:\n" + d.productos.trim().slice(0, 900) + (d.productos.trim().length > 900 ? "…" : "") : "") + (nFotos ? "\n\nAhorita mando las fotos por aquí." : ""));
+    (menu.length ? "\n\nProductos y precios:\n" + menu.slice(0, 900).join("") + (menu.length > 900 ? "…" : "") : "") + (nFotos ? "\n\nAhorita mando las fotos por aquí." : ""));
 
   if (listo) {
     return (
@@ -376,7 +385,7 @@ function Formulario(props: { session: AppSession; onVolver: () => void }) {
 
       {error && <Aviso>{error}</Aviso>}
       {caido && (
-        <div className="rg-aviso" role="alert" style={{ marginTop: "14px" }}>No pudimos enviar la solicitud. Tus datos siguen aquí: revisa tu internet y vuelve a intentar, o mándalos por WhatsApp.
+        <div className="rg-aviso" role="alert" style={{ marginTop: "14px" }}>{caido === "tope" ? "Hoy ya subiste muchas fotos. Manda tu solicitud por WhatsApp o intenta mañana." : "No pudimos enviar la solicitud. Tus datos siguen aquí: revisa tu internet y vuelve a intentar, o mándalos por WhatsApp."}
           <a className="mu-boton wa ce-press" target="_blank" rel="noreferrer" href={porWhatsApp}><MessageCircle size={18} aria-hidden="true" />Mandar por WhatsApp</a>
         </div>
       )}

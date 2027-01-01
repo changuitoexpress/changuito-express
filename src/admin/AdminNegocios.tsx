@@ -4,6 +4,7 @@ import { Plus } from 'lucide-react';
 import { supabase } from '../App';
 import { Icono } from '../components/Icono';
 import type { TurnoSemanal } from '../horarioNegocio';
+import { columnasHorario } from '../fichaNegocio.js';
 import { Aviso, Campo, Modal, PhotoPicker, btn, cardStyle, inputStyle } from './adminKit';
 
 type Seccion = 'restaurantes' | 'mandaditos' | 'tiendita';
@@ -45,16 +46,6 @@ function semanaDe(m: any): TurnoSemanal[] {
   const a = hhmm(m.horario_apertura); const c = hhmm(m.horario_cierre);
   return a && c ? SEMANA.map(function (dia) { return { dia, apertura: a, cierre: c }; }) : [];
 }
-/** Lo que se guarda: los turnos en orden y, como hora general, la que más se repite. */
-export function columnasHorario(semana: TurnoSemanal[]) {
-  const orden = semana.slice().sort(function (a, b) { return a.dia - b.dia; });
-  const veces = new Map<string, number>();
-  orden.forEach(function (t) { const k = t.apertura + '|' + t.cierre; veces.set(k, (veces.get(k) ?? 0) + 1); });
-  const [general] = [...veces].sort(function (a, b) { return b[1] - a[1]; })[0] ?? [''];
-  const [apertura, cierre] = general.split('|');
-  return { horario_semanal: orden.length > 0 ? orden : null, horario_apertura: apertura || null, horario_cierre: cierre || null };
-}
-
 const estiloNota: React.CSSProperties = { margin: '6px 0 0', fontSize: '14px', lineHeight: 1.4, color: 'var(--text-secondary)' };
 
 function EditorHorario(props: { semana: TurnoSemanal[]; tocada: boolean; abierto: boolean; onCambio: (s: TurnoSemanal[]) => void }) {
@@ -152,8 +143,6 @@ export default function AdminNegocios(props: { merchants: any[]; onCambio: () =>
     if (editando.semanaTocada) {
       if (editando.semana.some(function (t) { return !t.apertura || !t.cierre || t.apertura === t.cierre; })) { setError('Revisa la hora de cada día abierto.'); return; }
       Object.assign(fila, columnasHorario(editando.semana));
-      // Sin horario manda is_open: si se quitaron todos los días, el negocio se cierra de verdad.
-      if (editando.semana.length === 0) fila.is_open = false;
     }
     if (editando.soportaCashback) {
       const t = editando.cashback_pct.trim();
@@ -167,7 +156,7 @@ export default function AdminNegocios(props: { merchants: any[]; onCambio: () =>
     setGuardando(true); setError('');
     const resp = editando.id
       ? await supabase.from('merchants').update(fila).eq('id', editando.id).select('id')
-      : await supabase.from('merchants').insert({ ...fila, is_open: false, rating: 4.5 }).select('id');
+      : await supabase.from('merchants').insert({ is_open: false, rating: 4.5, ...fila }).select('id');
     setGuardando(false);
     if (resp.error || !resp.data?.length) { setError('No se guardó: ' + (resp.error?.message ?? 'sin permisos.')); return; }
     if (!editando.id && props.nuevo) props.onNuevoListo?.(resp.data[0].id);
