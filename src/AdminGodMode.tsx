@@ -261,6 +261,7 @@ export default function AdminGodMode(props: AdminProps) {
   // Negocios que piden entrar a la app (supabase_solicitudes_negocio.sql).
   const solNegocio = useSolicitudesNegocio();
   const [fichaNueva, setFichaNueva] = useState<{ solicitud: string; datos: Partial<Borrador> } | null>(null);
+  const [porUnir, setPorUnir] = useState<{ solicitud: string; ficha: string } | null>(null);
 
   const fetchSolicitudes = useCallback(async function() {
     const { data } = await supabase
@@ -751,7 +752,7 @@ export default function AdminGodMode(props: AdminProps) {
         {/* ── TAB NEGOCIOS ── */}
         {tab === 'negocios' && (
           <div>
-            <AdminSolicitudes solicitudes={solNegocio.lista} merchants={merchants} onCambio={function(){ solNegocio.recargar(); fetchMerchants(); }}
+            <AdminSolicitudes solicitudes={solNegocio.lista} merchants={merchants} porUnir={porUnir} onCambio={function(){ setError(''); setPorUnir(null); solNegocio.recargar(); fetchMerchants(); }}
               onCrearFicha={function(s, datos){ setFichaNueva({ solicitud: s.id, datos }); }} />
             {syncMsg && <div role="status" style={{ marginBottom:'14px' }}><TodoAlDia texto={syncMsg} /></div>}
             <div style={{ ...cuadricula, marginBottom:'16px' }}>
@@ -770,7 +771,8 @@ export default function AdminGodMode(props: AdminProps) {
               onNuevoListo={async function(id){
                 const de = fichaNueva; setFichaNueva(null);
                 if (!id || !de) return;
-                await supabase.rpc('resolver_solicitud_negocio', { p_id: de.solicitud, p_decision: 'aprobada', p_merchant: id });
+                const r = await supabase.rpc('resolver_solicitud_negocio', { p_id: de.solicitud, p_decision: 'aprobada', p_merchant: id });
+                if (r.error || !r.data?.ok) { setPorUnir({ solicitud: de.solicitud, ficha: id }); setError('La ficha sí se guardó, pero no quedó unida a su solicitud. No crees otra: en la solicitud toca «usar su ficha».'); }
                 solNegocio.recargar();
               }}
             />

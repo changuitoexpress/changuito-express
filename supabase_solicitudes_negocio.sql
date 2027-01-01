@@ -1,10 +1,21 @@
 -- Solicitudes de negocios que quieren entrar a Changuito Express.
--- Solo agrega cosas nuevas (una tabla, tres funciones y una carpeta privada de fotos);
+-- Solo agrega cosas nuevas (una tabla, cuatro funciones y una carpeta privada de fotos);
 -- no cambia ninguna tabla que ya exista. Se puede ejecutar más de una vez.
 --
 -- El negocio llena el formulario dentro de la app. La base vuelve a revisar todo
 -- (zona de reparto, teléfono, horario) y guarda la solicitud como pendiente.
 -- Solo el administrador puede aprobarla o rechazarla desde el panel.
+
+-- El tope de fotos necesita contar archivos. Si la base no lo permite, todo se detiene aquí
+-- y no cambia nada.
+DO $$
+BEGIN
+  IF NOT has_table_privilege(current_user, 'storage.objects', 'SELECT')
+     OR NOT (SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname = current_user) THEN
+    RAISE EXCEPTION 'Este usuario de la base no puede contar las fotos guardadas. No se cambió nada.';
+  END IF;
+END;
+$$;
 
 CREATE TABLE IF NOT EXISTS public.solicitudes_negocio (
   id                 uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -111,7 +122,7 @@ BEGIN
     v_abre := (p->>'abre')::time; v_cierra := (p->>'cierra')::time;
     v_lat := (p->>'lat')::double precision; v_lng := (p->>'lng')::double precision;
   EXCEPTION WHEN others THEN RETURN json_build_object('error','Revisa los días y el horario.'); END;
-  IF cardinality(v_dias) = 0 OR v_dias[1] < 0 OR v_dias[cardinality(v_dias)] > 6 THEN RETURN json_build_object('error','Elige los días que abres.'); END IF;
+  IF cardinality(v_dias) = 0 OR array_position(v_dias, NULL) IS NOT NULL OR v_dias[1] < 0 OR v_dias[cardinality(v_dias)] > 6 THEN RETURN json_build_object('error','Elige los días que abres.'); END IF;
   IF v_abre IS NULL OR v_cierra IS NULL OR v_abre = v_cierra THEN RETURN json_build_object('error','Revisa la hora en que abres y cierras.'); END IF;
   IF v_lat IS NULL OR v_lng IS NULL OR abs(v_lat) > 90 OR abs(v_lng) > 180 THEN v_lat := NULL; v_lng := NULL; END IF;
 
@@ -121,7 +132,8 @@ BEGIN
     IF jsonb_typeof(v_fotos->t) IS DISTINCT FROM 'array' THEN v_fotos := v_fotos || jsonb_build_object(t, '[]'::jsonb); END IF;
     FOR v_ruta IN SELECT jsonb_array_elements_text(v_fotos->t) LOOP
       v_n := v_n + 1;
-      IF v_ruta NOT LIKE v_uid::text || '/%' OR length(v_ruta) > 200 THEN RETURN json_build_object('error','No pudimos ligar una foto. Quítala y vuelve a subirla.'); END IF;
+      IF v_ruta IS NULL OR v_ruta NOT LIKE v_uid::text || '/%' OR length(v_ruta) > 200
+         OR NOT EXISTS (SELECT 1 FROM storage.objects o WHERE o.bucket_id = 'solicitudes-negocio' AND o.name = v_ruta) THEN RETURN json_build_object('error','No pudimos ligar una foto. Quítala y vuelve a subirla.'); END IF;
     END LOOP;
   END LOOP;
   IF v_n > 10 THEN RETURN json_build_object('error','Son demasiadas fotos: el máximo es 10.'); END IF;
@@ -171,10 +183,21 @@ INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 VALUES ('solicitudes-negocio', 'solicitudes-negocio', false, 5242880, ARRAY['image/jpeg','image/png','image/webp'])
 ON CONFLICT (id) DO NOTHING;
 
+-- Tope: 40 fotos por persona al día (una solicitud lleva 10 como máximo).
+CREATE OR REPLACE FUNCTION public.cabe_otra_foto_solicitud()
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public
+AS $$
+  SELECT count(*) < 40 FROM storage.objects o
+   WHERE o.bucket_id = 'solicitudes-negocio' AND o.name LIKE auth.uid()::text || '/%' AND o.created_at > now() - interval '1 day'
+$$;
+REVOKE ALL ON FUNCTION public.cabe_otra_foto_solicitud() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.cabe_otra_foto_solicitud() TO authenticated;
+
 DROP POLICY IF EXISTS solicitudes_negocio_fotos_subir ON storage.objects;
 CREATE POLICY solicitudes_negocio_fotos_subir ON storage.objects
   FOR INSERT TO authenticated
-  WITH CHECK (bucket_id = 'solicitudes-negocio' AND (storage.foldername(name))[1] = (SELECT auth.uid())::text);
+  WITH CHECK (bucket_id = 'solicitudes-negocio' AND (storage.foldername(name))[1] = (SELECT auth.uid())::text AND public.cabe_otra_foto_solicitud());
 DROP POLICY IF EXISTS solicitudes_negocio_fotos_ver ON storage.objects;
 CREATE POLICY solicitudes_negocio_fotos_ver ON storage.objects
   FOR SELECT TO authenticated

@@ -1,6 +1,6 @@
 # Estado de Changuito Express
 
-Última actualización: 1 ene 2027, por Claude Duet (publica el PR #10).
+Última actualización: 1 ene 2027, por Claude Code (correcciones de la auditoría del PR #10, en borrador).
 
 ## Publicado en `main` (producción en Vercel)
 
@@ -59,6 +59,17 @@ Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
 
 ## En borrador, sin publicar
 
+### Correcciones de la auditoría del PR #10 (Claude Code, 1 ene 2027, rama `claude/keen-gates-xg6fpt`)
+Un auditor aparte revisó el PR #10 ya publicado: 7 de 10, con 11 fallas. En la segunda revisión, también 7: encontró 7 fallas en las correcciones. Todas están corregidas aquí. Tercera y última: 9 de 10. Queda una falla menor sin corregir: si una ficha que vino de una solicitud se abre con el botón «Cerrado» de la lista, queda abierta a todas horas, sin el horario que mandó el negocio. Hay que abrirla desde su solicitud; si ya pasó, en Editar, «Ponerle horario».
+- **Grave, está en vivo hasta que se publique esto:** en God Mode, quitarle los 7 días a un negocio lo dejaba abierto siempre. Ahora queda cerrado y la pantalla lo avisa; al volver a marcar días se abre de verdad, también para el cobro en línea. Mientras tanto, no quitar todos los días.
+- **Negocios sin horario:** el editor ya dice «sale abierto a todas horas» en vez de siete «Cerrado», y «Ponerle horario» llena toda la semana.
+- **Ningún negocio queda escondido:** cada giro del registro tiene su sección. Secciones nuevas en Restaurantes: Saludable, Panadería y Pasteles, Postres y Helados, Bebidas y «Más opciones». En Mandaditos, «Más negocios». Solo se ven cuando tienen negocios.
+- **Registro:** el botón Atrás regresa un paso y conserva las fotos (`src/atras.ts`); ya no se pierden fotos al elegir más; el WhatsApp de respaldo lleva productos y precios; si la señal se cuelga, avisa a los 45 segundos.
+- **Solicitudes:** si el negocio ya tiene ficha, se puede usar esa en vez de crear otra (pide confirmación). Las reglas están en `src/fichaNegocio.js`, con pruebas. El panel trae hasta 500 solicitudes y deja las rechazadas al final.
+- **ChanguiBot:** dice «Abriendo…» mientras descarga.
+- **Supabase, por aplicar:** volver a correr `supabase_solicitudes_negocio.sql`. Agrega un tope de 40 fotos por persona al día y rechaza días o fotos vacías. No borra nada. La app funciona igual si todavía no se aplica.
+- **Por decidir:** Lavandería Express y PetShop Lomas no salen en ninguna sección, solo en el buscador. Ya era así; no se movieron.
+
 ### PR #5: bot de WhatsApp que toma pedidos (rama `whatsapp-bot-pedidos`)
 Montado sobre el CRM de WhatsApp que ya existía (`server/whatsapp`, `api/whatsapp`, `WhatsAppCrm.tsx`, `docs/whatsapp-crm.md`; Cloud API directa de Meta).
 - `bot.js`: etapas armando, direccion, pago, confirmar, en_curso, humano. Usa catálogo y precios reales. Solo crea el pedido cuando el cliente confirma. Se calla si alguien del equipo atiende o el cliente pide una persona.
@@ -71,6 +82,7 @@ Montado sobre el CRM de WhatsApp que ya existía (`server/whatsapp`, `api/whatsa
 - Ya está actualizado sobre el `main` actual (`5dfd07d`, con #4, #9 y #8) y GitHub lo marca sin conflictos. También guarda los productos del pedido en `items_detalle`, igual que el checkout de la app. Revisado el 31 dic 2026.
 
 ## Qué sigue, en orden (1 ene 2027)
+0. Publicar las correcciones de la auditoría del PR #10, con el sí de Gallo.
 1. Gallo prueba en su celular: la barra nueva, un pedido de prueba, un registro de negocio y el ChanguiBot, escrito y dictado.
 2. PR #14 (pedido completo, avisos de pedido nuevo y pago en línea escondido): en borrador, espera la prueba y el sí de Gallo. Incluye su propio SQL.
 3. PR #5, bot de WhatsApp: espera que Gallo escoja proveedor. Publicar y aplicar su SQL necesitan otro sí.

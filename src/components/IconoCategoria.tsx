@@ -11,7 +11,7 @@ const DIBUJOS: [RegExp, string][] = [
   [/barbacoa/, "barbacoa"], [/birria/, "birria"], [/alitas/, "alitas"], [/pollo/, "pollo"], [/sandwich/, "sandwich"], [/cemita/, "cemita"],
   [/cochinita/, "cochinita"], [/carnitas/, "carnitas"], [/memela/, "memela"], [/torta/, "torta"], [/pozol/, "pozole"], [/elote/, "elote"],
   [/fresas/, "fresas"], [/marquesita/, "marquesita"], [/waffle/, "waffle"], [/crepa/, "crepa"], [/cheesesteak/, "cheesesteak"], [/cafeter/, "cafe"],
-  [/saludable/, "ensalada"], [/panader/, "pan"], [/pasteler/, "pastel"], [/helader/, "helado"], [/bebidas/, "bebida"], [/libanesa/, "libanesa"],
+  [/saludable/, "ensalada"], [/panader/, "pan"], [/pasteler/, "pastel"], [/helader|postre/, "helado"], [/bebidas/, "bebida"], [/libanesa/, "libanesa"],
   [/mascota/, "mascotas"], [/conveniencia/, "conveniencia"], [/cosmetico/, "cosmeticos"],
 ];
 

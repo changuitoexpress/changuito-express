@@ -8,7 +8,8 @@ import { TituloPanel, tarjetaPanel } from '../components/Panel';
 import { enlaceWhatsApp } from '../enlaceWhatsApp';
 import { bonito, zonaBonita } from '../fraccionamientos';
 import { Aviso, btn, inputStyle, subirFotos } from './adminKit';
-import { columnasHorario, type Borrador } from './AdminNegocios';
+import { columnasHorario, fichaParecida, saleEnLaApp } from '../fichaNegocio.js';
+import type { Borrador } from './AdminNegocios';
 
 const CUBETA = 'solicitudes-negocio';
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -23,37 +24,30 @@ export interface SolicitudNegocio {
 export function useSolicitudesNegocio() {
   const [lista, setLista] = useState<SolicitudNegocio[]>([]);
   const recargar = useCallback(async function () {
-    const { data } = await supabase.from('solicitudes_negocio').select('*').order('created_at', { ascending: false }).limit(60);
+    // Por estado: primero aprobadas y pendientes, para que las rechazadas nunca las dejen fuera.
+    const { data } = await supabase.from('solicitudes_negocio').select('*').order('estado').order('created_at', { ascending: false }).limit(500);
     if (data) setLista(data as SolicitudNegocio[]);
   }, []);
   useEffect(function () { void recargar(); }, [recargar]);
   return { lista, pendientes: lista.filter(function (s) { return s.estado === 'pendiente'; }), recargar };
 }
 
-// Categoría con la que se guarda en la app cada tipo del formulario.
+// Categoría con la que se guarda en la app cada tipo del formulario. Las de comida deben
+// existir en SECCIONES_REST (Dashboard); lo que no está aquí se propone en Mandaditos.
 const CATEGORIA: Record<string, string> = {
   'Desayunos y Comidas': 'Desayunos y Comidas', 'Tacos': 'Taqueria', 'Tortas': 'Tortas', 'Cemitas': 'Cemitas', 'Memelas y antojitos': 'Memelas', 'Hamburguesas': 'Hamburguesas',
   'Pizzas': 'Pizzeria', 'Pollos y alitas': 'Pollos Preparados', 'Pescados y Mariscos': 'Pescados y Mariscos', 'Pozole': 'Pozoleria', 'Comida Asiática': 'Comida Asiatica', 'Cafetería': 'Cafeteria',
+  'Barbacoa': 'Barbacoa', 'Birria': 'Birria', 'Carnitas': 'Carnitas', 'Barbacoa, birria o carnitas': 'Barbacoa', 'Crepas y waffles': 'Crepas', 'Elotes y esquites': 'Elotes y Esquites',
+  'Comida saludable': 'Saludable', 'Panadería y pasteles': 'Panaderia y Pasteles', 'Postres y helados': 'Postres y Helados', 'Bebidas': 'Bebidas',
 };
 
-function llano(t: string): string { return t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, ''); }
-
-function parecido(s: SolicitudNegocio, merchants: any[]): any | null {
-  const n = llano(s.nombre);
-  return merchants.find(function (m) {
-    const tel = String(m.phone_number ?? '').replace(/\D/g, '').slice(-10);
-    const otro = llano(m.name ?? '');
-    return m.id !== s.merchant_id && ((tel.length === 10 && tel === s.telefono) || (n.length > 3 && otro.length > 3 && (otro.includes(n) || n.includes(otro))));
-  }) ?? null;
-}
-
-/** ¿Su ficha ya tiene horario? Mientras no lo tenga, en la app sale cerrada. */
 function yaAbre(s: SolicitudNegocio, merchants: any[]): boolean {
-  const m = merchants.find(function (x) { return x.id === s.merchant_id; });
-  return !!m && ((Array.isArray(m.horario_semanal) && m.horario_semanal.length > 0) || !!m.horario_apertura);
+  return saleEnLaApp(merchants.find(function (x) { return x.id === s.merchant_id; }));
 }
 
-export default function AdminSolicitudes(props: { solicitudes: SolicitudNegocio[]; merchants: any[]; onCambio: () => void; onCrearFicha: (s: SolicitudNegocio, datos: Partial<Borrador>) => void }) {
+export default function AdminSolicitudes(props: { solicitudes: SolicitudNegocio[]; merchants: any[];
+  /** Ficha recién guardada que no alcanzó a unirse a su solicitud. */
+  porUnir?: { solicitud: string; ficha: string } | null; onCambio: () => void; onCrearFicha: (s: SolicitudNegocio, datos: Partial<Borrador>) => void }) {
   const [verResueltas, setVerResueltas] = useState(false);
   const pendientes = props.solicitudes.filter(function (s) { return s.estado === 'pendiente'; });
   const resueltas = props.solicitudes.filter(function (s) { return s.estado !== 'pendiente'; });
@@ -61,7 +55,11 @@ export default function AdminSolicitudes(props: { solicitudes: SolicitudNegocio[
   const porCrear = resueltas.filter(function (s) { return s.estado === 'aprobada' && !yaAbre(s, props.merchants); });
   const cerradas = resueltas.filter(function (s) { return !porCrear.includes(s); });
   if (props.solicitudes.length === 0) return null;
-  const tarjeta = function (s: SolicitudNegocio) { return <Tarjeta key={s.id} s={s} repetido={parecido(s, props.merchants)} abre={yaAbre(s, props.merchants)} onCambio={props.onCambio} onCrearFicha={props.onCrearFicha} />; };
+  const tarjeta = function (s: SolicitudNegocio) {
+    const suya = props.porUnir?.solicitud === s.id ? props.merchants.find(function (m) { return m.id === props.porUnir?.ficha; }) : null;
+    const otra = suya ? { ficha: suya, igual: true } : fichaParecida(s, props.merchants);
+    return <Tarjeta key={s.id} s={s} repetido={otra?.ficha ?? null} igual={!!otra?.igual} abre={yaAbre(s, props.merchants)} onCambio={props.onCambio} onCrearFicha={props.onCrearFicha} />;
+  };
   return (
     <section style={{ marginBottom: '28px' }}>
       <TituloPanel>Negocios que quieren entrar{pendientes.length > 0 ? ' (' + pendientes.length + ')' : ''}</TituloPanel>
@@ -87,9 +85,9 @@ function Comprobacion(props: { bien: boolean | null; children: React.ReactNode }
   );
 }
 
-function Tarjeta(props: { s: SolicitudNegocio; repetido: any | null; abre: boolean; onCambio: () => void; onCrearFicha: (s: SolicitudNegocio, datos: Partial<Borrador>) => void }) {
+function Tarjeta(props: { s: SolicitudNegocio; repetido: any | null; igual: boolean; abre: boolean; onCambio: () => void; onCrearFicha: (s: SolicitudNegocio, datos: Partial<Borrador>) => void }) {
   const s = props.s;
-  const [abierta, setAbierta] = useState(s.estado === 'pendiente' || (s.estado === 'aprobada' && !props.abre));
+  const [abierta, setAbierta] = useState(s.estado === 'pendiente' || (s.estado === 'aprobada' && !s.merchant_id));
   const [fotos, setFotos] = useState<Record<string, string>>({});
   const [motivo, setMotivo] = useState('');
   const [rechazando, setRechazando] = useState(false);
@@ -120,10 +118,20 @@ function Tarjeta(props: { s: SolicitudNegocio; repetido: any | null; abre: boole
     setRechazando(false); props.onCambio();
   }
 
+  // El negocio ya tiene ficha (o se guardó y no alcanzó a unirse): se usa esa en vez de crear otra.
+  async function usarFicha(id: string, nombre: string) {
+    if (!window.confirm('¿«' + nombre + '» es el mismo negocio? La solicitud quedará unida a esa ficha y no se puede deshacer desde aquí.')) return;
+    setOcupado(true); setError('');
+    const { data, error: e } = await supabase.rpc('resolver_solicitud_negocio', { p_id: s.id, p_decision: 'aprobada', p_merchant: id });
+    setOcupado(false);
+    if (e || !data?.ok) { setError(data?.error ?? 'No se guardó. Revisa tu internet y vuelve a intentar.'); return; }
+    props.onCambio();
+  }
+
   async function abrirEnLaApp() {
     setOcupado(true); setError('');
     const semana = s.dias.map(function (dia) { return { dia, apertura: s.abre.slice(0, 5), cierre: s.cierra.slice(0, 5) }; });
-    const { data, error: e } = await supabase.from('merchants').update({ ...columnasHorario(semana), is_open: true }).eq('id', s.merchant_id).select('id');
+    const { data, error: e } = await supabase.from('merchants').update(columnasHorario(semana)).eq('id', s.merchant_id).select('id');
     setOcupado(false);
     if (e || !data?.length) { setError('No se pudo abrir. Revisa tu internet y vuelve a intentar.'); return; }
     props.onCambio();
@@ -152,10 +160,10 @@ function Tarjeta(props: { s: SolicitudNegocio; repetido: any | null; abre: boole
   }
 
   const quien = 'Hola, ' + s.responsable + '. Te escribimos de Changuito Express. ';
-  const mensaje = props.abre ? quien + '¡' + s.nombre + ' ya está en la app! Entra a changuitoexpress.com y revisa que todo esté bien.' : s.estado === 'aprobada' ? quien + 'Aprobamos la solicitud de ' + s.nombre + '. Estamos preparando su página en la app y te avisamos cuando esté lista.'
+  const mensaje = props.abre ? quien + '¡' + s.nombre + ' ya está en la app! Entra a changuitoexpress.com y revisa que todo esté bien.' : s.merchant_id ? quien + 'Sobre la página de ' + s.nombre + ' en la app: ' : s.estado === 'aprobada' ? quien + 'Aprobamos la solicitud de ' + s.nombre + '. Estamos preparando su página en la app y te avisamos cuando esté lista.'
     : s.estado === 'rechazada' ? quien + 'Revisamos la solicitud de ' + s.nombre + ' y por ahora no podemos subirlo a la app.' + (s.nota_admin ? ' Motivo: ' + s.nota_admin : '')
       : quien + 'Recibimos la solicitud de ' + s.nombre + ' y tenemos una duda: ';
-  const estado = s.estado === 'pendiente' ? 'Por revisar' : s.estado === 'aprobada' ? (!s.merchant_id ? 'Aprobada, falta su ficha' : props.abre ? 'Ya está en la app' : 'Aprobada, falta abrirlo') : 'Rechazada';
+  const estado = s.estado === 'pendiente' ? 'Por revisar' : s.estado === 'aprobada' ? (!s.merchant_id ? 'Aprobada, falta su ficha' : props.abre ? 'Ya está en la app' : 'Aprobada, cerrada en la app') : 'Rechazada';
   const renglon = function (t: string, v: React.ReactNode) { return v ? <p style={{ margin: '0 0 10px', fontSize: '16px', lineHeight: 1.45, overflowWrap: 'anywhere', whiteSpace: 'pre-line' }}><strong style={{ display: 'block', fontSize: '14px', color: 'var(--text-secondary)' }}>{t}</strong>{v}</p> : null; };
 
   return (
@@ -204,7 +212,8 @@ function Tarjeta(props: { s: SolicitudNegocio; repetido: any | null; abre: boole
             {s.estado === 'pendiente' && !rechazando && <button type="button" style={btn('green')} disabled={ocupado} onClick={function () { void resolver('aprobada'); }}><Check size={18} aria-hidden="true" />Aprobar</button>}
             {s.estado === 'pendiente' && <button type="button" style={btn('danger')} disabled={ocupado} onClick={function () { if (rechazando) void resolver('rechazada'); else setRechazando(true); }}>{rechazando ? 'Rechazar y guardar' : 'Rechazar'}</button>}
             {rechazando && <button type="button" style={btn('ghost')} onClick={function () { setRechazando(false); setError(''); }}>Cancelar</button>}
-            {s.estado === 'aprobada' && !s.merchant_id && <button type="button" style={btn('primary')} disabled={ocupado} onClick={function () { void crearFicha(); }}><Store size={18} aria-hidden="true" />{ocupado ? 'Preparando…' : 'Crear su ficha'}</button>}
+            {s.estado === 'aprobada' && !s.merchant_id && props.repetido && <button type="button" style={btn(props.igual ? 'primary' : 'ghost')} disabled={ocupado} onClick={function () { void usarFicha(props.repetido.id, props.repetido.name); }}><Check size={18} aria-hidden="true" />Es {props.repetido.name}: usar su ficha</button>}
+            {s.estado === 'aprobada' && !s.merchant_id && <button type="button" style={btn(props.igual ? 'ghost' : 'primary')} disabled={ocupado} onClick={function () { void crearFicha(); }}><Store size={18} aria-hidden="true" />{ocupado ? 'Preparando…' : props.igual ? 'Es otro: crear su ficha' : 'Crear su ficha'}</button>}
             {s.estado === 'aprobada' && s.merchant_id && !props.abre && <button type="button" style={btn('primary')} disabled={ocupado} onClick={function () { void abrirEnLaApp(); }}><Store size={18} aria-hidden="true" />Ya tiene menú: abrir en la app</button>}
             {!rechazando && <a href={enlaceWhatsApp('52' + s.telefono, mensaje)} target="_blank" rel="noreferrer" style={{ ...btn('ghost'), textDecoration: 'none' }}><MessageCircle size={18} aria-hidden="true" />{s.estado === 'pendiente' ? 'Preguntarle' : 'Avisarle'}</a>}
           </div>
