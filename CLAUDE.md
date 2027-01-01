@@ -19,6 +19,16 @@ Ninguna de las dos ve las conversaciones de la otra. Lo que tienen en común es 
 - Trabaja en una rama aparte y abre el PR como borrador.
 - Nunca pongas tokens, claves ni datos personales en el repo ni en los PR.
 
+## Auditor antes de entregar
+
+Lo pidió Gallo el 31 dic 2026 para todos los trabajos que siguen.
+
+- **En trabajos grandes** (una pantalla o función nueva, un rediseño, pagos, pedidos o base de datos), antes de entregar, un subagente aparte que no hizo el trabajo lo audita: busca fallas con prueba y lo califica del 1 al 10. Solo revisa: no edita ni publica.
+- **Máximo dos rondas:** auditar, corregir y auditar una vez más. Si después quedan fallas, no se sigue dando vueltas: se le dicen a Gallo.
+- **Al entregar, dile a Gallo** la calificación, qué se corrigió y qué no pudo revisar el auditor.
+- **En cambios chicos no aplica** (un texto, un color, un precio): se hace solo lo pedido y se entrega.
+- **Los permisos no cambian:** publicar sigue esperando el sí de Gallo. Una buena calificación no lo sustituye.
+
 ## Reglas de código que ya existían
 
 Están en `.agents/memory/` (notas del agente de Replit). Las principales, en `.agents/memory/project-rules.md`: estilos en línea, `function(){}` en vez de funciones flecha en tiempo de ejecución, y conservar los encabezados `/* DO NOT TRANSLATE */`. La guía visual está en `docs/rediseno-visual.md`.
