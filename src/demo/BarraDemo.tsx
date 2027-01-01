@@ -8,7 +8,7 @@ export default function BarraDemo() {
   const b: React.CSSProperties = { minHeight: "44px", padding: "0 12px", borderRadius: "12px", border: "1px solid #ffffff66", background: "transparent", color: "#fff", fontSize: "15px", fontWeight: 750, cursor: "pointer" };
   const nombres: Record<string, string> = { cliente: "Cliente", repartidor: "Repartidor", admin: "Tú (admin)" };
   return (
-    <div style={{ position: "fixed", zIndex: 20000, left: "10px", bottom: "calc(96px + env(safe-area-inset-bottom, 0px))", maxWidth: "calc(100% - 20px)", padding: "4px", borderRadius: "16px", background: "#7A1FA2", color: "#fff", fontFamily: "system-ui, sans-serif", boxShadow: "0 8px 24px #0006" }}>
+    <div style={{ position: "fixed", zIndex: 20000, left: "10px", bottom: "calc(160px + env(safe-area-inset-bottom, 0px))", maxWidth: "calc(100% - 20px)", padding: "4px", borderRadius: "16px", background: "#7A1FA2", color: "#fff", fontFamily: "system-ui, sans-serif", boxShadow: "0 8px 24px #0006" }}>
       <button type="button" onClick={function () { setAbierta(!abierta); }} style={{ ...b, border: "none" }}>PRUEBA · {nombres[rol]} {abierta ? "▾" : "▸"}</button>
       {abierta && (
         <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", padding: "4px 6px 8px", maxWidth: "320px" }}>
