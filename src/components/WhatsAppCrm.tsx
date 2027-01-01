@@ -476,8 +476,8 @@ export default function WhatsAppCrm({ isAdmin }: Props) {
           </div>
         </div>
         <div className="wa-crm__head-actions">
-          <span className="wa-crm__mode" aria-label="Canal de prueba; no hay número comercial confirmado">
-            <ShieldCheck size={13} /> Solo prueba
+          <span className="wa-crm__mode" aria-label={config?.mode === "live" ? "Canal: " + config.channelLabel : "Canal de prueba; no hay número comercial confirmado"}>
+            <ShieldCheck size={13} /> {config?.mode === "live" ? config.channelLabel : "Solo prueba"}
           </span>
           <button type="button" className="wa-crm__refresh" onClick={() => { void loadList(false); if (selectedId) void loadDetail(selectedId, true); }} aria-label="Actualizar conversaciones">
             <RefreshCw size={14} />
@@ -661,7 +661,7 @@ export default function WhatsAppCrm({ isAdmin }: Props) {
                         {message.kind === "unsupported" && <p className="wa-crm__bubble-body">Tipo de mensaje no compatible{message.body ? `: ${message.body}` : "."}</p>}
                         {message.kind === "text" && message.body && <p className="wa-crm__bubble-body">{message.body}</p>}
                         <div className="wa-crm__bubble-meta">
-                          {outgoing && !message.actor_id && <span>ChanguiBot</span>}
+                          {outgoing && !message.actor_id && <span>{message.origen === "celular" ? "Desde el celular" : "ChanguiBot"}</span>}
                           <time dateTime={message.created_at}>{shortTime(message.created_at)}</time>
                           <span aria-label={`Estado: ${friendlyStatus(message.status)}`} title={friendlyStatus(message.status)}>{failed ? <AlertCircle size={11} /> : outgoing && message.status.toLowerCase() === "read" ? <CheckCheck size={11} /> : <Check size={11} />} {friendlyStatus(message.status)}</span>
                         </div>

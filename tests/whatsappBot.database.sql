@@ -71,6 +71,50 @@ BEGIN
   -- Assigned courier can now read the conversation through RLS helper.
   PERFORM set_config('request.jwt.claim.sub',r::text,true);
   IF NOT public.whatsapp_can_read(c) THEN RAISE EXCEPTION 'courier cannot read'; END IF;
+  -- Coexistence echo: saved as an outgoing phone message and pauses the bot.
+  PERFORM set_config('request.jwt.claim.sub','',true);
+  s := public.whatsapp_registrar_eco('fixture-bot-channel','15555550199','fixture-eco:'||n,'Ya va tu pedido',now());
+  IF (s->>'existing')::boolean THEN RAISE EXCEPTION 'echo reported existing'; END IF;
+  IF (SELECT origen FROM public.whatsapp_mensajes WHERE wa_message_id='fixture-eco:'||n)<>'celular' THEN RAISE EXCEPTION 'echo origin missing'; END IF;
+  IF (SELECT direction||'/'||coalesce(actor_id::text,'none') FROM public.whatsapp_mensajes WHERE wa_message_id='fixture-eco:'||n)<>'out/none'
+    THEN RAISE EXCEPTION 'echo not outgoing'; END IF;
+  IF (SELECT etapa FROM public.whatsapp_bot_estado WHERE conversation_id=c)<>'humano' THEN RAISE EXCEPTION 'echo did not pause bot'; END IF;
+  IF NOT (public.whatsapp_registrar_eco('fixture-bot-channel','15555550199','fixture-eco:'||n,'Ya va tu pedido',now())->>'existing')::boolean
+    THEN RAISE EXCEPTION 'echo not idempotent'; END IF;
+  -- A message the bot sent itself is never turned into an echo.
+  IF NOT (public.whatsapp_registrar_eco('fixture-bot-channel','15555550199','fixture-bot-out1:'||n,'Hola',now())->>'existing')::boolean
+    THEN RAISE EXCEPTION 'bot message taken as echo'; END IF;
+  -- Echo for a customer who never wrote creates the chat.
+  PERFORM public.whatsapp_registrar_eco('fixture-bot-channel','15555550177','fixture-eco2:'||n,'Hola vecina',now());
+  IF NOT EXISTS(SELECT 1 FROM public.whatsapp_conversaciones wc JOIN public.whatsapp_contactos k ON k.id=wc.contact_id
+    WHERE k.phone='15555550177' AND wc.phone_number_id='fixture-bot-channel') THEN RAISE EXCEPTION 'echo chat not created'; END IF;
+  BEGIN
+    PERFORM public.whatsapp_registrar_eco('fixture-bot-channel','abc','fixture-eco3:'||n,'x',now());
+    RAISE EXCEPTION 'bad phone accepted';
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM='bad phone accepted' THEN RAISE; END IF; END;
+  -- HTTP orders: once per key, tied to the customer, key cannot move to another customer.
+  res := public.whatsapp_pedido_http('fixture-bot-channel','15555550166','Vecino','fixture-http-'||left(n::text,8),jsonb_build_array(
+    jsonb_build_object('negocio_id',neg1,'negocio_nombre','Los Cubiertos','subtotal',50,'costo_envio',50,'total_pagar',100,'detalle','2 × Taco ($50)','items_detalle','[]'::jsonb)),
+    'Calle Lomas 123','efectivo');
+  IF (res->>'existing')::boolean OR jsonb_array_length(res->'pedidos')<>1 THEN RAISE EXCEPTION 'http order not created'; END IF;
+  res2 := public.whatsapp_pedido_http('fixture-bot-channel','15555550166','Vecino','fixture-http-'||left(n::text,8),jsonb_build_array(
+    jsonb_build_object('negocio_id',neg1,'negocio_nombre','Los Cubiertos','subtotal',50,'costo_envio',50,'total_pagar',100,'detalle','x')),
+    'Calle Lomas 123','efectivo');
+  IF NOT (res2->>'existing')::boolean OR res2->'pedidos'<>res->'pedidos' THEN RAISE EXCEPTION 'http order duplicated'; END IF;
+  IF (SELECT canal FROM public.pedidos WHERE id=(res->'pedidos'->>0)::uuid)<>'whatsapp' THEN RAISE EXCEPTION 'http canal'; END IF;
+  BEGIN
+    PERFORM public.whatsapp_pedido_http('fixture-bot-channel','15555550155','Otro','fixture-http-'||left(n::text,8),jsonb_build_array(
+      jsonb_build_object('negocio_id',neg1,'negocio_nombre','X','subtotal',50,'costo_envio',50,'total_pagar',100,'detalle','x')),'Calle Lomas 9','efectivo');
+    RAISE EXCEPTION 'key reused for another customer';
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM='key reused for another customer' THEN RAISE; END IF; END;
+  BEGIN
+    PERFORM public.whatsapp_pedido_http('fixture-bot-channel','15555550166','Vecino','corta',jsonb_build_array(
+      jsonb_build_object('negocio_id',neg1,'negocio_nombre','X','subtotal',50,'costo_envio',50,'total_pagar',100,'detalle','x')),'Calle Lomas 9','efectivo');
+    RAISE EXCEPTION 'short key accepted';
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM='short key accepted' THEN RAISE; END IF; END;
+  IF has_function_privilege('authenticated','public.whatsapp_pedido_http(text,text,text,text,jsonb,text,text)','EXECUTE')
+    OR has_function_privilege('anon','public.whatsapp_registrar_eco(text,text,text,text,timestamptz)','EXECUTE')
+    THEN RAISE EXCEPTION 'new functions exposed to clients'; END IF;
   RAISE NOTICE 'BOT SQL TESTS PASSED';
 END $test$;
 ROLLBACK;

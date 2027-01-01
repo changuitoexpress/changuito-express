@@ -24,3 +24,9 @@ The user asked (Dec 28, 2026) for the WhatsApp bot to take orders and hand them 
 **Why:** the user wants orders to enter the app without them relaying each one, and couriers to talk with customers directly.
 
 **How to apply:** keep it additive and behind `WHATSAPP_BOT_ENABLED=true`. Manual admin assignment and the in-app order chat stay as they were; only orders created by the bot are linked (`whatsapp_pedidos`). The test-number boundary above still holds: no migration of the real business number.
+
+## Canales y pedidos por HTTP (ene 2027)
+- `WHATSAPP_CANAL` elige la conexión: `meta_prueba` (predeterminado), `meta` (app propia) o `360dialog` (coexistencia con el WhatsApp Business del celular). El bot no cambia.
+- El número real 222 333 9999 sigue bloqueado salvo `WHATSAPP_NUMERO_REAL_AUTORIZADO` con ese número, y nunca en `meta_prueba`. Esa variable la pone solo Gallo.
+- Ecos del celular (`smb_message_echoes`) se guardan con `origen='celular'` y pausan al bot 12 h.
+- `POST /api/whatsapp/pedido`: HMAC con tiempo, precios del catálogo, una vez por clave (RPC `whatsapp_pedido_http`).

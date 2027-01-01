@@ -59,7 +59,7 @@ function harness(t, overrides = {}) {
     const path = url.pathname.replace("/rest/v1/", "");
     const q = url.searchParams;
     if (path === "whatsapp_mensajes" && method === "GET" && !q.get("client_nonce")) {
-      assert.equal(q.get("actor_id"), "not.is.null");
+      assert.equal(q.get("or"), "(actor_id.not.is.null,origen.eq.celular)");
       return json(state.humanRecent ? [{ id: "h" }] : []);
     }
     if (path === "whatsapp_mensajes" && method === "GET") {

@@ -16,6 +16,8 @@ export interface WaMessage {
   kind: "text" | "image" | "unsupported";
   body: string;
   actor_id: string | null;
+  /** "celular": sent from the WhatsApp Business app on the phone (coexistence). */
+  origen?: "celular" | null;
   status: string;
   error: string | null;
   image_path: string | null;
@@ -32,7 +34,7 @@ export interface WaAssignment {
 export interface WaConfig {
   configured: boolean;
   missing: string[];
-  mode: "test";
+  mode: "test" | "live";
   channelLabel: string;
   pendingEvents: number;
 }

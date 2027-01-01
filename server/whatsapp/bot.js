@@ -1,4 +1,5 @@
-// ChanguiBot por WhatsApp (solo canal de prueba de Meta).
+// ChanguiBot por WhatsApp (número de prueba de Meta, app propia o coexistencia
+// por 360dialog; la conexión se elige con WHATSAPP_CANAL en config.js).
 // Arma el pedido con el catálogo real, pide dirección y forma de pago, y crea
 // los pedidos (canal "whatsapp") únicamente después de un "sí" explícito.
 // Cuando un repartidor toma el pedido, la base de datos le asigna la
@@ -163,6 +164,22 @@ function detallePedido(grupo, envio, conversation) {
   const nombre = conversation.contact?.display_name ? conversation.contact.display_name + " · " : "";
   lineas.push("Cliente por WhatsApp: " + nombre + "+" + conversation.contact?.phone);
   return lineas.join("\n");
+}
+
+// One row per business for whatsapp_crear_pedidos. The delivery fee goes on the
+// first business. Same detalle and items_detalle format the board reads.
+export function pedidosDesdeResumen(resumen, contacto) {
+  const conversation = { contact: contacto };
+  return resumen.grupos.map((g, i) => ({
+    negocio_id: g.merchantId,
+    negocio_nombre: g.merchantName,
+    subtotal: g.subtotal,
+    costo_envio: i === 0 ? resumen.envio : 0,
+    total_pagar: Math.round((g.subtotal + (i === 0 ? resumen.envio : 0)) * 100) / 100,
+    detalle: detallePedido(g, i === 0 ? resumen.envio : 0, conversation),
+    // Same shape the app checkout stores, so God Mode and the business panel list the products.
+    items_detalle: g.lineas.map(l => ({ nombre: nombreConSalsas(l), cantidad: l.quantity, importe: l.subtotal })),
+  }));
 }
 
 const ESTADO_INICIAL = { etapa: "armando", borrador: [], historial: [], direccion: null, forma_pago: null, updated_at: null };
@@ -332,16 +349,7 @@ async function decidir({ text, wamid, conversation, estado, consultar }) {
     if (resumen.grupos.length > MAX_NEGOCIOS) {
       return { text: "Puedo juntar hasta " + MAX_NEGOCIOS + " negocios en un pedido. ¿Quitamos alguno?", estado: { ...guardar, etapa: "armando" } };
     }
-    const pedidos = resumen.grupos.map((g, i) => ({
-      negocio_id: g.merchantId,
-      negocio_nombre: g.merchantName,
-      subtotal: g.subtotal,
-      costo_envio: i === 0 ? resumen.envio : 0,
-      total_pagar: Math.round((g.subtotal + (i === 0 ? resumen.envio : 0)) * 100) / 100,
-      detalle: detallePedido(g, i === 0 ? resumen.envio : 0, conversation),
-      // Same shape the app checkout stores, so God Mode and the business panel list the products.
-      items_detalle: g.lineas.map(l => ({ nombre: nombreConSalsas(l), cantidad: l.quantity, importe: l.subtotal })),
-    }));
+    const pedidos = pedidosDesdeResumen(resumen, conversation.contact);
     return {
       crear: { p_conversation: conversation.id, p_wamid: wamid, p_pedidos: pedidos, p_direccion: guardar.direccion, p_forma_pago: guardar.forma_pago },
       text: "¡Listo! Tu pedido quedó registrado por " + dinero(resumen.total) + " (envío estimado incluido). " +
@@ -392,10 +400,11 @@ export async function responderConBot(config, inbound, deps = {}) {
   // Meta rejected the earlier reply (for example after the order was created):
   // send the same text again instead of deciding anew. "unknown" is never resent.
   if (already?.length) return { sent: await enviarComoBot(config, conversation, nonce, already[0].body), resent: true };
-  // If someone from the team wrote in this chat recently, let them handle it.
+  // If someone from the team wrote in this chat recently (in the CRM or from
+  // the WhatsApp Business app on the phone), let them handle it.
   const desde = encodeURIComponent(new Date(Date.now() - HUMANO_RECIENTE_MS).toISOString());
   const humano = await db("whatsapp_mensajes?select=id&conversation_id=eq." + conversation.id +
-    "&direction=eq.out&actor_id=not.is.null&created_at=gt." + desde + "&limit=1");
+    "&direction=eq.out&or=(actor_id.not.is.null,origen.eq.celular)&created_at=gt." + desde + "&limit=1");
   if (humano?.length) return { skipped: "human" };
   const estado = await leerEstado(conversation.id);
   const decision = await decidir({

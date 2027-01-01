@@ -234,3 +234,58 @@ transaccional: `tests/whatsappBot.database.sql`. Prueba simulada del flujo:
 Antes de aplicarlo en la base real, confirmar que `pedidos.cliente_id` y
 `pedidos.cliente_email` aceptan NULL y que `canal` acepta `'whatsapp'`; el
 bot crea pedidos sin cuenta de cliente.
+
+## Canales: prueba, app propia o coexistencia (enero 2027)
+
+El bot, el CRM y los pedidos son los mismos en los tres canales; solo cambia
+por dónde entran y salen los mensajes. Se elige con `WHATSAPP_CANAL`:
+
+| Canal | Para qué | Variables |
+|---|---|---|
+| `meta_prueba` (predeterminado) | Número de prueba de Meta, hasta 5 destinatarios | Las de arriba, con `WHATSAPP_MODE=test` |
+| `meta` | App propia en Meta con un número nuevo, sin coexistencia | `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ALLOWED_RECIPIENTS` |
+| `360dialog` | Coexistencia: el mismo WhatsApp Business del celular y el bot a la vez | `WHATSAPP_360DIALOG_API_KEY`, `WHATSAPP_WEBHOOK_TOKEN` (32+ caracteres), `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_DISPLAY_NUMBER`, `WHATSAPP_ALLOWED_RECIPIENTS` |
+
+- `WHATSAPP_ALLOWED_RECIPIENTS=todos` deja que el bot atienda a cualquier
+  cliente. No se acepta en el número de prueba. Para la primera prueba de
+  coexistencia conviene dejar una lista corta de números de confianza.
+- El número de pedidos (222 333 9999) sigue bloqueado en todo el código. Solo se
+  puede usar por `meta` o `360dialog`, y solo si además se pone ese mismo número
+  en `WHATSAPP_NUMERO_REAL_AUTORIZADO`. Esa variable es el sí de Gallo: nadie más
+  la pone. En `meta_prueba` nunca se permite.
+- 360dialog no firma sus webhooks como Meta. Al configurar su webhook se agrega
+  el encabezado `x-changuito-token` con el valor de `WHATSAPP_WEBHOOK_TOKEN`
+  (API de 360dialog: `POST /v1/configs/webhook` con `url` y `headers`). Sin ese
+  encabezado el servidor responde 401.
+- 360dialog espera la respuesta en 5 segundos: el webhook guarda el evento,
+  contesta 200 y el bot trabaja en segundo plano (`waitUntil` de Vercel). Si algo
+  falla, el evento queda guardado; cada webhook nuevo reintenta uno viejo (hasta 5
+  intentos) y el admin puede reintentar desde el CRM.
+- Lo que Gallo manda desde el celular llega como `smb_message_echoes`. Se guarda
+  como mensaje de salida con `origen = 'celular'` (el CRM lo marca "Desde el
+  celular") y pausa al bot 12 horas en ese chat, para no contestar encima de él.
+- Lo que cambia en el celular con la coexistencia (según la guía de Meta): no hay
+  listas de difusión, mensajes temporales, "ver una vez" ni ubicación en vivo; se
+  desligan los dispositivos vinculados y WhatsApp para Windows no funciona; hay
+  que abrir la app al menos cada 13 días. Se deshace en WhatsApp Business >
+  Ajustes > Cuenta > Plataforma empresarial > Desconectar.
+
+## Pedidos por HTTP (`POST /api/whatsapp/pedido`)
+
+Para que otro bot que ya tomó el pedido lo meta a la app. Apagado salvo
+`PEDIDOS_HTTP_ACTIVO=true`.
+
+- Firma: `X-Changuito-Tiempo` (segundos Unix, vale 5 minutos) y
+  `X-Changuito-Firma: sha256=<hex>`, HMAC-SHA256 con `PEDIDOS_HTTP_SECRETO`
+  (32+ caracteres) sobre `"<tiempo>.<cuerpo exacto>"`.
+- Cuerpo: `{ "clave", "telefono", "nombre", "direccion", "forma_pago",
+  "productos": [{ "id", "cantidad", "salsas"? }] }`. `clave` es única por pedido
+  (8 a 100 caracteres: letras, números, `: . _ -`). Si la misma clave llega dos
+  veces, se crea una vez y la respuesta dice `"repetido": true`.
+- Los precios nunca vienen en la solicitud: se calculan con el catálogo real
+  (negocios abiertos, precio confirmado, salsas de Wings Army), igual que el bot.
+- Respuesta: `{ ok, repetido, pedidos: [ids], total, envio }`. Errores: 401 firma
+  u hora, 409 producto cerrado o inexistente, salsas o más de 4 negocios.
+- Se guarda con el mismo formato del tablero: `detalle` «2 × Nombre ($50)» y
+  «Cliente por WhatsApp: Nombre · +52…», `items_detalle` [{nombre,cantidad,importe}].
+  Cuando un repartidor lo toma, la conversación se le asigna igual que con el bot.

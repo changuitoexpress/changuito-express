@@ -6,7 +6,8 @@ import { pathToFileURL } from "node:url";
 import { pipeline } from "node:stream/promises";
 import { handleWhatsAppWebhook } from "./whatsapp/webhook.js";
 import { handleWhatsAppCrm } from "./whatsapp/crm.js";
-import { requireTestConfig } from "./whatsapp/config.js";
+import { handlePedidoHttp } from "./whatsapp/pedidoHttp.js";
+import { configStatus, requireTestConfig } from "./whatsapp/config.js";
 import { handleGeminiChatRequest } from "./geminiChat.js";
 import { handleAdminYarvisRequest } from "./adminYarvis.js";
 import { handleMercadoPagoRequest } from "./mercadoPago.js";
@@ -39,9 +40,12 @@ export function logWhatsAppEnvironment() {
     "WHATSAPP_ALLOWED_RECIPIENTS",
   ];
   const present = required.filter(function (key) { return Boolean(process.env[key]?.trim()); });
+  const status = configStatus();
   console.info("[whatsapp-config] startup " + JSON.stringify({
     present,
     WHATSAPP_MODE: process.env.WHATSAPP_MODE ?? "unset",
+    WHATSAPP_CANAL: process.env.WHATSAPP_CANAL ?? "meta_prueba",
+    missing: status.missing,
   }));
 }
 
@@ -53,6 +57,7 @@ export function productionServer(root = resolve("dist")) {
       if (url.pathname === "/api/board") return await handleBoard(req, res);
       if (url.pathname === "/api/whatsapp/webhook") return await handleWhatsAppWebhook(req, res);
       if (url.pathname === "/api/whatsapp/crm") return await handleWhatsAppCrm(req, res);
+      if (url.pathname === "/api/whatsapp/pedido") return await handlePedidoHttp(req, res);
       if (url.pathname === "/api/gemini-chat") return await handleGeminiChatRequest(req, res);
       if (url.pathname === "/api/admin-yarvis") return await handleAdminYarvisRequest(req, res);
       const payments = {
