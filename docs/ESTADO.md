@@ -18,8 +18,8 @@ Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
 ### Regla nueva: auditor antes de entregar (Claude Duet, con el sí de Gallo del 31 dic 2026)
 - Los trabajos grandes los revisa y califica un subagente aparte antes de entregarlos, con máximo tres revisiones (Gallo lo subió de dos a tres el mismo día). La regla está en `CLAUDE.md`, aquí y en `changuito-qr-web`. No cambia la app ni los permisos.
 
-### PR #10: Restaurantes al centro, barra nueva y registro de negocios (publicado el 1 ene 2027, con el sí de Gallo: «Publica todo»)
-- **Barra de abajo:** Súper, Mandaditos, **Restaurantes grande al centro**, Shopping y Bazar. Gallo pidió Restaurantes en medio; el orden de los otros cuatro lo eligió Claude Duet y Gallo lo puede cambiar. El Directorio sigue en el menú de la esquina. La app sigue abriendo en Súper.
+### PR #10: Restaurantes, barra nueva y registro de negocios (publicado el 1 ene 2027, con el sí de Gallo: «Publica todo»)
+- **Barra de abajo:** Restaurantes, Mandaditos, **Súper grande al centro**, Shopping y Bazar. Salió primero con Restaurantes al centro y Gallo lo corrigió el mismo día: el botón de en medio es el Súper. El Directorio sigue en el menú de la esquina. La app sigue abriendo en Súper.
 - **Restaurantes:** portada propia, «Abiertos ahora», categorías en círculo con iconos 3D (`src/components/IconoCategoria.tsx`) y anuncios hasta abajo, que se deslizan solos y llevan cada uno a su lugar. La portada usa la misma animación de entrada que Súper y Mandaditos; no tiene una exclusiva.
 - **ChanguiBot** en botón flotante y solo con dictado: Gallo pidió quitar la conversación por voz.
 - Monedero en una tarjeta de un renglón, volcanes nuevos en la entrada y fotos al publicar en el Bazar.
