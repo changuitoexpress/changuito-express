@@ -134,11 +134,19 @@ BEGIN
       ON CONFLICT (clave) DO NOTHING;
     IF NOT FOUND THEN
       SELECT i.pedido_ids INTO v_ids FROM public.pedido_intentos i
-        WHERE i.clave = p_clave AND i.cliente_id = v_usuario;
+        WHERE i.clave = p_clave AND i.cliente_id = v_usuario FOR UPDATE;
       IF v_ids IS NULL THEN
         RAISE EXCEPTION USING ERRCODE = 'P0001', MESSAGE = 'No pudimos revisar tu pedido. Intenta de nuevo.';
       END IF;
-      RETURN json_build_object('ok', true, 'pedido_ids', to_json(v_ids));
+      -- Solo vale si ese pedido sigue vivo y es de hace poco; si no, es una compra nueva.
+      IF EXISTS (
+        SELECT 1 FROM public.pedidos p
+        WHERE p.id = ANY (v_ids) AND p.estatus IN ('pendiente', 'en_camino')
+          AND p.created_at > now() - interval '30 minutes'
+      ) THEN
+        RETURN json_build_object('ok', true, 'pedido_ids', to_json(v_ids));
+      END IF;
+      v_ids := ARRAY[]::uuid[];
     END IF;
   END IF;
 
@@ -212,7 +220,7 @@ BEGIN
       'pendiente', 'webapp', p_forma_pago, btrim(p_direccion), v_zona
     ) RETURNING id INTO v_id;
     INSERT INTO public.pedido_contacto (pedido_id, telefono, instrucciones)
-      VALUES (v_id, p_telefono, NULLIF(left(btrim(p_instrucciones), 500), ''));
+      VALUES (v_id, p_telefono, NULLIF(left(btrim(p_instrucciones), 2000), ''));
     v_ids := v_ids || v_id;
     v_total := v_total + v_subtotal + v_costo;
   END LOOP;

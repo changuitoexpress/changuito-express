@@ -132,6 +132,27 @@ export function mensajeWhatsApp(datos) {
   return lineas.join("\n");
 }
 
+export const VIGENCIA_INTENTO_MS = 15 * 60 * 1000;
+
+/**
+ * Clave del intento de compra. Repetir la misma compra poco después de una falla es el
+ * mismo intento, aunque se haya recargado la app o la recompensa ya salga como usada.
+ */
+export function intentoDe(guardado, firma, envioGratis, ahora) {
+  let previo = null;
+  try { previo = JSON.parse(guardado || "null"); } catch { /* dañado: empieza de nuevo */ }
+  const edad = ahora - Number(previo?.hora);
+  if (previo?.clave && previo.firma === firma && edad >= 0 && edad < VIGENCIA_INTENTO_MS) {
+    return { ...previo, envioGratis: envioGratis === true || previo.envioGratis === true };
+  }
+  return { clave: globalThis.crypto?.randomUUID?.() ?? null, firma, envioGratis: envioGratis === true, hora: ahora };
+}
+
+// La base contestó que no: se sabe que no quedó nada guardado.
+function rechazo(mensaje) {
+  return Object.assign(new Error(mensaje), { rechazado: true });
+}
+
 function faltaLaFuncion(error) {
   return error?.code === "PGRST202" || error?.code === "42883";
 }
@@ -157,7 +178,7 @@ export async function guardarPedidos(supabase, datos) {
     p_clave: datos.clave || null,
   });
   if (!completo.error) {
-    if (!completo.data?.ok) throw new Error(completo.data?.error ?? "No pudimos guardar tu pedido. Intenta de nuevo.");
+    if (!completo.data?.ok) throw rechazo(completo.data?.error ?? "No pudimos guardar tu pedido. Intenta de nuevo.");
     return { completo: true, ids: completo.data.pedido_ids ?? [] };
   }
   if (!faltaLaFuncion(completo.error)) {
