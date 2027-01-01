@@ -5,6 +5,7 @@ import {
   armarPedidos, calcularEnvio, direccionParaMapa, guardarPedidos, limpiarTelefono, mensajeWhatsApp,
   notaDetalle, productosDe, textoDireccion, totalDe, verTelefono,
 } from "../src/pedidoCompleto.js";
+import { getShippingCharge } from "../src/freeShippingProgress.ts";
 
 const TACOS = "11111111-1111-4111-8111-111111111111";
 const CAFE = "22222222-2222-4222-8222-222222222222";
@@ -15,7 +16,7 @@ const carrito = [
   { id: "c", nombre: "Comprar\n  leche y pan ", precio: 0, cantidad: 1, negocio: "Café Inventado", negocio_id: CAFE, tipo: "mandadito" },
 ];
 function armar(extra) {
-  return armarPedidos({ carrito, fraccionamiento: ZONA, clienteNombre: "Ana Prueba", salsas: function (i) { return (i.salsas ?? []).join(", "); }, ...extra });
+  return armarPedidos({ carrito, fraccionamiento: ZONA, salsas: function (i) { return (i.salsas ?? []).join(", "); }, ...extra });
 }
 
 test("separa un pedido por negocio y guarda cada producto", function () {
@@ -25,7 +26,7 @@ test("separa un pedido por negocio y guarda cada producto", function () {
     { nombre: "Orden de pastor", cantidad: 2, importe: 191 },
     { nombre: "Alitas x12 (salsa: Buffalo)", cantidad: 1, importe: 180 },
   ]);
-  assert.deepEqual(pedidos[1].items, [{ nombre: "Comprar leche y pan", cantidad: 1, importe: 0 }]);
+  assert.deepEqual(pedidos[1].items, [{ nombre: "Comprar / leche y pan", cantidad: 1, importe: 0 }]);
 });
 
 test("el envío va completo en el primer pedido y la suma es el total del cliente", function () {
@@ -37,24 +38,21 @@ test("el envío va completo en el primer pedido y la suma es el total del client
 });
 
 test("calcula el envío igual que la caja", function () {
+  for (const [tarifa, negocios, gratis] of [[50, 1, false], [65, 3, false], [65, 2, true], [0, 1, false], [80, 4, true]]) {
+    assert.equal(calcularEnvio(tarifa, negocios, gratis), getShippingCharge(tarifa, (negocios - 1) * 15, gratis).total);
+  }
   assert.equal(calcularEnvio(null, 1), 50);
   assert.equal(calcularEnvio(65, 3), 95);
   assert.equal(calcularEnvio(65, 2, true), 15);
   assert.equal(calcularEnvio(0, 1), 0);
 });
 
-test("el detalle conserva el formato del bot y no lleva teléfono", function () {
-  const pedidos = armar();
-  const [uno, dos] = pedidos.map(function (p) { return p.detalle.split("\n"); });
-  assert.deepEqual(uno, [
-    "2 × Orden de pastor ($191)",
-    "1 × Alitas x12 (salsa: Buffalo) ($180)",
-    "Envío: $80 (Cluster 333)",
-    "Cliente por la app: Ana Prueba",
-  ]);
-  assert.equal(dos[0], "1 × Comprar leche y pan · por cotizar ($0)");
-  assert.match(uno[0], /^\d+ × .+ \(\$[\d.]+\)$/);
-  assert.doesNotMatch(pedidos.map(function (p) { return p.detalle; }).join("\n"), /\d{10}|\+52/);
+test("un mandadito largo llega entero y con sus renglones separados", function () {
+  const largo = Array.from({ length: 60 }, function (_, i) { return "artículo número " + (i + 1); }).join("\n");
+  const [pedido] = armar({ carrito: [{ ...carrito[2], nombre: largo }] });
+  assert.equal(pedido.items[0].nombre, largo.replaceAll("\n", " / "));
+  const mensaje = mensajeWhatsApp({ pedidos: [pedido], telefono: "2221234567", direccion: "Calle 1", pago: "Efectivo" });
+  assert.ok(mensaje.includes("artículo número 60"));
 });
 
 test("no acepta carritos vacíos ni de más de cuatro negocios", function () {
@@ -94,7 +92,7 @@ function base(respuestas) {
   };
 }
 const datos = function (extra) {
-  return { pedidos: armar(extra), clienteId: "cliente", clienteEmail: "", telefono: "2221234567", formaPago: "efectivo", direccion: "Av. Sol 12, Cluster 333", instrucciones: "Tocar timbre", fraccionamientoId: "zona", ...extra };
+  return { pedidos: armar(extra), clienteId: "cliente", clienteEmail: "", telefono: "2221234567", formaPago: "efectivo", direccion: "Av. Sol 12, Cluster 333", instrucciones: "Tocar timbre", fraccionamientoId: "zona", clave: "k1", direccionSinSql: "Av. Sol 12, Cluster 333 · Ref: portón negro", ...extra };
 };
 const AUSENTE = { data: null, error: { code: "PGRST202" } };
 async function callado(f) {
@@ -112,7 +110,9 @@ test("con la función nueva guarda todo en una sola llamada", async function () 
   assert.equal(enviado.p_telefono, "2221234567");
   assert.equal(enviado.p_fraccionamiento_id, "zona");
   assert.equal(enviado.p_total, 451);
-  assert.deepEqual(Object.keys(enviado.p_pedidos[0]), ["negocio_id", "items", "detalle"]);
+  assert.equal(enviado.p_clave, "k1");
+  assert.equal(enviado.p_direccion, "Av. Sol 12, Cluster 333");
+  assert.deepEqual(Object.keys(enviado.p_pedidos[0]), ["negocio_id", "items"]);
 });
 
 test("si la base rechaza el pedido, el cliente ve el motivo y no se guarda por otro lado", async function () {
@@ -133,6 +133,7 @@ test("sin el SQL aplicado el pedido entra como antes, con subtotal y envío", as
   const permitidas = ["cliente_id", "negocio_id", "negocio_nombre", "subtotal", "costo_envio", "total_pagar", "estatus", "canal", "cliente_email", "forma_pago", "direccion"];
   assert.deepEqual(Object.keys(filas[0]).sort(), permitidas.sort());
   assert.equal(filas[0].total_pagar + filas[1].total_pagar, 451);
+  assert.match(filas[0].direccion, /Ref: portón negro$/);
   assert.doesNotMatch(JSON.stringify(filas), /2221234567/);
 });
 
@@ -147,7 +148,8 @@ test("sin el SQL aplicado el envío gratis sigue pasando por su función", async
 
 test("los paneles no repiten los productos y siguen mostrando pedidos viejos y del bot", function () {
   const [pedido] = armar();
-  assert.equal(notaDetalle({ items_detalle: pedido.items, detalle: pedido.detalle }), "Envío: $80 (Cluster 333)\nCliente por la app: Ana Prueba");
+  const detalle = "2 × Orden de pastor ($191)\n1 × Alitas x12 (salsa: Buffalo) ($180)\n1 × Pan · por cotizar ($0)\nEnvío: $80 (Cluster 333)\nCliente por la app: Ana Prueba";
+  assert.equal(notaDetalle({ items_detalle: pedido.items, detalle }), "Envío: $80 (Cluster 333)\nCliente por la app: Ana Prueba");
   assert.equal(notaDetalle({ items_detalle: [], detalle: "2 × Algo ($50)" }), "2 × Algo ($50)");
   assert.equal(notaDetalle({ detalle: null }), "");
   assert.deepEqual(productosDe({ items_detalle: [{ nombre: "X" }] }), [{ nombre: "X", cantidad: 1, importe: null }]);

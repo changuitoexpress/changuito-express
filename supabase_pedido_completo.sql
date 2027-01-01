@@ -9,8 +9,11 @@
 --    Solo los leen el administrador, el propio cliente y el repartidor que lo lleva,
 --    mientras lo lleva. Los negocios y los demás repartidores no.
 -- 3. Crea crear_pedidos_app: guarda de una sola vez el pedido (uno por negocio) con
---    productos, subtotal, envío, fraccionamiento y teléfono. El envío y los totales se
---    calculan aquí, no en el celular. Si algo falla, no se guarda nada.
+--    productos, subtotal, envío, fraccionamiento y teléfono. El envío, las sumas y el texto
+--    de `detalle` se arman aquí; el precio de cada producto llega del carrito, como hoy.
+--    Si algo falla, no se guarda nada.
+-- 4. Crea pedido_intentos: una clave por cada intento de compra. Si se corta la señal y el
+--    cliente vuelve a tocar «Confirmar», recibe el pedido que ya entró y no se duplica.
 --
 -- No modifica los pedidos que ya existen, ni quita permisos ni funciones anteriores.
 -- Mientras no se aplique, la app sigue recibiendo pedidos como antes.
@@ -49,6 +52,16 @@ USING (
   )
 );
 
+-- Nadie la lee ni la escribe desde la app: solo la función de abajo.
+CREATE TABLE IF NOT EXISTS public.pedido_intentos (
+  clave uuid PRIMARY KEY,
+  cliente_id uuid NOT NULL,
+  pedido_ids uuid[],
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.pedido_intentos ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.pedido_intentos FROM PUBLIC, anon, authenticated;
+
 CREATE OR REPLACE FUNCTION public.crear_pedidos_app(
   p_pedidos jsonb,
   p_telefono text,
@@ -57,7 +70,8 @@ CREATE OR REPLACE FUNCTION public.crear_pedidos_app(
   p_instrucciones text DEFAULT NULL,
   p_fraccionamiento_id uuid DEFAULT NULL,
   p_usar_envio_gratis boolean DEFAULT false,
-  p_total numeric DEFAULT NULL
+  p_total numeric DEFAULT NULL,
+  p_clave uuid DEFAULT NULL
 )
 RETURNS json
 LANGUAGE plpgsql
@@ -79,6 +93,9 @@ DECLARE
   v_items jsonb;
   v_id uuid;
   v_ids uuid[] := ARRAY[]::uuid[];
+  v_cliente text;
+  v_detalle text;
+  v_primero text;
 BEGIN
   IF v_usuario IS NULL THEN
     RETURN json_build_object('ok', false, 'error', 'Inicia sesión para continuar.');
@@ -110,6 +127,24 @@ BEGIN
     END IF;
   END IF;
 
+  -- Mismo intento otra vez: si el primero ya se guardó, se contesta con ese pedido.
+  -- (Si los dos llegan juntos, el segundo espera aquí a que termine el primero.)
+  IF p_clave IS NOT NULL THEN
+    INSERT INTO public.pedido_intentos (clave, cliente_id) VALUES (p_clave, v_usuario)
+      ON CONFLICT (clave) DO NOTHING;
+    IF NOT FOUND THEN
+      SELECT i.pedido_ids INTO v_ids FROM public.pedido_intentos i
+        WHERE i.clave = p_clave AND i.cliente_id = v_usuario;
+      IF v_ids IS NULL THEN
+        RAISE EXCEPTION USING ERRCODE = 'P0001', MESSAGE = 'No pudimos revisar tu pedido. Intenta de nuevo.';
+      END IF;
+      RETURN json_build_object('ok', true, 'pedido_ids', to_json(v_ids));
+    END IF;
+  END IF;
+
+  SELECT left(btrim(regexp_replace(COALESCE(perfil.nombre, ''), '\s+', ' ', 'g')), 80) INTO v_cliente
+    FROM public.perfiles perfil WHERE perfil.id = v_usuario;
+
   IF p_usar_envio_gratis THEN
     INSERT INTO public.monedero_cliente (user_id, saldo_cashback, pedidos_realizados, envios_gratis_usados)
       VALUES (v_usuario, 0, 0, 0) ON CONFLICT (user_id) DO NOTHING;
@@ -118,8 +153,8 @@ BEGIN
     SELECT count(*) INTO v_entregados
       FROM public.pedidos WHERE cliente_id = v_usuario AND estatus = 'entregado';
     IF floor(v_entregados / 10.0)::integer <= v_usados THEN
-      RETURN json_build_object('ok', false,
-        'error', 'Tu envío gratis ya no está disponible. Revisa el total antes de volver a intentar.');
+      RAISE EXCEPTION USING ERRCODE = 'P0001',
+        MESSAGE = 'Tu envío gratis ya no está disponible. Revisa el total antes de volver a intentar.';
     END IF;
     v_envio := 0;
   END IF;
@@ -137,7 +172,7 @@ BEGIN
     END IF;
     -- Solo se guardan las tres claves conocidas, con tipos y tamaños revisados.
     SELECT jsonb_agg(jsonb_build_object(
-             'nombre', left(i ->> 'nombre', 700),
+             'nombre', left(btrim(regexp_replace(i ->> 'nombre', '\s+', ' ', 'g')), 2000),
              'cantidad', (i ->> 'cantidad')::integer,
              'importe', round((i ->> 'importe')::numeric, 2)) ORDER BY n),
            sum(round((i ->> 'importe')::numeric, 2))
@@ -153,12 +188,27 @@ BEGIN
     END IF;
 
     v_costo := CASE WHEN cardinality(v_ids) = 0 THEN v_envio ELSE 0 END;
+    v_primero := COALESCE(v_primero, v_negocio);
+    -- Mismo formato que el bot de WhatsApp; el teléfono nunca va aquí.
+    SELECT string_agg((i ->> 'cantidad') || ' × ' || (i ->> 'nombre')
+             || CASE WHEN (i ->> 'importe')::numeric = 0 THEN ' · por cotizar' ELSE '' END
+             || ' ($' || to_char((i ->> 'importe')::numeric,
+                  CASE WHEN (i ->> 'importe')::numeric % 1 = 0 THEN 'FM999990' ELSE 'FM999990.00' END) || ')',
+             E'\n' ORDER BY n)
+      INTO v_detalle
+      FROM jsonb_array_elements(v_items) WITH ORDINALITY AS t(i, n);
+    v_detalle := v_detalle || E'\n' || CASE WHEN cardinality(v_ids) = 0
+        THEN 'Envío: $' || to_char(v_costo, CASE WHEN v_costo % 1 = 0 THEN 'FM999990' ELSE 'FM999990.00' END)
+             || ' (' || COALESCE(v_zona, 'zona por confirmar') || ')'
+             || CASE WHEN p_usar_envio_gratis THEN ' · envío gratis aplicado' ELSE '' END
+        ELSE 'Envío: va en el pedido de ' || v_primero END
+      || E'\nCliente por la app: ' || COALESCE(NULLIF(v_cliente, ''), 'sin nombre');
     INSERT INTO public.pedidos (
       cliente_id, cliente_email, negocio_id, negocio_nombre, items_detalle, detalle,
       subtotal, costo_envio, total_pagar, estatus, canal, forma_pago, direccion, fraccionamiento
     ) VALUES (
       v_usuario, auth.jwt() ->> 'email', (v_pedido ->> 'negocio_id')::uuid, v_negocio, v_items,
-      left(v_pedido ->> 'detalle', 8000), v_subtotal, v_costo, v_subtotal + v_costo,
+      v_detalle, v_subtotal, v_costo, v_subtotal + v_costo,
       'pendiente', 'webapp', p_forma_pago, btrim(p_direccion), v_zona
     ) RETURNING id INTO v_id;
     INSERT INTO public.pedido_contacto (pedido_id, telefono, instrucciones)
@@ -181,6 +231,9 @@ BEGIN
      WHERE user_id = v_usuario;
   END IF;
 
+  IF p_clave IS NOT NULL THEN
+    UPDATE public.pedido_intentos SET pedido_ids = v_ids WHERE clave = p_clave;
+  END IF;
   RETURN json_build_object('ok', true, 'pedido_ids', to_json(v_ids));
 EXCEPTION
   WHEN SQLSTATE 'P0001' THEN
@@ -189,8 +242,8 @@ EXCEPTION
     RETURN json_build_object('ok', false, 'error', 'El pedido no es válido.');
 END $$;
 
-REVOKE ALL ON FUNCTION public.crear_pedidos_app(jsonb, text, text, text, text, uuid, boolean, numeric) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.crear_pedidos_app(jsonb, text, text, text, text, uuid, boolean, numeric) TO authenticated;
+REVOKE ALL ON FUNCTION public.crear_pedidos_app(jsonb, text, text, text, text, uuid, boolean, numeric, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.crear_pedidos_app(jsonb, text, text, text, text, uuid, boolean, numeric, uuid) TO authenticated;
 
 NOTIFY pgrst, 'reload schema';
 

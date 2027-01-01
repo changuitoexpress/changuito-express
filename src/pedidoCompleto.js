@@ -2,8 +2,8 @@
 // Todo lo que lleva un pedido al confirmarse: productos, fraccionamiento, teléfono,
 // envío y total. Lo usan las dos cajas de la app (la general y la de cada negocio).
 //
-// El texto de `detalle` sigue el mismo formato que el bot de WhatsApp («2 × Nombre ($50)»),
-// porque el tablero de pedidos lo lee así.
+// El texto de `pedidos.detalle` lo arma la base (supabase_pedido_completo.sql) con el mismo
+// formato del bot de WhatsApp («2 × Nombre ($50)»), porque el tablero de pedidos lo lee así.
 
 export const ENVIO_SIN_ZONA = 50;
 export const RECARGO_NEGOCIO_EXTRA = 15;
@@ -19,10 +19,9 @@ function unaLinea(texto, maximo) {
   return maximo && limpio.length > maximo ? limpio.slice(0, maximo - 1) + "…" : limpio;
 }
 
-/** Dinero corto, como en el bot: $50, $120.50. */
-export function dinero(n) {
-  const v = redondear(n);
-  return "$" + (Number.isInteger(v) ? String(v) : v.toFixed(2));
+/** Un encargo escrito en varios renglones queda en uno solo, sin perder nada: «2 leches / 3 panes». */
+function unEncargo(texto) {
+  return String(texto ?? "").split(/[\r\n]+/).map(function (r) { return unaLinea(r); }).filter(Boolean).join(" / ");
 }
 
 /** Deja solo los 10 dígitos de un celular de México; vacío si no está completo. */
@@ -73,32 +72,21 @@ export function armarPedidos(datos) {
   if (grupos.size > MAX_NEGOCIOS) throw new Error("Máximo " + MAX_NEGOCIOS + " negocios por pedido.");
 
   const envio = calcularEnvio(datos.fraccionamiento ? datos.fraccionamiento.costo_envio : null, grupos.size, datos.envioGratis === true);
-  const zona = datos.fraccionamiento ? unaLinea(datos.fraccionamiento.nombre, 120) : "";
 
   return Array.from(grupos.entries()).map(function (grupo, indice) {
-    const porCotizar = new Set();
     const items = grupo[1].map(function (item) {
       const salsas = datos.salsas ? datos.salsas(item) : "";
       const linea = {
-        nombre: unaLinea(item.nombre, 500) + (salsas ? " (salsa: " + salsas + ")" : ""),
+        nombre: unEncargo(item.nombre) + (salsas ? " (salsa: " + salsas + ")" : ""),
         cantidad: Math.max(1, Math.floor(Number(item.cantidad) || 1)),
         importe: 0,
       };
-      if (item.tipo === "mandadito") porCotizar.add(linea);
-      else linea.importe = redondear(item.precio * linea.cantidad);
+      // Un mandadito se cotiza después: se guarda con importe 0.
+      if (item.tipo !== "mandadito") linea.importe = redondear(item.precio * linea.cantidad);
       return linea;
     });
     const subtotal = redondear(items.reduce(function (a, i) { return a + i.importe; }, 0));
     const costo = indice === 0 ? envio : 0;
-    const lineas = items.map(function (i) {
-      return i.cantidad + " × " + i.nombre + (porCotizar.has(i) ? " · por cotizar" : "") + " (" + dinero(i.importe) + ")";
-    });
-    if (indice === 0) {
-      lineas.push("Envío: " + dinero(costo) + " (" + (zona || "zona por confirmar") + ")" + (datos.envioGratis ? " · envío gratis aplicado" : ""));
-    } else {
-      lineas.push("Envío: va en el pedido de " + unaLinea(datos.carrito[0].negocio, 120));
-    }
-    lineas.push("Cliente por la app: " + (unaLinea(datos.clienteNombre, 80) || "sin nombre"));
     return {
       negocio_id: grupo[0],
       negocio_nombre: unaLinea(grupo[1][0].negocio, 120),
@@ -106,7 +94,6 @@ export function armarPedidos(datos) {
       subtotal,
       costo_envio: costo,
       total_pagar: redondear(subtotal + costo),
-      detalle: lineas.join("\n"),
     };
   });
 }
@@ -158,7 +145,7 @@ export async function guardarPedidos(supabase, datos) {
   const gratis = datos.envioGratis === true;
   const completo = await supabase.rpc("crear_pedidos_app", {
     p_pedidos: datos.pedidos.map(function (p) {
-      return { negocio_id: p.negocio_id, items: p.items, detalle: p.detalle };
+      return { negocio_id: p.negocio_id, items: p.items };
     }),
     p_telefono: datos.telefono,
     p_forma_pago: datos.formaPago,
@@ -167,6 +154,7 @@ export async function guardarPedidos(supabase, datos) {
     p_fraccionamiento_id: datos.fraccionamientoId || null,
     p_usar_envio_gratis: gratis,
     p_total: totalDe(datos.pedidos),
+    p_clave: datos.clave || null,
   });
   if (!completo.error) {
     if (!completo.data?.ok) throw new Error(completo.data?.error ?? "No pudimos guardar tu pedido. Intenta de nuevo.");
@@ -184,7 +172,7 @@ export async function guardarPedidos(supabase, datos) {
       }),
       p_cliente_email: datos.clienteEmail,
       p_forma_pago: datos.formaPago,
-      p_direccion: datos.direccion,
+      p_direccion: datos.direccionSinSql ?? datos.direccion,
       p_usar_envio_gratis: true,
     });
     if (r.error || !r.data?.ok) {
@@ -206,7 +194,7 @@ export async function guardarPedidos(supabase, datos) {
       canal: "webapp",
       cliente_email: datos.clienteEmail,
       forma_pago: datos.formaPago,
-      direccion: datos.direccion,
+      direccion: datos.direccionSinSql ?? datos.direccion,
     };
   }));
   if (r.error) {

@@ -79,13 +79,23 @@ export default function AvisoPedidos(props: Props) {
   const [invitar, setInvitar] = useState(function () {
     try { return localStorage.getItem("changuito.avisos-despues") !== "1"; } catch { return true; }
   });
+  const [suena, setSuena] = useState(function () { return audio?.state === "running"; });
   const anteriores = useRef<string[]>([]);
   const atendidos = useRef<string[]>(leer(clave));
   const sonidos = useRef(0);
 
   useEffect(function () {
-    document.addEventListener("pointerdown", prepararAudio);
-    return function () { document.removeEventListener("pointerdown", prepararAudio); };
+    // `click` y `touchend` son los toques que iPhone y Android aceptan para dar permiso de sonar.
+    function alTocar() {
+      prepararAudio();
+      window.setTimeout(function () { setSuena(audio?.state === "running"); }, 200);
+    }
+    document.addEventListener("click", alTocar);
+    document.addEventListener("touchend", alTocar);
+    return function () {
+      document.removeEventListener("click", alTocar);
+      document.removeEventListener("touchend", alTocar);
+    };
   }, []);
 
   useEffect(function () {
@@ -181,6 +191,7 @@ export default function AvisoPedidos(props: Props) {
           <div style={{ minWidth: 0 }}>
             <p style={{ margin: 0, fontSize: "20px", lineHeight: 1.15, fontWeight: 850 }}>{t.titulo}</p>
             <p style={{ margin: "2px 0 0", fontSize: "16px", lineHeight: 1.3, fontWeight: 650, overflowWrap: "anywhere" }}>{t.nota}</p>
+            {!suena && <p style={{ margin: "2px 0 0", fontSize: "14px", lineHeight: 1.3 }}>Toca la pantalla una vez para que también suene.</p>}
           </div>
         </div>
         <div style={{ display: "flex", gap: "8px" }}>

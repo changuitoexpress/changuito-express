@@ -6,7 +6,6 @@ export interface PedidoArmado {
   subtotal: number;
   costo_envio: number;
   total_pagar: number;
-  detalle: string;
 }
 interface ItemCarrito { id: string; nombre: string; precio: number; cantidad: number; negocio: string; negocio_id: string; tipo: string; salsas?: string[] }
 interface ConProductos { items_detalle?: unknown; detalle?: string | null }
@@ -14,7 +13,6 @@ interface ConProductos { items_detalle?: unknown; detalle?: string | null }
 export const ENVIO_SIN_ZONA: number;
 export const RECARGO_NEGOCIO_EXTRA: number;
 export const MAX_NEGOCIOS: number;
-export function dinero(n: number): string;
 export function limpiarTelefono(valor: unknown): string;
 export function verTelefono(valor: unknown): string;
 export function textoDireccion(dir: { calle?: string; numero_casa?: string; referencias?: string | null } | null, fraccionamiento?: string | null): string;
@@ -24,7 +22,6 @@ export function armarPedidos<T extends ItemCarrito>(datos: {
   carrito: T[];
   fraccionamiento: { nombre: string; costo_envio: number } | null;
   envioGratis?: boolean;
-  clienteNombre?: string;
   salsas?: (item: T) => string;
 }): PedidoArmado[];
 export function totalDe(pedidos: PedidoArmado[]): number;
@@ -45,7 +42,11 @@ export function guardarPedidos(supabase: any, datos: {
   telefono: string;
   formaPago: string;
   direccion: string;
+  /** Con referencias: solo se usa si la base todavía no tiene dónde guardarlas aparte. */
+  direccionSinSql?: string;
   instrucciones?: string | null;
+  /** La misma en cada reintento: si el pedido ya entró, no se guarda otra vez. */
+  clave?: string | null;
   fraccionamientoId?: string | null;
   envioGratis?: boolean;
 }): Promise<{ completo: boolean; ids: string[] }>;

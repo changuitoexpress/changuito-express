@@ -95,7 +95,7 @@ function crearPedidos(a: Fila, clienteId: string) {
   const envio = (zona ? zona.costo_envio : 50) + (a.p_pedidos.length - 1) * 15;
   const ids = a.p_pedidos.map(function (p: Fila, i: number) {
     const subtotal = p.items.reduce(function (s: number, x: Fila) { return s + x.importe; }, 0), costo = i === 0 ? envio : 0;
-    const fila = { id: crypto.randomUUID(), created_at: new Date().toISOString(), cliente_id: clienteId, cliente_email: "ana@demo.test", repartidor_id: null, negocio_id: p.negocio_id, negocio_nombre: base.merchants.find(function (m) { return m.id === p.negocio_id; })?.name, items_detalle: p.items, detalle: p.detalle, subtotal, costo_envio: costo, total_pagar: subtotal + costo, estatus: "pendiente", canal: "webapp", forma_pago: a.p_forma_pago, direccion: a.p_direccion, fraccionamiento: zona?.nombre ?? null, ganancia_admin: subtotal * 0.15 };
+    const fila = { id: crypto.randomUUID(), created_at: new Date().toISOString(), cliente_id: clienteId, cliente_email: "ana@demo.test", repartidor_id: null, negocio_id: p.negocio_id, negocio_nombre: base.merchants.find(function (m) { return m.id === p.negocio_id; })?.name, items_detalle: p.items, detalle: p.items.map(function (x: Fila) { return x.cantidad + " × " + x.nombre + (x.importe ? "" : " · por cotizar") + " ($" + x.importe + ")"; }).join("\n") + "\nEnvío: " + (i === 0 ? "$" + costo + " (" + (zona?.nombre ?? "zona por confirmar") + ")" : "va en el primer pedido") + "\nCliente por la app: " + (clienteId === USUARIOS.cliente.id ? "Ana Prueba" : "Carla Prueba"), subtotal, costo_envio: costo, total_pagar: subtotal + costo, estatus: "pendiente", canal: "webapp", forma_pago: a.p_forma_pago, direccion: a.p_direccion, fraccionamiento: zona?.nombre ?? null, ganancia_admin: subtotal * 0.15 };
     base.pedidos.push(fila);
     base.pedido_contacto.push({ pedido_id: fila.id, telefono: a.p_telefono, instrucciones: a.p_instrucciones, created_at: fila.created_at });
     return fila.id;
@@ -114,7 +114,7 @@ async function rpc(nombre: string, a: Fila): Promise<any> {
   return { data: null, error: { code: "PGRST202", message: "No existe en la prueba" } };
 }
 export function simularPedido() {
-  crearPedidos({ p_pedidos: [{ negocio_id: T, detalle: "3 × Orden de pastor ($285)\nEnvío: $65 (Cluster Nopal (prueba))\nCliente por la app: Carla Prueba", items: [{ nombre: "Orden de pastor", cantidad: 3, importe: 285 }] }], p_telefono: "2220000000", p_instrucciones: "Avisar en caseta", p_forma_pago: "efectivo", p_direccion: "Av. Imaginaria 45, Cluster Nopal (prueba) · Ref: casa azul", p_fraccionamiento_id: "f0000000-0000-4000-8000-000000000002" }, "c0000000-0000-4000-8000-000000000007");
+  crearPedidos({ p_pedidos: [{ negocio_id: T, items: [{ nombre: "Orden de pastor", cantidad: 3, importe: 285 }] }], p_telefono: "2220000000", p_instrucciones: "Referencias: casa azul · Avisar en caseta", p_forma_pago: "efectivo", p_direccion: "Av. Imaginaria 45, Cluster Nopal (prueba)", p_fraccionamiento_id: "f0000000-0000-4000-8000-000000000002" }, "c0000000-0000-4000-8000-000000000007");
 }
 function sesion() { const u = yo(); return { access_token: "demo", user: { id: u.id, email: u.email } }; }
 export function createClient(..._a: any[]): any {
