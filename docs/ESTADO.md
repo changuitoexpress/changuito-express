@@ -4,6 +4,20 @@
 
 ## Publicado en `main` (producción en Vercel)
 
+### PR #11: casilla del volante de publicidad (Claude Duet, publicada con el sí de Gallo del 30 dic 2026 en la noche)
+Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
+- **Panel del repartidor:** en cada pedido en camino hay una casilla «Volante entregado» y un botón «No traigo volantes». Para tocar «Marcar entregado» hay que contestar una de las dos.
+- **Nunca detiene una entrega:** si no hay señal o falta el SQL, el pedido se cierra igual y queda sin dato de volante. God Mode puede marcar entregado sin contestar.
+- **God Mode:** el detalle del pedido dice «Publicidad: volante entregado» o «no traía volantes».
+- **Para apagarlo** cuando no haya volantes: `PEDIR_VOLANTE = false` en `src/volantes.js`.
+- **Supabase, aplicado:** `supabase_volantes.sql`. Agrega la columna `pedidos.volante` y la función `registrar_volante` (solo contesta el repartidor asignado). No cambia permisos de la tabla; el SQL del PR #5 se puede correr después sin problema.
+- Toca `RepasDashboard.tsx` y `AdminGodMode.tsx` en líneas distintas a las de los PR #5 y #10.
+- **Falta:** verlo en un celular con una cuenta de repartidor. Solo sirve en pedidos que el repartidor cierra desde la app; al 31 dic hay una sola cuenta de repartidor.
+- La otra mitad, la sección «Anunciantes» de la página web, sigue en borrador (PR #2 de `changuito-qr-web`) hasta tener negocios reales.
+
+### Regla nueva: auditor antes de entregar (Claude Duet, con el sí de Gallo del 31 dic 2026)
+- Los trabajos grandes los revisa y califica un subagente aparte antes de entregarlos, con máximo tres revisiones (Gallo lo subió de dos a tres el mismo día). La regla está en `CLAUDE.md`, aquí y en `changuito-qr-web`. No cambia la app ni los permisos.
+
 ### Fusionados la noche del 29 dic 2026 (PR #4, #9 y #8)
 - **PR #4, ChanguiBot y Mandaditos:** al nombrar una tienda («ve al Walmart»), el chat abre el encargo de esa tienda con el texto del cliente. Nada entra al carrito hasta que la persona toca «Agregar al carrito». Si nombra dos tiendas, pide una a la vez.
 - **PR #9, rediseño segunda etapa:** panel del repartidor con un botón grande por estado, cuánto cobrar y «Cómo llegar»; panel de administración con lo urgente arriba; la app abre más ligera (fotos ligeras y solo cuando se van a ver); carga, entrada y pedido confirmado siguen la hora de Puebla (`?hora=18:00` para probar otra); seguimiento con la moto avanzando según el estado real.

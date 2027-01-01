@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Bot, Check, ChevronDown, ChevronRight, ChevronUp, Lock, MapPin, MessageCircle, X } from 'lucide-react';
 import { Icono } from './components/Icono';
+import { textoVolante } from './volantes.js';
 import { BARRA_ESTADO, EncabezadoPanel, Estado, PestanasPanel, TituloPanel, botonPrincipal, botonSecundario, colorEstado, pesos, tarjetaPanel } from './components/Panel';
 import { supabase, ThemeToggle } from './App';
 import { sumarComisiones } from './comisiones.js';
@@ -42,6 +43,7 @@ interface Pedido {
   pago_estado?:     string | null;
   pago_proveedor?:   string | null;
   items_detalle?:    Array<{ nombre?: string; cantidad?: number; importe?: number }> | null;
+  volante?:          string | null;
 }
 
 interface Metricas {
@@ -556,6 +558,10 @@ export default function AdminGodMode(props: AdminProps) {
                 <Icono e={pedido.pago_estado === 'aprobado' ? '✓' : pedido.forma_pago === 'efectivo' ? '💵' : '💳'} size={21} />
                 <span>{pago ? pago.charAt(0).toUpperCase() + pago.slice(1) : 'Sin forma de pago'}{pedido.canal ? ' · ' + (pedido.canal === 'webapp' ? 'App' : 'WhatsApp') : ''}</span>
               </p>
+            )}
+
+            {textoVolante(pedido.volante) && (
+              <p style={{ margin:0, fontSize:'16px', fontWeight:650 }}>Publicidad: {textoVolante(pedido.volante).toLowerCase()}</p>
             )}
 
             {/* Asignar repartidor */}
