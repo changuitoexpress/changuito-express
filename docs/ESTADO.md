@@ -16,7 +16,7 @@ Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
 - La otra mitad, la sección «Anunciantes» de la página web, sigue en borrador (PR #2 de `changuito-qr-web`) hasta tener negocios reales.
 
 ### Regla nueva: auditor antes de entregar (Claude Duet, con el sí de Gallo del 31 dic 2026)
-- Los trabajos grandes los revisa y califica un subagente aparte antes de entregarlos, con máximo dos rondas. La regla está en `CLAUDE.md`, aquí y en `changuito-qr-web`. No cambia la app ni los permisos.
+- Los trabajos grandes los revisa y califica un subagente aparte antes de entregarlos, con máximo tres revisiones (Gallo lo subió de dos a tres el mismo día). La regla está en `CLAUDE.md`, aquí y en `changuito-qr-web`. No cambia la app ni los permisos.
 
 ### Fusionados la noche del 29 dic 2026 (PR #4, #9 y #8)
 - **PR #4, ChanguiBot y Mandaditos:** al nombrar una tienda («ve al Walmart»), el chat abre el encargo de esa tienda con el texto del cliente. Nada entra al carrito hasta que la persona toca «Agregar al carrito». Si nombra dos tiendas, pide una a la vez.

@@ -24,7 +24,7 @@ Ninguna de las dos ve las conversaciones de la otra. Lo que tienen en común es 
 Lo pidió Gallo el 31 dic 2026 para todos los trabajos que siguen.
 
 - **En trabajos grandes** (una pantalla o función nueva, un rediseño, pagos, pedidos o base de datos), antes de entregar, un subagente aparte que no hizo el trabajo lo audita: busca fallas con prueba y lo califica del 1 al 10. Solo revisa: no edita ni publica.
-- **Máximo dos rondas:** auditar, corregir y auditar una vez más. Si después quedan fallas, no se sigue dando vueltas: se le dicen a Gallo.
+- **Máximo tres revisiones:** la segunda y la tercera se hacen solo si quedan fallas que valga la pena corregir. Si después de la tercera quedan fallas, no se sigue dando vueltas: se le dicen a Gallo.
 - **Al entregar, dile a Gallo** la calificación, qué se corrigió y qué no pudo revisar el auditor.
 - **En cambios chicos no aplica** (un texto, un color, un precio): se hace solo lo pedido y se entrega.
 - **Los permisos no cambian:** publicar sigue esperando el sí de Gallo. Una buena calificación no lo sustituye.
