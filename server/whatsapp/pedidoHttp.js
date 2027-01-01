@@ -65,7 +65,7 @@ async function yaRegistrado(clave, telefono, leer) {
   if (!links?.length) return null;
   const corto = x => String(x ?? "").replace(/^521?(?=\d{10}$)/, "");
   const guardado = links[0].conversation?.contact?.phone;
-  if (guardado && corto(guardado) !== corto(telefono)) throw fail(409, "Esa clave ya se usó para otro cliente.");
+  if (!guardado || corto(guardado) !== corto(telefono)) throw fail(409, "Esa clave ya se usó para otro cliente.");
   const ids = links.map(l => l.pedido_id);
   const pedidos = await leer("pedidos?select=id,total_pagar,costo_envio&id=in.(" + ids.map(encodeURIComponent).join(",") + ")");
   const suma = (k) => Math.round((pedidos ?? []).reduce((a, p) => a + Number(p[k] ?? 0), 0) * 100) / 100;
