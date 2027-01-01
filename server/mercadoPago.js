@@ -662,10 +662,28 @@ async function searchAndVerifyPayment(checkout) {
   }) ?? null;
 }
 
+// La app pregunta esto antes de ofrecer el pago en línea. Solo contesta sí o no:
+// nunca dice qué clave falta. En producción se exige además el cobro real, para
+// que ningún cliente llegue a un pago de prueba.
+export function onlinePaymentAvailable() {
+  const claves = [
+    "MERCADOPAGO_ACCESS_TOKEN",
+    "MERCADOPAGO_WEBHOOK_SECRET",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "VITE_SUPABASE_URL",
+    "VITE_SUPABASE_ANON_KEY",
+  ];
+  if (claves.some(function (clave) { return !String(process.env[clave] ?? "").trim(); })) return false;
+  return process.env.VERCEL_ENV !== "production" || paymentMode() === "production";
+}
+
 async function paymentStatus(req, res) {
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
     return sendJson(res, 405, { error: "Método no permitido." });
+  }
+  if (new URL(req.url ?? "/", "http://localhost").searchParams.get("disponible") === "1") {
+    return sendJson(res, 200, { disponible: onlinePaymentAvailable() });
   }
   let user;
   try {

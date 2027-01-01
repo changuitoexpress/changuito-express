@@ -71,6 +71,17 @@ Ya revisado el 29 dic: en `pedidos`, `cliente_id`, `cliente_email` y `canal` ace
 - Ligar la cuenta de Gallo a un negocio en `merchant_admins` para que vea la pestaña Pedidos.
 - Alta en el SAT y verificación en Meta Business: Gallo las deja para el final.
 
+## En borrador: pedido completo, avisos y pago en línea escondido (rama `pedido-completo-avisos`, Claude Duet, 31 dic 2026 en la noche)
+Salió de la auditoría de la app. Gallo pidió avanzar todo lo que se pudiera; publicar y aplicar el SQL esperan su sí.
+- **Pedido completo:** las dos cajas (la general y la de cada negocio) piden fraccionamiento y celular a 10 dígitos, y guardan productos en `items_detalle` `[{nombre, cantidad, importe}]`, subtotal, envío, fraccionamiento y teléfono. El fraccionamiento queda en la dirección guardada, así el envío correcto sale también la siguiente vez. La caja de cada negocio ya separa un pedido por negocio.
+- **`pedidos.detalle`** sigue el formato del bot («2 × Nombre ($50)»). El último renglón dice «Cliente por la app: Nombre», sin teléfono. Un mandadito sale como «1 × … · por cotizar ($0)».
+- **Teléfono aparte:** va en la tabla `pedido_contacto`. Lo leen el administrador, el cliente y el repartidor que lleva el pedido, mientras lo lleva.
+- **Avisos:** administrador y repartidores ven una franja con sonido y vibración al entrar un pedido, en cualquier pantalla de la app (`src/components/AvisoPedidos.tsx`). Revisa en vivo y cada 30 s. **Solo funciona con la app abierta**; avisar con la app cerrada necesita otra pieza (notificaciones push con claves).
+- **Paneles:** repartidor y God Mode se actualizan solos, y muestran productos y botón para llamar al cliente.
+- **Pago en línea:** la app pregunta a `/api/mercadopago/status?disponible=1` y solo muestra Mercado Pago cuando todas las claves están puestas. En producción pide además `MERCADOPAGO_MODE=production`.
+- **Supabase, SIN aplicar:** `supabase_pedido_completo.sql` (columnas `detalle` y `fraccionamiento`, tabla `pedido_contacto`, función `crear_pedidos_app`). Probado en Postgres 16 local con `tests/pedidoCompleto.database.sql`. Se puede correr antes o después del SQL del PR #5.
+- **Orden para publicar:** primero el SQL y luego la app. Si se publica sin el SQL, los pedidos entran como antes (sin productos ni teléfono guardados), pero ya con subtotal, envío y fraccionamiento.
+
 ## Cómo mantener este archivo
 - Quien cambie algo importante (Claude Code o Claude Duet) actualiza este archivo en el mismo PR: qué cambió, en qué PR y con fecha. Cambia también la línea de "Última actualización".
 - Cuando un PR se fusione, pásalo de "En borrador" a "Publicado". Cuando Gallo decida algo, muévelo de "Decisiones abiertas" a donde toque, con su respuesta.

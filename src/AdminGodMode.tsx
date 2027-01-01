@@ -6,6 +6,9 @@ import { textoVolante } from './volantes.js';
 import { BARRA_ESTADO, EncabezadoPanel, Estado, PestanasPanel, TituloPanel, botonPrincipal, botonSecundario, colorEstado, pesos, tarjetaPanel } from './components/Panel';
 import { supabase, ThemeToggle } from './App';
 import { sumarComisiones } from './comisiones.js';
+import { ContactoPedido, ListaProductos, useContactos } from './components/ProductosPedido';
+import { EVENTO_PEDIDOS } from './components/AvisoPedidos';
+import { notaDetalle, productosDe } from './pedidoCompleto.js';
 import type { AppSession, Theme } from './App';
 import AdminResumen from './admin/AdminResumen';
 import AdminCatalogo from './admin/AdminCatalogo';
@@ -72,6 +75,8 @@ function estaAbiertoAhora(m: any): boolean {
 }
 
 interface AdminProps {
+  /** Cambia al tocar «Ver pedido» en el aviso de pedido nuevo. */
+  verPedidos?:   number;
   session:       AppSession;
   theme:         Theme;
   onThemeToggle: () => void;
@@ -159,6 +164,7 @@ export default function AdminGodMode(props: AdminProps) {
   const [syncMsg, setSyncMsg]             = useState('');
   const [yarvisAbierto, setYarvisAbierto] = useState(false);
   const yarvisUploads = useRef(new Map<string, string>());
+  const { contactos, cargarContactos } = useContactos();
 
   // Verificar que sea admin
   if (props.session.user.email !== ADMIN_EMAIL) {
@@ -174,8 +180,8 @@ export default function AdminGodMode(props: AdminProps) {
     );
   }
 
-  const fetchMetricas = useCallback(async function() {
-    setLoadingM(true);
+  const fetchMetricas = useCallback(async function(sinParpadeo?: unknown) {
+    if (sinParpadeo !== true) setLoadingM(true);
     try {
       const hoy = new Date(); hoy.setHours(0,0,0,0);
       const hoyISO = hoy.toISOString();
@@ -214,9 +220,10 @@ export default function AdminGodMode(props: AdminProps) {
     finally { setLoadingM(false); }
   }, []);
 
-  const fetchPedidos = useCallback(async function() {
-    setLoadingP(true);
+  const fetchPedidos = useCallback(async function(sinParpadeo?: unknown) {
+    if (sinParpadeo !== true) setLoadingP(true);
     try {
+      void cargarContactos();
       let q = supabase.from('pedidos').select('*').order('created_at', { ascending:false }).limit(100);
       if (filtroEstatus !== 'todos') q = q.eq('estatus', filtroEstatus);
       const { data, error: err } = await q;
@@ -224,7 +231,17 @@ export default function AdminGodMode(props: AdminProps) {
       setPedidos(data ?? []);
     } catch(e: any) { setError(e.message); }
     finally { setLoadingP(false); }
-  }, [filtroEstatus]);
+  }, [filtroEstatus, cargarContactos]);
+
+  // Cuando entra o se va un pedido, el panel se actualiza solo, sin parpadear.
+  useEffect(function() {
+    function refrescar() { void fetchPedidos(true); void fetchMetricas(true); }
+    window.addEventListener(EVENTO_PEDIDOS, refrescar);
+    return function() { window.removeEventListener(EVENTO_PEDIDOS, refrescar); };
+  }, [fetchPedidos, fetchMetricas]);
+  useEffect(function() {
+    if (props.verPedidos) { setFiltro('pendiente'); setTab('pedidos'); }
+  }, [props.verPedidos]);
 
   async function autoSyncHorarios(lista: any[]) {
     const desfasados = lista.filter(function(m) {
@@ -529,23 +546,17 @@ export default function AdminGodMode(props: AdminProps) {
                 <p style={{ margin:0, fontSize:'16px', lineHeight:1.4, fontWeight:700, overflowWrap:'anywhere' }}>{pedido.direccion}</p>
               </div>
             )}
-            {pedido.detalle && (
+            <ContactoPedido contacto={contactos[pedido.id]} />
+            {notaDetalle(pedido) && (
               <div>
                 <p style={etiqueta}>Detalle</p>
-                <p style={{ fontSize:'16px', margin:0, lineHeight:1.45, whiteSpace:'pre-wrap', overflowWrap:'anywhere' }}>{pedido.detalle}</p>
+                <p style={{ fontSize:'16px', margin:0, lineHeight:1.45, whiteSpace:'pre-wrap', overflowWrap:'anywhere' }}>{notaDetalle(pedido)}</p>
               </div>
             )}
-            {Array.isArray(pedido.items_detalle) && pedido.items_detalle.length > 0 && (
+            {productosDe(pedido).length > 0 && (
               <div>
                 <p style={etiqueta}>Productos del pedido</p>
-                {pedido.items_detalle.map(function(item, index){
-                  return (
-                    <p key={index} style={{ display:'flex', justifyContent:'space-between', gap:'12px', fontSize:'16px', lineHeight:1.4, margin:'0 0 4px' }}>
-                      <span>{Math.max(1, Number(item.cantidad) || 1)} × {item.nombre ?? 'Producto'}</span>
-                      {typeof item.importe === 'number' && <span className="ce-price" style={{ fontWeight:700 }}>{pesos(item.importe)}</span>}
-                    </p>
-                  );
-                })}
+                <ListaProductos pedido={pedido} />
               </div>
             )}
             {(pago || pedido.canal) && (

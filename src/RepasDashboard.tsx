@@ -11,6 +11,9 @@ import {
 import { Arte } from "./components/Changuito";
 import { Icono } from "./components/Icono";
 import PasoVolante from "./components/PasoVolante";
+import { ContactoPedido, ListaProductos, useContactos } from "./components/ProductosPedido";
+import { EVENTO_PEDIDOS } from "./components/AvisoPedidos";
+import { direccionParaMapa, notaDetalle } from "./pedidoCompleto.js";
 import { faltaVolante, PEDIR_VOLANTE, registrarVolante } from "./volantes.js";
 import type { Volante } from "./volantes.js";
 import { EncabezadoPanel, Estado, PestanasPanel, TituloPanel, botonPrincipal, botonSecundario, pesos, tarjetaPanel, textoCobro } from "./components/Panel";
@@ -24,6 +27,7 @@ interface Pedido {
   negocio_nombre: string | null;
   cliente_email: string | null;
   detalle: string | null;
+  items_detalle?: unknown;
   direccion: string | null;
   total_pagar: number | null;
   estatus: string;
@@ -35,6 +39,8 @@ interface Pedido {
 }
 
 interface Props {
+  /** Cambia al tocar «Ver pedido» en el aviso de pedido nuevo. */
+  verPedidos?: number;
   session: AppSession;
   theme: Theme;
   onThemeToggle: () => void;
@@ -73,6 +79,7 @@ export default function RepasDashboard(props: Props) {
   const [accessRevoked, setAccessRevoked] = useState(false);
   const [volantes, setVolantes] = useState<Record<string, Volante | null>>({});
   const [avisoVolante, setAvisoVolante] = useState<string | null>(null);
+  const { contactos, cargarContactos } = useContactos();
   const entregandoRef = useRef<string | null>(null);
   const accessRevokedRef = useRef(false);
   const miId = props.session.user.id;
@@ -82,23 +89,34 @@ export default function RepasDashboard(props: Props) {
     props.session.user.email === "uliseseven.7@gmail.com";
   const hasAccess = puedeAcceder && !accessRevoked;
 
-  const fetchPedidos = useCallback(async function () {
+  const fetchPedidos = useCallback(async function (sinParpadeo?: unknown) {
     if (!puedeAcceder || accessRevokedRef.current) return;
-    setLoading(true);
+    if (sinParpadeo !== true) setLoading(true);
     try {
+      void cargarContactos();
       const { data } = await supabase
         .from("pedidos")
         .select("*")
         .order("created_at", { ascending: false })
         .limit(100);
       if (!puedeAcceder || accessRevokedRef.current) return;
-      setPedidos(data ?? []);
+      if (data) setPedidos(data);
     } catch (e) {
       console.error(e);
     } finally {
       if (puedeAcceder && !accessRevokedRef.current) setLoading(false);
     }
-  }, [puedeAcceder]);
+  }, [puedeAcceder, cargarContactos]);
+
+  // Cuando entra o se va un pedido, la lista se actualiza sola, sin parpadear.
+  useEffect(function () {
+    function refrescar() { void fetchPedidos(true); }
+    window.addEventListener(EVENTO_PEDIDOS, refrescar);
+    return function () { window.removeEventListener(EVENTO_PEDIDOS, refrescar); };
+  }, [fetchPedidos]);
+  useEffect(function () {
+    if (props.verPedidos) setTab("disponibles");
+  }, [props.verPedidos]);
 
   useEffect(
     function () {
@@ -276,10 +294,11 @@ export default function RepasDashboard(props: Props) {
             <p style={{ margin: 0, fontSize: "18px", lineHeight: 1.35, fontWeight: 750, overflowWrap: "anywhere" }}>{pedido.direccion}</p>
           </div>
         )}
-        {pedido.detalle && (
+        <ListaProductos pedido={pedido} />
+        {notaDetalle(pedido) && (
           <div style={{ display: "flex", alignItems: "flex-start", gap: "10px", color: "var(--text-secondary)" }}>
             <Icono e="📝" size={22} style={{ marginTop: "1px" }} />
-            <p style={{ margin: 0, fontSize: "16px", lineHeight: 1.45, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{pedido.detalle}</p>
+            <p style={{ margin: 0, fontSize: "16px", lineHeight: 1.45, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{notaDetalle(pedido)}</p>
           </div>
         )}
         {cobro && (
@@ -357,9 +376,10 @@ export default function RepasDashboard(props: Props) {
                   </div>
                   <h3 style={{ margin: 0, fontSize: "21px", lineHeight: 1.2, fontWeight: 850, overflowWrap: "anywhere" }}>{pedido.negocio_nombre ?? "Pedido"}</h3>
                   {DatosPedido(pedido)}
+                  <ContactoPedido contacto={contactos[pedido.id]} />
                   <div style={{ display: "flex", gap: "10px" }}>
                     {pedido.direccion && (
-                      <a href={"https://maps.google.com/?q=" + encodeURIComponent(pedido.direccion)} target="_blank" rel="noreferrer" className="ce-press" style={{ ...botonSecundario, flex: "1 1 auto" }}>
+                      <a href={"https://maps.google.com/?q=" + encodeURIComponent(direccionParaMapa(pedido.direccion))} target="_blank" rel="noreferrer" className="ce-press" style={{ ...botonSecundario, flex: "1 1 auto" }}>
                         <Navigation size={20} aria-hidden="true" style={{ flexShrink: 0 }} /> Cómo llegar
                       </a>
                     )}
@@ -437,6 +457,7 @@ export default function RepasDashboard(props: Props) {
                       <p style={{ margin: 0, fontSize: "17px", lineHeight: 1.35, fontWeight: 700, overflowWrap: "anywhere" }}>{pedido.direccion}</p>
                     </div>
                   )}
+                  <ListaProductos pedido={pedido} />
                   <button type="button" className="ce-press" onClick={function () { tomarPedido(pedido.id); }} style={botonPrincipal}>
                     <Icono e="🛵" size={26} /> Tomar este pedido
                   </button>

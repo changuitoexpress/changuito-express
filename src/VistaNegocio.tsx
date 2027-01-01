@@ -18,7 +18,9 @@ import {
   Trash2,
 } from "lucide-react";
 import { supabase, ThemeToggle } from "./App";
-import { iniciarPagoMercadoPago } from "./mercadoPagoCheckout";
+import { iniciarPagoMercadoPago, usePagoEnLinea } from "./mercadoPagoCheckout";
+import { CamposEntrega, guardarDireccion, registrarPedido, useEntrega, type DireccionGuardada } from "./cajaPedido";
+import { textoDireccion } from "./pedidoCompleto.js";
 import { parseImageUrls, ProductImageCarousel } from "./ChanguiShopping";
 import type { Theme } from "./App";
 import type { Merchant, CartItem } from "./Dashboard";
@@ -29,25 +31,11 @@ import { Changuito } from "./components/Changuito";
 import SmartImg from "./components/SmartImg";
 import { Icono } from "./components/Icono";
 import { estadoHorario, type TurnoSemanal } from "./horarioNegocio";
-import { esProductoOculto, salsasPorUnidad, salsasFaltantes, resumenSalsas, lineaSalsasWhatsApp, recortarSalsas, SALSAS_WINGS_ARMY } from "./productOptions";
+import { esProductoOculto, salsasPorUnidad, salsasFaltantes, resumenSalsas, recortarSalsas, SALSAS_WINGS_ARMY } from "./productOptions";
 import { getMerchantBrand, cargarFuenteMarca, tintaDeMarca, contraste } from "./merchantBrand";
 
 // ─── Tipos ────────────────────────────────────────────────────────────────────
-interface Direccion {
-  id: string;
-  alias: string;
-  calle: string;
-  numero_casa: string;
-  referencias: string | null;
-  preferencias_entrega: string | null;
-  es_principal: boolean;
-}
-
-interface Fraccionamiento {
-  id: string;
-  nombre: string;
-  costo_envio: number;
-}
+type Direccion = DireccionGuardada;
 
 const FORMAS_PAGO_VN = [
   { id: 'efectivo',       label: 'Efectivo',         emoji: '💵' },
@@ -270,11 +258,13 @@ export default function VistaNegocio(props: VistaNegocioProps) {
   const [numeroDir, setNumeroDir] = useState('');
   const [referenciasDir, setReferenciasDir] = useState('');
   const [preferenciasDir, setPreferenciasDir] = useState('');
-  const [formaPago, setFormaPago] = useState('efectivo');
-  const [fraccionamientos, setFraccionamientos] = useState<Fraccionamiento[]>([]);
-  const [fraccionamientoSel, setFraccionamientoSel] = useState<Fraccionamiento | null>(null);
-  const [fracSearch, setFracSearch] = useState('');
-  const [costoEnvioModal, setCostoEnvioModal] = useState(COSTO_ENVIO);
+  const [formaElegida, setFormaPago] = useState('efectivo');
+  const entrega = useEntrega(modalOpen, formaNueva ? null : dirSeleccionada);
+  const fraccionamientoSel = entrega.zona;
+  const pagoEnLinea = usePagoEnLinea();
+  const formasPago = FORMAS_PAGO_VN.filter(function (f) { return f.id !== 'en_linea' || pagoEnLinea; });
+  const formaPago = formasPago.some(function (f) { return f.id === formaElegida; }) ? formaElegida : 'efectivo';
+  const [whatsappUrl, setWhatsappUrl] = useState('');
   const [modalLimite, setModalLimite] = useState(false);
   const [salsaPara, setSalsaPara] = useState<Product | null>(null);
 
@@ -293,9 +283,6 @@ export default function VistaNegocio(props: VistaNegocioProps) {
   useEffect(function () {
     if (!modalOpen) return;
     setPaso('direccion');
-    setFraccionamientoSel(null);
-    setCostoEnvioModal(COSTO_ENVIO);
-    setFracSearch('');
     setFormaPago('efectivo');
     setErrorPedido('');
     async function loadDirecciones() {
@@ -319,17 +306,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
         }
       } catch { setFormaNueva(true); }
     }
-    async function loadFraccionamientos() {
-      try {
-        const { data } = await supabase
-          .from('fraccionamientos')
-          .select('id,nombre,costo_envio')
-          .order('nombre', { ascending: true });
-        if (data) setFraccionamientos(data as Fraccionamiento[]);
-      } catch { /* ignore */ }
-    }
     loadDirecciones();
-    loadFraccionamientos();
   }, [modalOpen]);
 
   // Fetch productos
@@ -491,6 +468,13 @@ export default function VistaNegocio(props: VistaNegocioProps) {
     setErrorPedido('');
   }
 
+  /** Lo que falta en el paso de dirección; vacío si ya se puede seguir. */
+  function faltaEntrega(): string {
+    if (formaNueva && (!calleDir.trim() || !numeroDir.trim())) return 'Ingresa calle y número de tu dirección.';
+    if (!formaNueva && !dirSeleccionada) return 'Elige una dirección de entrega.';
+    return entrega.falta();
+  }
+
   // ── Confirmar pedido (3-step) ─────────────────────────────────────────────────
   async function confirmarPedido() {
     const carritoActual = props.carritoGlobal && props.carritoGlobal.length > 0
@@ -511,130 +495,64 @@ export default function VistaNegocio(props: VistaNegocioProps) {
       setErrorPedido('Los mandaditos se cotizan por escrito. Elige efectivo o transferencia para este pedido.');
       return;
     }
+    const pendiente = faltaEntrega();
+    if (pendiente) {
+      setPaso('direccion');
+      setErrorPedido(pendiente);
+      return;
+    }
     setEnviando(true);
     setErrorPedido('');
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      const uid = session?.user?.id ?? null;
+      const uid = session?.user?.id;
+      if (!uid) throw new Error('Tu sesión venció. Inicia sesión de nuevo para pedir.');
 
-      // Resolve address string
-      let dirString = '';
-      let zonaStr = '';
-      if (formaNueva) {
-        if (!calleDir.trim() || !numeroDir.trim()) {
-          setErrorPedido('Ingresa calle y número de tu dirección.');
-          setEnviando(false);
-          return;
-        }
-        dirString = calleDir.trim() + ' ' + numeroDir.trim() + (referenciasDir.trim() ? ', ' + referenciasDir.trim() : '');
-        // Save new address
-        await supabase.from('direcciones_cliente').insert({
-          cliente_id: uid,
-          alias: aliasDir || 'Casa',
-          calle: calleDir.trim(),
-          numero_casa: numeroDir.trim(),
-          referencias: referenciasDir.trim() || null,
-          preferencias_entrega: preferenciasDir.trim() || null,
-          es_principal: direcciones.length === 0,
+      let dir = formaNueva ? null : dirSeleccionada;
+      if (!dir) {
+        dir = await guardarDireccion(uid, entrega, {
+          alias: aliasDir, calle: calleDir, numero: numeroDir, referencias: referenciasDir, instrucciones: preferenciasDir, principal: direcciones.length === 0,
         });
-      } else if (dirSeleccionada) {
-        dirString = dirSeleccionada.calle + ' ' + dirSeleccionada.numero_casa + (dirSeleccionada.referencias ? ', ' + dirSeleccionada.referencias : '');
-      } else {
-        setErrorPedido('Selecciona una dirección de entrega.');
-        setEnviando(false);
-        return;
+        // Ya quedó guardada: si algo falla después, al reintentar no se duplica.
+        const guardada = dir;
+        setDirecciones(function (prev) { return [...prev, guardada]; });
+        setDirSel(guardada);
+        setFormaNueva(false);
       }
-
-      if (fraccionamientoSel) zonaStr = fraccionamientoSel.nombre;
-
-      const todosLosItems = props.carritoGlobal && props.carritoGlobal.length > 0
-        ? props.carritoGlobal
-        : carritoLocal;
-
-      const subtotalItems = todosLosItems.reduce(function(a, i) { return a + i.precio * i.cantidad; }, 0);
-      const negCount = new Set(todosLosItems.map(function(i) { return i.negocio_id; })).size;
-      const baseEnvio = fraccionamientoSel ? fraccionamientoSel.costo_envio : costoEnvioModal;
-      const totalEnvio = baseEnvio + Math.max(0, negCount - 1) * 15;
-      const totalFinal = subtotalItems + totalEnvio;
+      void entrega.recordar(dir);
 
       if (formaPago === 'en_linea') {
         const checkout = await iniciarPagoMercadoPago(
-          todosLosItems.map(function (item) {
+          carritoActual.map(function (item) {
             return { id: item.id, quantity: item.cantidad };
           }),
-          dirString,
+          textoDireccion(dir, fraccionamientoSel?.nombre),
           fraccionamientoSel?.id ?? null,
         );
         window.location.assign(checkout.init_point);
         return;
       }
 
-      // Group by negocio
-      const porNegocio: Record<string, typeof todosLosItems> = {};
-      todosLosItems.forEach(function(item) {
-        if (!porNegocio[item.negocio_id]) porNegocio[item.negocio_id] = [];
-        porNegocio[item.negocio_id].push(item);
+      const enlace = await registrarPedido({
+        carrito: carritoActual,
+        clienteId: uid,
+        clienteEmail,
+        clienteNombre: entrega.nombre,
+        direccion: dir,
+        entrega,
+        formaPago,
+        nombrePago: FORMAS_PAGO_VN.find(function (f) { return f.id === formaPago; })?.label ?? formaPago,
+        envioGratis: false,
       });
-
-      // Un solo pedido para todo el carrito
-      const negocioNombres = Array.from(new Set(todosLosItems.map(function(i) { return i.negocio; }))).join(', ');
-      const primerNegocioId = todosLosItems[0]?.negocio_id ?? '';
-      const { error: errPedido } = await supabase.from('pedidos').insert({
-        cliente_id: uid,
-        negocio_id: primerNegocioId,
-        negocio_nombre: negocioNombres,
-        total_pagar: totalFinal,
-        estatus: 'pendiente',
-        canal: 'webapp',
-        cliente_email: clienteEmail,
-        forma_pago: formaPago,
-        direccion: dirString,
-      });
-      if (errPedido) {
-        console.error('[Changuito] Error guardando pedido:', errPedido);
-        throw new Error(errPedido.message);
-      }
-
-      // Build WhatsApp message
-      const PAGO_LABELS: Record<string, string> = {
-        efectivo: '💵 Efectivo', tarjeta: '💳 Tarjeta',
-        transferencia: '📲 Transferencia', en_linea: '🌐 Pago en línea',
-      };
-      const linea = '━━━━━━━━━━━━━━━━━━━━━━';
-      let msg = '*🛵 CHANGUITO EXPRESS*\n' + linea + '\n';
-      msg += '👤 *Cliente:* ' + clienteEmail + '\n';
-      msg += '📍 *Dirección:* ' + dirString + '\n';
-      if (zonaStr) msg += '🏘️ *Zona:* ' + zonaStr + '\n';
-      msg += '💳 *Pago:* ' + (PAGO_LABELS[formaPago] ?? formaPago) + '\n';
-      msg += linea + '\n\n';
-
-      Object.entries(porNegocio).forEach(function([_, items]) {
-        const negName = (items[0] as CartItem).negocio;
-        msg += '🍽️ *' + negName.toUpperCase() + '*\n';
-        (items as CartItem[]).forEach(function(item) {
-          if (esItemBloqueado(item)) return;
-          if (item.tipo === 'mandadito') {
-            msg += '   📝 ' + item.nombre + '\n';
-          } else {
-            msg += '   • ' + item.nombre + ' x' + item.cantidad + ' = $' + (item.precio * item.cantidad).toFixed(2) + '\n';
-            msg += lineaSalsasWhatsApp(item);
-          }
-        });
-        msg += linea + '\n';
-      });
-
-      msg += '\n🚚 *Envío:* $' + totalEnvio.toFixed(2);
-      if (zonaStr) msg += ' (' + zonaStr + ')';
-      if (negCount > 1) msg += ' [+$' + ((negCount - 1) * 15).toFixed(0) + ' multi]';
-      msg += '\n*💰 TOTAL: $' + totalFinal.toFixed(2) + '*';
-
-      window.open('https://wa.me/' + PHONE_SOPORTE + '?text=' + encodeURIComponent(msg), '_blank');
+      setWhatsappUrl(enlace);
+      // Si el celular bloquea la ventana, la pantalla de pedido registrado trae el botón.
+      window.open(enlace, '_blank');
 
       if (props.onUpdateCarritoGlobal) props.onUpdateCarritoGlobal([]);
       setCarritoLocal([]);
       setModalOpen(false);
     } catch (err: any) {
-      setErrorPedido('Error inesperado: ' + (err.message ?? 'intenta de nuevo.'));
+      setErrorPedido(err.message ?? 'No pudimos registrar tu pedido. Intenta de nuevo.');
     } finally {
       setEnviando(false);
     }
@@ -690,7 +608,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
 
   // Pie de la caja: el total y el botón principal, siempre a la vista.
   function pieCaja(boton: React.ReactNode) {
-    const total = subtotalGlobal + (fraccionamientoSel ? fraccionamientoSel.costo_envio : costoEnvioModal) + Math.max(0, negociosCount - 1) * 15;
+    const total = subtotalGlobal + entrega.tarifa + Math.max(0, negociosCount - 1) * 15;
     return (
       <div className="ce-pie">
         <p style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", margin: "0 0 10px", fontSize: "15px", fontWeight: 700, color: "var(--text-secondary)" }}>
@@ -1140,47 +1058,11 @@ export default function VistaNegocio(props: VistaNegocioProps) {
                   </div>
                 )}
 
-                {/* Fraccionamiento */}
-                <div style={{ marginBottom:"16px" }}>
-                  <p style={{ fontSize:"14px", fontWeight:700, color:"var(--text-muted)", margin:"0 0 6px 0" }}><Icono e="🏘" size={13} style={{ marginRight: "6px", verticalAlign: "-2px" }} />Zona de entrega</p>
-                  {fraccionamientoSel ? (
-                    <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"10px 14px", borderRadius:"12px", border:"2px solid var(--nb-p)", background:"var(--nb-dim)" }}>
-                      <span style={{ fontSize:"14px", fontWeight:800, color:"var(--text-primary)" }}>{fraccionamientoSel.nombre}</span>
-                      <div style={{ display:"flex", alignItems:"center", gap:"10px" }}>
-                        <span style={{ fontSize:"14px", fontWeight:800, color:"var(--nb-tint)" }}>${fraccionamientoSel.costo_envio}</span>
-                        <button onClick={function(){ setFraccionamientoSel(null); setCostoEnvioModal(COSTO_ENVIO); setFracSearch(""); }}
-                          style={{ background:"none", border:"none", cursor:"pointer", color:"var(--text-muted)", padding:0, lineHeight:0 }}>
-                          <X style={{ width:"14px", height:"14px" }} />
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <>
-                      <input value={fracSearch} onChange={function(e){ setFracSearch(e.target.value); }} placeholder="Buscar fraccionamiento..."
-                        style={{ width:"100%", boxSizing:"border-box", padding:"13px 15px", borderRadius:"15px", border:"1px solid var(--border-subtle)", background:"var(--bg-card)", color:"var(--text-primary)", fontSize:"16px", outline:"none", marginBottom:"4px" }} />
-                      {fracSearch.trim() !== '' && (
-                        <div style={{ maxHeight:"130px", overflowY:"auto", borderRadius:"11px", border:"1px solid var(--border-subtle)", background:"var(--bg-card)" }}>
-                          {fraccionamientos.filter(function(f){ return f.nombre.toLowerCase().includes(fracSearch.toLowerCase()); }).map(function(f){
-                            return (
-                              <div key={f.id} onClick={function(){ setFraccionamientoSel(f); setCostoEnvioModal(f.costo_envio); setFracSearch(''); }}
-                                style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"9px 13px", cursor:"pointer", borderBottom:"1px solid var(--border-subtle)" }}>
-                                <span style={{ fontSize:"14px", fontWeight:700, color:"var(--text-primary)" }}>{f.nombre}</span>
-                                <span style={{ fontSize:"14px", fontWeight:800, color:"var(--nb-tint)" }}>${f.costo_envio}</span>
-                              </div>
-                            );
-                          })}
-                          {fraccionamientos.filter(function(f){ return f.nombre.toLowerCase().includes(fracSearch.toLowerCase()); }).length === 0 && (
-                            <p style={{ fontSize:"14px", color:"var(--text-muted)", padding:"10px 13px", margin:0 }}>Sin resultados</p>
-                          )}
-                        </div>
-                      )}
-                    </>
-                  )}
-                </div>
+                <CamposEntrega entrega={entrega} acento="var(--nb-p)" fondo="var(--nb-dim)" />
 
                 {errorPedido !== '' && <p role="alert" style={{ fontSize:"15px", fontWeight:700, color:"var(--tinta-roja)", marginBottom:"10px" }}><Icono e="⚠" size={16} style={{ marginRight: "6px", verticalAlign: "-3px" }} />{errorPedido}</p>}
                 {pieCaja(
-                <button onClick={function(){ setPaso('pago'); setErrorPedido(''); }}
+                <button onClick={function(){ const pendiente = faltaEntrega(); setErrorPedido(pendiente); if (!pendiente) setPaso('pago'); }}
                   disabled={!dirSeleccionada && !formaNueva}
                   style={{ width:"100%", background:"var(--nb-p)", color:"var(--nb-pi)", fontWeight:900, fontSize:"16px", padding:"17px", borderRadius:"20px", border:"none", cursor: (!dirSeleccionada && !formaNueva) ? "not-allowed" : "pointer", opacity: (!dirSeleccionada && !formaNueva) ? 0.5 : 1 }}>
                   Continuar →
@@ -1198,7 +1080,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
                 <h2 style={{ ...tituloMarca, fontSize:"27px", lineHeight:1.1, color:"var(--text-primary)", margin:"0 0 4px 0" }}>¿Cómo pagas?</h2>
                 <p style={{ fontSize:"14px", color:"var(--text-secondary)", margin:"0 0 16px 0" }}>Elige tu forma de pago preferida</p>
                 <div style={{ display:"flex", flexDirection:"column", gap:"8px", marginBottom:"20px" }}>
-                  {FORMAS_PAGO_VN.map(function(fp) {
+                  {formasPago.map(function(fp) {
                     const sel = formaPago === fp.id;
                     const pagoOnlineBloqueado =
                       fp.id === 'en_linea' &&
@@ -1213,10 +1095,12 @@ export default function VistaNegocio(props: VistaNegocioProps) {
                     );
                   })}
                 </div>
-                <p style={{ fontSize:"14px", color:"var(--text-muted)", margin:"-10px 0 16px", textAlign:"center" }}>
-                  Los medios disponibles, incluido SPEI si tu cuenta lo habilita, aparecerán en Mercado Pago.
-                  {carritoParaMostrar.some(function (item) { return item.tipo === 'mandadito'; }) ? ' Los mandaditos se pagan al cotizarse por escrito.' : ''}
-                </p>
+                {pagoEnLinea && (
+                  <p style={{ fontSize:"14px", color:"var(--text-muted)", margin:"-10px 0 16px", textAlign:"center" }}>
+                    Los medios disponibles, incluido SPEI si tu cuenta lo habilita, aparecerán en Mercado Pago.
+                    {carritoParaMostrar.some(function (item) { return item.tipo === 'mandadito'; }) ? ' Los mandaditos se pagan al cotizarse por escrito.' : ''}
+                  </p>
+                )}
                 {pieCaja(<button onClick={function(){ setPaso('resumen'); }}
                   style={{ width:"100%", background:"var(--nb-p)", color:"var(--nb-pi)", fontWeight:900, fontSize:"16px", padding:"17px", borderRadius:"20px", border:"none", cursor:"pointer" }}>
                   Continuar →
@@ -1267,8 +1151,8 @@ export default function VistaNegocio(props: VistaNegocioProps) {
                     <div style={{ display:"flex", gap:"8px", alignItems:"flex-start" }}>
                       <MapPin style={{ width:"13px", height:"13px", color:"var(--text-muted)", marginTop:"1px", flexShrink:0 }} />
                       <span style={{ fontSize:"14px", color:"var(--text-primary)" }}>
-                        {dirSeleccionada ? dirSeleccionada.calle + ' ' + dirSeleccionada.numero_casa : calleDir + ' ' + numeroDir}
-                        {fraccionamientoSel ? ' · ' + fraccionamientoSel.nombre : ''}
+                        {textoDireccion(!formaNueva && dirSeleccionada ? dirSeleccionada : { calle: calleDir, numero_casa: numeroDir, referencias: referenciasDir }, fraccionamientoSel?.nombre)}
+                        {' · ' + entrega.telefono}
                       </span>
                     </div>
                   )}
@@ -1287,7 +1171,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
                   <div style={{ display:"flex", justifyContent:"space-between", marginBottom:"10px" }}>
                     <span style={{ fontSize:"15px", color:"var(--text-secondary)" }}>Costo de envío{fraccionamientoSel ? ' · ' + fraccionamientoSel.nombre : ''}</span>
                     <span className="ce-price" style={{ fontSize:"15px", fontWeight:700, color:"var(--text-primary)" }}>
-                      ${(fraccionamientoSel ? fraccionamientoSel.costo_envio : costoEnvioModal).toFixed(2)}
+                      ${entrega.tarifa.toFixed(2)}
                     </span>
                   </div>
                   {negociosCount > 1 && (
@@ -1299,7 +1183,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
                   <div style={{ borderTop:"1px solid var(--border-subtle)", paddingTop:"10px", display:"flex", justifyContent:"space-between" }}>
                     <span style={{ fontSize:"18px", fontWeight:850, color:"var(--text-primary)" }}>Total <span style={{ fontSize:"14px", fontWeight:600, color:"var(--text-muted)" }}>con envío</span></span>
                     <span className="ce-price" style={{ fontSize:"27px", lineHeight:1, fontWeight:900, color:"var(--nb-tint)" }}>
-                      ${(subtotalGlobal + (fraccionamientoSel ? fraccionamientoSel.costo_envio : costoEnvioModal) + Math.max(0, negociosCount-1)*15).toFixed(2)}
+                      ${(subtotalGlobal + entrega.tarifa + Math.max(0, negociosCount-1)*15).toFixed(2)}
                     </span>
                   </div>
                 </div>
@@ -1385,7 +1269,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
         />
       )}
 
-      {pedidoListo && <PedidoConfirmado onCerrar={function () { setPedidoListo(false); }} />}
+      {pedidoListo && <PedidoConfirmado whatsappUrl={whatsappUrl} onCerrar={function () { setPedidoListo(false); }} />}
 
       {/* Modal límite 4 negocios */}
       {modalLimite && (

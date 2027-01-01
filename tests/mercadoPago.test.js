@@ -384,3 +384,30 @@ test("status reports test_approved for a sandbox payment and creates no order", 
   assert.equal(res.json().status, "test_approved");
   assert.equal(state.finalized, false);
 });
+
+test("the app only offers online payment when the server is fully configured", async function () {
+  async function disponible() {
+    const res = createResponse();
+    await handleMercadoPagoRequest(createRequest("status", { url: "/api/mercadopago/status?disponible=1" }), res, "status");
+    assert.equal(res.statusCode, 200);
+    assert.deepEqual(Object.keys(res.json()), ["disponible"]);
+    return res.json().disponible;
+  }
+  const entornoPrevio = process.env.VERCEL_ENV;
+  const token = process.env.MERCADOPAGO_ACCESS_TOKEN;
+  try {
+    assert.equal(await disponible(), false, "falta la firma del webhook");
+    process.env.MERCADOPAGO_WEBHOOK_SECRET = "fixture-secret";
+    assert.equal(await disponible(), true);
+    process.env.VERCEL_ENV = "production";
+    assert.equal(await disponible(), false, "en producción no se ofrece el modo de prueba");
+    process.env.MERCADOPAGO_MODE = "production";
+    assert.equal(await disponible(), true);
+    delete process.env.MERCADOPAGO_ACCESS_TOKEN;
+    assert.equal(await disponible(), false, "falta el token");
+  } finally {
+    process.env.MERCADOPAGO_ACCESS_TOKEN = token;
+    if (entornoPrevio === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = entornoPrevio;
+  }
+});

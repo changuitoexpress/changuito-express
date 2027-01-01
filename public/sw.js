@@ -60,3 +60,13 @@ self.addEventListener('fetch', function(e) {
     })
   );
 });
+
+// Al tocar el aviso de pedido nuevo se abre la app (o se trae al frente si ya estaba).
+self.addEventListener('notificationclick', function(e) {
+  e.notification.close();
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(ventanas) {
+      return ventanas.length > 0 ? ventanas[0].focus() : self.clients.openWindow('/');
+    })
+  );
+});
