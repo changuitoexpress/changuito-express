@@ -156,7 +156,7 @@ test("sin el SQL aplicado el envío gratis sigue pasando por su función", async
   assert.equal(b.llamadas[1][0], "crear_pedidos_multinegocio");
   assert.equal(b.llamadas[1][1].p_usar_envio_gratis, true);
   const c = base({ crear_pedidos_app: AUSENTE, crear_pedidos_multinegocio: { data: { ok: false, error: "Ya no está disponible." }, error: null } });
-  await callado(function () { return assert.rejects(guardarPedidos(c, datos({ envioGratis: true })), /Ya no está disponible/); });
+  await callado(function () { return assert.rejects(guardarPedidos(c, datos({ envioGratis: true })), function (e) { return /Ya no está disponible/.test(e.message) && e.rechazado === true; }); });
 });
 
 test("los paneles no repiten los productos y siguen mostrando pedidos viejos y del bot", function () {

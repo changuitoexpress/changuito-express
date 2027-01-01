@@ -198,7 +198,8 @@ export async function guardarPedidos(supabase, datos) {
     });
     if (r.error || !r.data?.ok) {
       console.error("[Changuito] Error aplicando el envío gratis:", r.error ?? r.data);
-      throw new Error(r.data?.error ?? "No pudimos aplicar tu envío gratis y no se creó el pedido. Intenta de nuevo o desactiva la recompensa.");
+      if (!r.error) throw rechazo(r.data?.error ?? "Tu envío gratis ya no está disponible. Revisa el total.");
+      throw new Error("No pudimos aplicar tu envío gratis y no se creó el pedido. Intenta de nuevo o desactiva la recompensa.");
     }
     return { completo: false, ids: r.data.pedido_ids ?? [] };
   }
