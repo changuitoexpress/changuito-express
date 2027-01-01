@@ -19,6 +19,7 @@ import { supabase, ThemeToggle } from "./App";
 import type { AppSession, Theme } from "./App";
 import PedidoChat from "./components/PedidoChat";
 import WhatsAppCrm from "./components/WhatsAppCrm";
+import { avisarEstatusWhatsApp } from "./whatsappCrmApi";
 // ─── Tipos ────────────────────────────────────────────────────────────────────
 interface Pedido {
   id: string;
@@ -188,6 +189,8 @@ export default function RepasDashboard(props: Props) {
     }
 
     if (!puedeAcceder || accessRevokedRef.current || !hasAccess) return;
+    const tomado = pedidos.find(function (p) { return p.id === pedidoId; });
+    if (tomado?.canal === "whatsapp") avisarEstatusWhatsApp(pedidoId);
     await fetchPedidos();
     setTab("mis");
   }
@@ -196,10 +199,11 @@ export default function RepasDashboard(props: Props) {
     if (!puedeAcceder || accessRevokedRef.current || !hasAccess) return;
     const cfg = ESTATUS_CONFIG[pedido.estatus];
     if (!cfg?.next) return;
-    await supabase
+    const { error } = await supabase
       .from("pedidos")
       .update({ estatus: cfg.next })
       .eq("id", pedido.id);
+    if (!error && pedido.canal === "whatsapp") avisarEstatusWhatsApp(pedido.id);
     fetchPedidos();
   }
 

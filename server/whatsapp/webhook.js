@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
-import { assertSafeSender, errorReply, fail, normalizePhone, parseJson, rawBody, requireTestConfig, safeEqual, sendJson, verifySignature } from "./config.js";
+import { assertSafeSender, canalActual, errorReply, fail, normalizePhone, parseJson, rawBody, requireTestConfig, safeEqual, sendJson, verifySignature } from "./config.js";
 import { db, rpc, saveImage } from "./store.js";
 import { downloadMetaImage } from "./meta.js";
+import { responderConBot } from "./bot.js";
 
 function tagged(error, reason) {
   if (error && typeof error === "object") error.webhookReason = reason;
@@ -22,23 +23,36 @@ function logReasons(reasons) {
   }
 }
 
+// 52… and 521… are the same Mexican cellphone.
+function mismoNumero(a, b) {
+  const corto = x => { try { return normalizePhone(x).replace(/^521?(?=\d{10}$)/, ""); } catch { return null; } };
+  return corto(a) !== null && corto(a) === corto(b);
+}
 export function extractEvents(payload, config, diagnosticReasons) {
   if (payload?.object !== "whatsapp_business_account") {
     throw reject(400, "object_type", "Objeto de webhook no válido.");
   }
   const events = [];
   for (const entry of payload.entry ?? []) for (const change of entry.changes ?? []) {
-    if (change.field !== "messages") continue;
+    // smb_message_echoes: what the owner sends from the WhatsApp Business app
+    // on the phone (coexistence). Saved so the bot knows a person answered.
+    if (change.field !== "messages" && change.field !== "smb_message_echoes") continue;
     const value = change.value;
     if (String(value?.metadata?.phone_number_id) !== config.numberId) {
-      throw reject(403, "phone_number_id", "Este webhook solo admite el número de prueba configurado.");
+      throw reject(403, "phone_number_id", "Este webhook solo admite el número configurado.");
+    }
+    if (config.canal === "360dialog" && !value.metadata.display_phone_number) {
+      throw reject(403, "display_phone_number", "El evento no dice de qué número viene.");
     }
     if (value.metadata.display_phone_number) {
       try {
-        assertSafeSender(value.metadata.display_phone_number);
+        assertSafeSender(value.metadata.display_phone_number, config);
       } catch (error) {
         throw tagged(error, error.status === 403 ? "real_number_protection" : "display_phone_number");
       }
+    }
+    if (config.displayNumber && !mismoNumero(value.metadata.display_phone_number, config.displayNumber)) {
+      throw reject(403, "display_phone_number", "El evento es de otro número.");
     }
     for (const m of value.messages ?? []) {
       let phone;
@@ -56,6 +70,22 @@ export function extractEvents(payload, config, diagnosticReasons) {
       }
       const name = value.contacts?.find(c => c.wa_id === m.from)?.profile?.name ?? "";
       events.push({ id: "message:" + m.id, payload: { type: "message", numberId: config.numberId, phone, name, message: m } });
+    }
+    for (const m of value.message_echoes ?? []) {
+      let phone;
+      try {
+        phone = normalizePhone(m.to);
+      } catch (error) {
+        throw tagged(error, "echo_phone");
+      }
+      if (!config.allowed.has(phone)) {
+        noteReason(diagnosticReasons, "allowlist");
+        continue;
+      }
+      if (!m.id || String(m.id).length > 300) {
+        throw reject(400, "message_id", "Mensaje sin identificador válido.");
+      }
+      events.push({ id: "echo:" + m.id, payload: { type: "echo", numberId: config.numberId, phone, message: m } });
     }
     for (const s of value.statuses ?? []) {
       if (!["sent", "delivered", "read", "failed"].includes(s.status) || !s.id) continue;
@@ -90,6 +120,18 @@ async function processPayload(payload, config) {
   }
   if (!config.allowed.has(payload.phone)) throw fail(403, "Destinatario fuera de la lista de prueba.");
   const m = payload.message;
+  if (payload.type === "echo") {
+    const texto = m.type === "text" ? String(m.text?.body ?? "") : m.type === "image" ? String(m.image?.caption ?? "[foto]")
+      : "[" + String(m.type ?? "mensaje").slice(0, 30) + " enviado desde el celular]";
+    let hora = Number(m.timestamp) * 1000;
+    if (!Number.isFinite(hora) || hora < 1 || hora > Date.now() + 300000) hora = Date.now();
+    // Pauses the bot in that chat; a message the bot itself sent is ignored.
+    await rpc("whatsapp_registrar_eco", {
+      p_number: config.numberId, p_phone: payload.phone, p_wamid: m.id,
+      p_text: texto, p_time: new Date(hora).toISOString(),
+    });
+    return;
+  }
   const kind = m.type === "image" ? "image" : m.type === "text" ? "text" : "unsupported";
   const text = kind === "text" ? String(m.text?.body ?? "") : kind === "image" ? String(m.image?.caption ?? "")
     : "Mensaje recibido de tipo " + String(m.type ?? "desconocido").slice(0, 30) + ". Esta base admite texto y fotografías.";
@@ -115,6 +157,9 @@ async function processPayload(payload, config) {
       throw error;
     }
   }
+  // ChanguiBot answers text messages only when WHATSAPP_BOT_ENABLED=true and
+  // nobody from the team has taken the conversation. Idempotent per message.
+  if (kind === "text") await responderConBot(config, message);
 }
 export async function processEvent(id, config) {
   const events = await db("whatsapp_webhook_events?id=eq." + encodeURIComponent(id) + "&limit=1");
@@ -135,23 +180,42 @@ export async function processEvent(id, config) {
     throw error;
   }
 }
-export async function retryEvents(config) {
+export async function retryEvents(config, { maxAttempts, soloEstados } = {}) {
   // Durable, explicitly triggered retry; no promises left running after response.
   const cutoff = encodeURIComponent(new Date().toISOString());
-  const events = await db("whatsapp_webhook_events?select=id&or=(status.in.(pending,failed),and(status.eq.processing,lease_until.lt." + cutoff + "))&order=created_at.asc&limit=1");
+  const tope = (Number.isInteger(maxAttempts) ? "&attempts=lt." + maxAttempts : "") + (soloEstados ? "&id=like.status:*" : "");
+  const events = await db("whatsapp_webhook_events?select=id&or=(status.in.(pending,failed),and(status.eq.processing,lease_until.lt." + cutoff + "))" + tope + "&order=created_at.asc&limit=1");
   let processed = 0, failed = 0;
   for (const event of events ?? []) {
     try { if (await processEvent(event.id, config)) processed++; } catch { failed++; }
   }
   return { processed, failed };
 }
+// Meta signs with the app secret. 360dialog does not sign; its webhook is set
+// up with a long secret header (x-changuito-token) that only we know.
+export function firmaValida(raw, headers) {
+  if (canalActual() === "360dialog") {
+    const token = process.env.WHATSAPP_WEBHOOK_TOKEN ?? "";
+    return token.length >= 32 && safeEqual(String(headers?.["x-changuito-token"] ?? ""), token);
+  }
+  return verifySignature(raw, headers?.["x-hub-signature-256"]);
+}
+// Vercel keeps the function alive for work registered here after the answer.
+// Returns false outside Vercel, where the caller simply waits.
+export function despues(promise) {
+  const ctx = globalThis[Symbol.for("@vercel/request-context")]?.get?.();
+  if (typeof ctx?.waitUntil !== "function") return false;
+  ctx.waitUntil(promise);
+  return true;
+}
 export async function handleWhatsAppWebhook(req, res) {
   const diagnosticReasons = new Set();
   try {
     const url = new URL(req.url, "https://webhook.invalid");
     if (req.method === "GET") {
-      if (process.env.WHATSAPP_MODE !== "test" || !process.env.WHATSAPP_VERIFY_TOKEN) {
-        throw fail(503, "La verificación del número de prueba aún no está configurada.");
+      const canal = canalActual();
+      if (canal === "360dialog" || (canal === "meta_prueba" && process.env.WHATSAPP_MODE !== "test") || !process.env.WHATSAPP_VERIFY_TOKEN) {
+        throw fail(503, "La verificación del webhook de Meta no está configurada para este canal.");
       }
       if (url.searchParams.get("hub.mode") !== "subscribe" ||
           !safeEqual(url.searchParams.get("hub.verify_token"), process.env.WHATSAPP_VERIFY_TOKEN)) {
@@ -172,8 +236,8 @@ export async function handleWhatsAppWebhook(req, res) {
     } catch (error) {
       throw tagged(error, "request_body");
     }
-    if (!verifySignature(raw, req.headers?.["x-hub-signature-256"])) {
-      throw reject(401, "signature", "Firma de Meta no válida.");
+    if (!firmaValida(raw, req.headers)) {
+      throw reject(401, "signature", "Firma del webhook no válida.");
     }
     let config;
     try {
@@ -197,6 +261,22 @@ export async function handleWhatsAppWebhook(req, res) {
     const filter = "(" + events.map(e => '"' + e.id.replace(/["\\]/g, "") + '"').join(",") + ")";
     const saved = events.length ? await db("whatsapp_webhook_events?select=id,status&id=in." + encodeURIComponent(filter)) : [];
     const pending = saved.filter(e => e.status !== "processed");
+    if (config.canal === "360dialog") {
+      // 360dialog waits only 5 seconds for the answer. Events are already saved,
+      // so answer now and let the bot work in the background; anything left
+      // unprocessed stays queued for the admin retry.
+      const trabajo = (async () => {
+        for (const e of pending) await processEvent(e.id, config).catch(() => {});
+        // One older delivery status that failed (it arrived before its message)
+        // gets another try, at most 5 in total. Old customer messages are not
+        // retried here, so the bot never answers hours late; the admin can.
+        await retryEvents(config, { maxAttempts: 5, soloEstados: true }).catch(() => {});
+      })();
+      if (!despues(trabajo)) await trabajo;
+      logReasons(diagnosticReasons);
+      sendJson(res, 200, { ok: true });
+      return;
+    }
     if (pending.length && !(await processEvent(pending[0].id, config))) throw fail(503, "Evento en proceso; reintento pendiente.");
     if (pending.length > 1) throw fail(503, "Lote guardado. Faltan eventos por procesar; se requiere reintento.");
     logReasons(diagnosticReasons);

@@ -992,5 +992,224 @@ GRANT EXECUTE ON FUNCTION public.whatsapp_actor_admin(uuid),
   public.whatsapp_claim_event(text),public.whatsapp_delivery_status(text,text,text),public.whatsapp_expire_sends() TO service_role;
 -- WHATSAPP_CRM_END
 
+-- WHATSAPP_BOT_BEGIN
+-- ChanguiBot por WhatsApp (canal de prueba). Aditivo: no cambia el CRM ni los
+-- pedidos de la app. Liga pedidos creados por WhatsApp con su conversación y,
+-- cuando un repartidor toma uno de esos pedidos, le asigna la conversación.
+ALTER TABLE public.pedidos ADD COLUMN IF NOT EXISTS detalle text;
+-- subtotal y costo_envio ya existen si se aplicó supabase_comisiones.sql; la
+-- comisión se calcula sobre el subtotal (sin envío).
+ALTER TABLE public.pedidos ADD COLUMN IF NOT EXISTS subtotal numeric;
+ALTER TABLE public.pedidos ADD COLUMN IF NOT EXISTS costo_envio numeric;
+-- Mismo formato que el checkout de la app: [{nombre, cantidad, importe}].
+ALTER TABLE public.pedidos ADD COLUMN IF NOT EXISTS items_detalle jsonb NOT NULL DEFAULT '[]'::jsonb;
+CREATE TABLE IF NOT EXISTS public.whatsapp_bot_estado (
+  conversation_id uuid PRIMARY KEY REFERENCES public.whatsapp_conversaciones(id),
+  etapa text NOT NULL DEFAULT 'armando'
+    CHECK (etapa IN ('armando','salsas','direccion','pago','confirmar','en_curso','humano')),
+  borrador jsonb NOT NULL DEFAULT '[]'::jsonb,
+  historial jsonb NOT NULL DEFAULT '[]'::jsonb,
+  direccion text,
+  forma_pago text CHECK (forma_pago IS NULL OR forma_pago IN ('efectivo','transferencia')),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS public.whatsapp_pedidos (
+  pedido_id uuid PRIMARY KEY REFERENCES public.pedidos(id) ON DELETE CASCADE,
+  conversation_id uuid NOT NULL REFERENCES public.whatsapp_conversaciones(id),
+  origen_wamid text NOT NULL,
+  ultimo_estatus_avisado text,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS whatsapp_pedidos_conversation ON public.whatsapp_pedidos(conversation_id,created_at DESC);
+CREATE INDEX IF NOT EXISTS whatsapp_pedidos_origen ON public.whatsapp_pedidos(origen_wamid);
+ALTER TABLE public.whatsapp_bot_estado ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.whatsapp_pedidos ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.whatsapp_bot_estado,public.whatsapp_pedidos FROM PUBLIC,anon,authenticated;
+GRANT ALL ON public.whatsapp_bot_estado,public.whatsapp_pedidos TO service_role;
+
+-- Bot messages have no human actor; same 24-hour window and send lock as the CRM.
+CREATE OR REPLACE FUNCTION public.whatsapp_bot_reserve_send(p_id uuid,p_nonce uuid,p_text text)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
+DECLARE c public.whatsapp_conversaciones; m public.whatsapp_mensajes; v_retry boolean := false;
+BEGIN
+  SELECT * INTO c FROM public.whatsapp_conversaciones WHERE id=p_id FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Conversación no encontrada'; END IF;
+  SELECT * INTO m FROM public.whatsapp_mensajes WHERE client_nonce=p_nonce FOR UPDATE;
+  IF FOUND THEN
+    IF m.conversation_id<>p_id OR m.actor_id IS NOT NULL THEN RAISE EXCEPTION 'Identificador de envío utilizado para otro mensaje'; END IF;
+    -- Only a send that Meta rejected is retried; 'unknown' may have arrived.
+    IF m.status<>'failed' THEN RETURN jsonb_build_object('existing',true,'message',to_jsonb(m)); END IF;
+    v_retry := true;
+  END IF;
+  IF c.last_inbound_at IS NULL OR c.last_inbound_at < now()-interval '24 hours'
+    THEN RAISE EXCEPTION 'La ventana de 24 horas terminó; se necesita una plantilla aprobada'; END IF;
+  IF c.send_lock_until>now() THEN RAISE EXCEPTION 'Hay otro envío en curso'; END IF;
+  IF v_retry THEN
+    UPDATE public.whatsapp_mensajes SET status='sending',error=NULL WHERE id=m.id RETURNING * INTO m;
+  ELSE
+    INSERT INTO public.whatsapp_mensajes(conversation_id,direction,kind,body,actor_id,client_nonce,status)
+      VALUES(p_id,'out','text',left(p_text,4096),NULL,p_nonce,'sending') RETURNING * INTO m;
+  END IF;
+  UPDATE public.whatsapp_conversaciones SET send_lock=m.id,send_lock_until=now()+interval '2 minutes'
+    WHERE id=p_id;
+  RETURN jsonb_build_object('existing',false,'message',to_jsonb(m));
+END $$;
+
+-- Creates one pending order per business, once per confirming WhatsApp message.
+CREATE OR REPLACE FUNCTION public.whatsapp_crear_pedidos(
+  p_conversation uuid,p_wamid text,p_pedidos jsonb,p_direccion text,p_forma_pago text)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
+DECLARE v_item jsonb; v_id uuid; v_ids uuid[]; v_total numeric; v_sub numeric; v_envio numeric;
+BEGIN
+  PERFORM 1 FROM public.whatsapp_conversaciones WHERE id=p_conversation FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Conversación no encontrada'; END IF;
+  SELECT array_agg(pedido_id) INTO v_ids FROM public.whatsapp_pedidos WHERE origen_wamid=p_wamid;
+  IF v_ids IS NOT NULL THEN
+    RETURN jsonb_build_object('ok',true,'existing',true,'pedidos',to_jsonb(v_ids));
+  END IF;
+  v_ids := ARRAY[]::uuid[];
+  IF p_forma_pago IS NULL OR p_forma_pago NOT IN ('efectivo','transferencia') THEN RAISE EXCEPTION 'Forma de pago no válida'; END IF;
+  IF length(coalesce(trim(p_direccion),''))<5 THEN RAISE EXCEPTION 'Falta la dirección de entrega'; END IF;
+  IF jsonb_typeof(p_pedidos)<>'array' OR jsonb_array_length(p_pedidos) NOT BETWEEN 1 AND 4
+    THEN RAISE EXCEPTION 'El pedido debe tener de 1 a 4 negocios'; END IF;
+  FOR v_item IN SELECT value FROM jsonb_array_elements(p_pedidos) LOOP
+    IF NOT EXISTS(SELECT 1 FROM public.merchants WHERE id=(v_item->>'negocio_id')::uuid)
+      THEN RAISE EXCEPTION 'Negocio no disponible'; END IF;
+    v_total := (v_item->>'total_pagar')::numeric;
+    IF v_total IS NULL OR v_total<0 OR v_total::text IN ('NaN','Infinity','-Infinity')
+      THEN RAISE EXCEPTION 'Total no válido'; END IF;
+    v_sub := coalesce((v_item->>'subtotal')::numeric,v_total);
+    v_envio := coalesce((v_item->>'costo_envio')::numeric,0);
+    IF v_sub<0 OR v_envio<0 OR v_sub+v_envio<>v_total THEN RAISE EXCEPTION 'Total no válido'; END IF;
+    IF jsonb_typeof(coalesce(v_item->'items_detalle','[]'::jsonb))<>'array' THEN RAISE EXCEPTION 'Detalle de productos no válido'; END IF;
+    INSERT INTO public.pedidos(negocio_id,negocio_nombre,subtotal,costo_envio,total_pagar,estatus,canal,forma_pago,direccion,detalle,items_detalle)
+      VALUES((v_item->>'negocio_id')::uuid,left(v_item->>'negocio_nombre',160),v_sub,v_envio,v_total,'pendiente','whatsapp',
+        p_forma_pago,left(trim(p_direccion),200),left(v_item->>'detalle',2000),coalesce(v_item->'items_detalle','[]'::jsonb))
+      RETURNING id INTO v_id;
+    INSERT INTO public.whatsapp_pedidos(pedido_id,conversation_id,origen_wamid) VALUES(v_id,p_conversation,p_wamid);
+    v_ids := v_ids || v_id;
+  END LOOP;
+  RETURN jsonb_build_object('ok',true,'existing',false,'pedidos',to_jsonb(v_ids));
+END $$;
+
+-- When a courier takes a WhatsApp order, give them its conversation so they
+-- talk with the customer directly. Admin keeps full supervision and history.
+CREATE OR REPLACE FUNCTION public.whatsapp_pedido_tomado()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
+DECLARE c public.whatsapp_conversaciones;
+BEGIN
+  IF NEW.repartidor_id IS NULL OR NEW.repartidor_id IS NOT DISTINCT FROM OLD.repartidor_id THEN RETURN NEW; END IF;
+  IF NOT EXISTS(SELECT 1 FROM public.perfiles WHERE id=NEW.repartidor_id AND rol='repartidor') THEN RETURN NEW; END IF;
+  FOR c IN SELECT wc.* FROM public.whatsapp_conversaciones wc
+      JOIN public.whatsapp_pedidos wp ON wp.conversation_id=wc.id
+      WHERE wp.pedido_id=NEW.id FOR UPDATE OF wc
+  LOOP
+    IF c.assigned_to IS DISTINCT FROM NEW.repartidor_id OR c.status<>'abierta' THEN
+      INSERT INTO public.whatsapp_asignaciones(conversation_id,previous_courier,next_courier,actor_id,event)
+        VALUES(c.id,c.assigned_to,NEW.repartidor_id,NEW.repartidor_id,'assign');
+      UPDATE public.whatsapp_conversaciones SET assigned_to=NEW.repartidor_id,status='abierta',archived_at=NULL
+        WHERE id=c.id;
+    END IF;
+  END LOOP;
+  RETURN NEW;
+END $$;
+DROP TRIGGER IF EXISTS whatsapp_pedido_tomado ON public.pedidos;
+CREATE TRIGGER whatsapp_pedido_tomado AFTER UPDATE OF repartidor_id ON public.pedidos
+  FOR EACH ROW EXECUTE FUNCTION public.whatsapp_pedido_tomado();
+
+-- Coexistencia: lo que Gallo manda desde el WhatsApp Business del celular
+-- llega como "eco". Se guarda como mensaje de salida con origen 'celular' y
+-- pausa al bot 12 horas en ese chat. Pedidos por HTTP: origen de la clave.
+ALTER TABLE public.whatsapp_mensajes ADD COLUMN IF NOT EXISTS origen text;
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='whatsapp_mensajes_origen_check') THEN
+    ALTER TABLE public.whatsapp_mensajes ADD CONSTRAINT whatsapp_mensajes_origen_check
+      CHECK (origen IS NULL OR origen IN ('celular'));
+  END IF;
+END $$;
+
+CREATE OR REPLACE FUNCTION public.whatsapp_registrar_eco(
+  p_number text,p_phone text,p_wamid text,p_text text,p_time timestamptz)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
+DECLARE v_contact uuid; v_conv public.whatsapp_conversaciones; v_msg public.whatsapp_mensajes; v_nac text;
+BEGIN
+  IF p_phone IS NULL OR p_phone !~ '^[1-9][0-9]{6,14}$' THEN RAISE EXCEPTION 'Número no válido'; END IF;
+  IF coalesce(p_wamid,'')='' THEN RAISE EXCEPTION 'Mensaje sin identificador'; END IF;
+  -- A message the API already recorded (sent by the bot or the CRM) is not an echo.
+  IF EXISTS(SELECT 1 FROM public.whatsapp_mensajes WHERE wa_message_id=p_wamid) THEN
+    RETURN jsonb_build_object('ok',true,'existing',true);
+  END IF;
+  -- Mexico: the same cellphone can come as 52… or 521…; pause the chat the customer has.
+  IF p_phone ~ '^521?[0-9]{10}$' THEN
+    v_nac := right(p_phone,10);
+    SELECT k.id INTO v_contact FROM public.whatsapp_contactos k
+      JOIN public.whatsapp_conversaciones wc ON wc.contact_id=k.id AND wc.phone_number_id=p_number
+      WHERE k.phone IN ('52'||v_nac,'521'||v_nac)
+      ORDER BY wc.last_inbound_at DESC NULLS LAST LIMIT 1;
+  END IF;
+  IF v_contact IS NULL THEN
+    INSERT INTO public.whatsapp_contactos(phone) VALUES(p_phone)
+      ON CONFLICT(phone) DO UPDATE SET phone=EXCLUDED.phone RETURNING id INTO v_contact;
+  END IF;
+  INSERT INTO public.whatsapp_conversaciones(contact_id,phone_number_id)
+    VALUES(v_contact,p_number) ON CONFLICT(phone_number_id,contact_id) DO NOTHING;
+  SELECT * INTO v_conv FROM public.whatsapp_conversaciones WHERE contact_id=v_contact AND phone_number_id=p_number FOR UPDATE;
+  INSERT INTO public.whatsapp_mensajes(conversation_id,direction,kind,body,wa_message_id,status,origen,created_at)
+    VALUES(v_conv.id,'out','text',left(coalesce(p_text,''),4096),p_wamid,'sent','celular',coalesce(p_time,now()))
+    ON CONFLICT(wa_message_id) DO NOTHING RETURNING * INTO v_msg;
+  IF NOT FOUND THEN RETURN jsonb_build_object('ok',true,'existing',true); END IF;
+  UPDATE public.whatsapp_conversaciones SET last_message_at=greatest(last_message_at,v_msg.created_at) WHERE id=v_conv.id;
+  -- The 12-hour pause counts from when the owner wrote; a very late echo pauses nothing.
+  IF v_msg.created_at > now()-interval '12 hours' THEN
+    INSERT INTO public.whatsapp_bot_estado(conversation_id,etapa,updated_at) VALUES(v_conv.id,'humano',least(v_msg.created_at,now()))
+      ON CONFLICT(conversation_id) DO UPDATE SET etapa='humano',updated_at=greatest(whatsapp_bot_estado.updated_at,least(EXCLUDED.updated_at,now()));
+  END IF;
+  RETURN jsonb_build_object('ok',true,'existing',false,'message',to_jsonb(v_msg));
+END $$;
+
+-- Pedido que otro sistema manda por HTTP (/api/whatsapp/pedido). El servidor ya
+-- calculó los precios con el catálogo; aquí solo se liga al cliente y se crea
+-- una vez por clave, aunque la misma solicitud llegue dos veces.
+CREATE OR REPLACE FUNCTION public.whatsapp_pedido_http(
+  p_number text,p_phone text,p_name text,p_clave text,p_pedidos jsonb,p_direccion text,p_forma_pago text)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
+DECLARE v_contact uuid; v_conv uuid; v_nac text;
+BEGIN
+  IF p_clave IS NULL OR p_clave !~ '^[A-Za-z0-9:._-]{8,100}$' THEN RAISE EXCEPTION 'Clave de pedido no válida'; END IF;
+  IF p_phone IS NULL OR p_phone !~ '^[1-9][0-9]{6,14}$' THEN RAISE EXCEPTION 'Número no válido'; END IF;
+  PERFORM pg_advisory_xact_lock(hashtext('whatsapp_pedido_http:'||p_clave));
+  -- Mexico: WhatsApp may write the same cellphone as 52… or 521…. Reuse the
+  -- chat the customer already has on this number so notices reach it.
+  IF p_phone ~ '^521?[0-9]{10}$' THEN
+    v_nac := right(p_phone,10);
+    SELECT k.id INTO v_contact FROM public.whatsapp_contactos k
+      JOIN public.whatsapp_conversaciones wc ON wc.contact_id=k.id AND wc.phone_number_id=p_number
+      WHERE k.phone IN ('52'||v_nac,'521'||v_nac)
+      ORDER BY wc.last_inbound_at DESC NULLS LAST LIMIT 1;
+  END IF;
+  IF v_contact IS NULL THEN
+    INSERT INTO public.whatsapp_contactos(phone,display_name) VALUES(p_phone,left(p_name,160))
+      ON CONFLICT(phone) DO UPDATE SET display_name=coalesce(nullif(EXCLUDED.display_name,''),whatsapp_contactos.display_name)
+      RETURNING id INTO v_contact;
+  END IF;
+  INSERT INTO public.whatsapp_conversaciones(contact_id,phone_number_id)
+    VALUES(v_contact,p_number) ON CONFLICT(phone_number_id,contact_id) DO NOTHING;
+  SELECT id INTO v_conv FROM public.whatsapp_conversaciones WHERE contact_id=v_contact AND phone_number_id=p_number;
+  IF EXISTS(SELECT 1 FROM public.whatsapp_pedidos WHERE origen_wamid='http:'||p_clave AND conversation_id<>v_conv)
+    THEN RAISE EXCEPTION 'Esa clave ya se usó para otro cliente'; END IF;
+  RETURN public.whatsapp_crear_pedidos(v_conv,'http:'||p_clave,p_pedidos,p_direccion,p_forma_pago);
+END $$;
+
+REVOKE ALL ON FUNCTION public.whatsapp_bot_reserve_send(uuid,uuid,text),
+  public.whatsapp_crear_pedidos(uuid,text,jsonb,text,text),
+  public.whatsapp_registrar_eco(text,text,text,text,timestamptz),
+  public.whatsapp_pedido_http(text,text,text,text,jsonb,text,text),
+  public.whatsapp_pedido_tomado() FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.whatsapp_bot_reserve_send(uuid,uuid,text),
+  public.whatsapp_crear_pedidos(uuid,text,jsonb,text,text),
+  public.whatsapp_registrar_eco(text,text,text,text,timestamptz),
+  public.whatsapp_pedido_http(text,text,text,text,jsonb,text,text) TO service_role;
+-- WHATSAPP_BOT_END
+
 NOTIFY pgrst, 'reload schema';
 COMMIT;

@@ -15,6 +15,7 @@ import AdminTablas from './admin/AdminTablas';
 import AdminMandaditos from './admin/AdminMandaditos';
 import PedidoChat from './components/PedidoChat';
 import WhatsAppCrm from './components/WhatsAppCrm';
+import { avisarEstatusWhatsApp } from './whatsappCrmApi';
 import YarvisPanel from './admin/yarvis-ui/YarvisPanel';
 import type {
   YarvisActionType,
@@ -312,6 +313,7 @@ export default function AdminGodMode(props: AdminProps) {
       }
     }
 
+    if (pedidos.find(function(p){ return p.id === pedidoId; })?.canal === 'whatsapp') avisarEstatusWhatsApp(pedidoId);
     fetchPedidos(); fetchMetricas();
   }
 
@@ -330,6 +332,7 @@ export default function AdminGodMode(props: AdminProps) {
         delete next[pedidoId];
         return next;
       });
+      if (pedidos.find(function(p){ return p.id === pedidoId; })?.canal === 'whatsapp') avisarEstatusWhatsApp(pedidoId);
       fetchPedidos(); fetchMetricas();
     }
     setAsignando(null);
