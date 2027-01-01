@@ -81,6 +81,7 @@ export default function AvisoPedidos(props: Props) {
   });
   const [suena, setSuena] = useState(function () { return audio?.state === "running"; });
   const anteriores = useRef<string[]>([]);
+  const pendientes = useRef("");
   const atendidos = useRef<string[]>(leer(clave));
   const sonidos = useRef(0);
 
@@ -111,7 +112,10 @@ export default function AvisoPedidos(props: Props) {
       if (!vigente || error) return;
       const lista = pedidosPorAvisar(data as PedidoAviso[], atendidos.current, Date.now());
       const nuevos = recienLlegados(lista, anteriores.current);
-      const cambio = refrescarPaneles === true || nuevos.length > 0 || lista.length !== anteriores.current.length;
+      // Cuenta también los ya atendidos: así se nota cuando otro repartidor toma uno.
+      const todos = (data as PedidoAviso[]).map(function (p) { return p.id; }).join();
+      const cambio = refrescarPaneles === true || todos !== pendientes.current;
+      pendientes.current = todos;
       anteriores.current = lista.map(function (p) { return p.id; });
       setPorAvisar(lista);
       if (nuevos.length > 0) {

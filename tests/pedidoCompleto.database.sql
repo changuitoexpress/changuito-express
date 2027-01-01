@@ -122,6 +122,15 @@ SELECT public.exigir(NOT (public.pedir(j, 206, p_gratis => true) ->> 'ok')::bool
 RESET ROLE;
 SELECT public.exigir(envios_gratis_usados = 1, 'queda anotado en el monedero') FROM public.monedero_cliente WHERE user_id = 'c0000000-0000-4000-8000-000000000002';
 
+-- Una clave de un pedido cancelado ya no vale: la compra nueva sí entra.
+UPDATE public.pedidos SET estatus = 'cancelado' WHERE id = ANY ((SELECT pedido_ids FROM public.pedido_intentos WHERE clave = '99999999-0000-4000-8000-000000000001')::uuid[]);
+CREATE TEMP TABLE antes AS SELECT count(*) AS n FROM public.pedidos; GRANT SELECT ON antes TO authenticated;
+SET ROLE authenticated;
+SELECT public.soy('c0000000-0000-4000-8000-000000000001');
+SELECT public.exigir((public.pedir(j, 271, p_clave => '99999999-0000-4000-8000-000000000001') ->> 'ok')::boolean, 'clave de un pedido cancelado: se acepta la compra') FROM carrito;
+RESET ROLE;
+SELECT public.exigir((SELECT count(*) FROM public.pedidos) = n + 2, 'y crea pedidos nuevos') FROM antes;
+
 -- Permisos.
 SELECT public.exigir(NOT has_function_privilege('anon', 'public.crear_pedidos_app(jsonb,text,text,text,text,uuid,boolean,numeric,uuid)', 'EXECUTE'), 'sin sesión no se puede llamar');
 SELECT public.exigir(NOT has_table_privilege('anon', 'public.pedido_contacto', 'SELECT') AND NOT has_table_privilege('authenticated', 'public.pedido_contacto', 'INSERT') AND NOT has_table_privilege('authenticated', 'public.pedido_intentos', 'SELECT'), 'nadie escribe teléfonos por fuera');

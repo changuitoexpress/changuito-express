@@ -81,7 +81,7 @@ Salió de la auditoría de la app. Gallo pidió avanzar todo lo que se pudiera; 
 - **Pago en línea:** la app pregunta a `/api/mercadopago/status?disponible=1` y solo muestra Mercado Pago cuando todas las claves están puestas. En producción pide además `MERCADOPAGO_MODE=production`.
 - **Supabase, SIN aplicar:** `supabase_pedido_completo.sql` (columnas `detalle` y `fraccionamiento`, tablas `pedido_contacto` y `pedido_intentos`, función `crear_pedidos_app`). Probado en Postgres 16 local con `tests/pedidoCompleto.database.sql`. Se puede correr antes o después del SQL del PR #5.
 - **Orden para publicar:** primero el SQL y luego la app. Si se publica sin el SQL, los pedidos entran como antes (sin productos ni teléfono guardados), pero ya con subtotal, envío y fraccionamiento (los de envío gratis, solo con fraccionamiento).
-- **Sin duplicados:** si se corta la señal y el cliente vuelve a confirmar, la base contesta con el pedido que ya entró.
+- **Sin duplicados:** con el SQL aplicado, si se corta la señal y el cliente vuelve a confirmar lo mismo en los siguientes 15 minutos, la base contesta con el pedido que ya entró.
 - **Pendiente para cuando haya claves de Mercado Pago:** que el pago en línea guarde también teléfono e instrucciones.
 
 ## Cómo mantener este archivo

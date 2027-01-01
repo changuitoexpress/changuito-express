@@ -35,6 +35,9 @@ export function mensajeWhatsApp(datos: {
   pago: string;
   envioGratis?: boolean;
 }): string;
+export const VIGENCIA_INTENTO_MS: number;
+export interface Intento { clave: string | null; firma: string; envioGratis: boolean; hora: number }
+export function intentoDe(guardado: string, firma: string, envioGratis: boolean, ahora: number): Intento;
 export function guardarPedidos(supabase: any, datos: {
   pedidos: PedidoArmado[];
   clienteId: string;

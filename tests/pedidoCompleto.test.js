@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  armarPedidos, calcularEnvio, direccionParaMapa, guardarPedidos, limpiarTelefono, mensajeWhatsApp,
+  armarPedidos, calcularEnvio, direccionParaMapa, guardarPedidos, intentoDe, VIGENCIA_INTENTO_MS, limpiarTelefono, mensajeWhatsApp,
   notaDetalle, productosDe, textoDireccion, totalDe, verTelefono,
 } from "../src/pedidoCompleto.js";
 import { getShippingCharge } from "../src/freeShippingProgress.ts";
@@ -117,11 +117,24 @@ test("con la función nueva guarda todo en una sola llamada", async function () 
 
 test("si la base rechaza el pedido, el cliente ve el motivo y no se guarda por otro lado", async function () {
   const b = base({ crear_pedidos_app: { data: { ok: false, error: "El total cambió." }, error: null } });
-  await assert.rejects(guardarPedidos(b, datos()), /El total cambió/);
+  await assert.rejects(guardarPedidos(b, datos()), function (e) { return /El total cambió/.test(e.message) && e.rechazado === true; });
   assert.equal(b.llamadas.length, 1);
   const c = base({ crear_pedidos_app: { data: null, error: { code: "57014", message: "timeout" } } });
-  await callado(function () { return assert.rejects(guardarPedidos(c, datos()), /Revisa tu conexión/); });
+  await callado(function () { return assert.rejects(guardarPedidos(c, datos()), function (e) { return /Revisa tu conexión/.test(e.message) && !e.rechazado; }); });
   assert.equal(c.llamadas.length, 1);
+});
+
+test("repetir la compra después de una falla usa la misma clave, y solo por un rato", function () {
+  const uno = intentoDe("", "carrito A", true, 1000);
+  assert.match(uno.clave, /^[0-9a-f-]{36}$/);
+  const guardado = JSON.stringify(uno);
+  // Al volver a la app la recompensa ya sale como usada: sigue siendo la misma compra.
+  assert.deepEqual(intentoDe(guardado, "carrito A", false, 2000), uno);
+  assert.notEqual(intentoDe(guardado, "carrito B", true, 2000).clave, uno.clave);
+  const despues = intentoDe(guardado, "carrito A", false, 1000 + VIGENCIA_INTENTO_MS);
+  assert.notEqual(despues.clave, uno.clave);
+  assert.equal(despues.envioGratis, false);
+  assert.ok(intentoDe("{dañado", "carrito A", false, 1).clave);
 });
 
 test("sin el SQL aplicado el pedido entra como antes, con subtotal y envío", async function () {

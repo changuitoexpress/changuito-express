@@ -7,7 +7,7 @@ import { supabase } from "./App";
 import { Icono } from "./components/Icono";
 import { resumenSalsas, salsasPorUnidad } from "./productOptions";
 import { esItemBloqueado } from "./priceGuard";
-import { ENVIO_SIN_ZONA, armarPedidos, guardarPedidos, limpiarTelefono, mensajeWhatsApp, textoDireccion, verTelefono } from "./pedidoCompleto.js";
+import { ENVIO_SIN_ZONA, armarPedidos, guardarPedidos, intentoDe, limpiarTelefono, mensajeWhatsApp, textoDireccion, verTelefono } from "./pedidoCompleto.js";
 import type { CartItem } from "./Dashboard";
 
 const WHATSAPP_PEDIDOS = "522223339999";
@@ -133,14 +133,11 @@ export async function guardarDireccion(clienteId: string, entrega: Entrega, dato
   return data as DireccionGuardada;
 }
 
-// Si se cortó la señal justo al guardar, el reintento lleva la misma clave y la base
-// contesta con el pedido que ya entró, en vez de crear otro.
-let intento: { firma: string; clave: string } | null = null;
-function claveDelIntento(firma: string): string | null {
-  if (intento?.firma !== firma) {
-    try { intento = { firma, clave: crypto.randomUUID() }; } catch { return null; }
-  }
-  return intento.clave;
+function leerTexto(clave: string): string {
+  try { return localStorage.getItem(clave) ?? ""; } catch { return ""; }
+}
+function escribirTexto(clave: string, valor: string) {
+  try { if (valor) localStorage.setItem(clave, valor); else localStorage.removeItem(clave); } catch { /* sin memoria: vale para esta vez */ }
 }
 
 /** Guarda el pedido completo y devuelve el enlace de WhatsApp con el resumen. */
@@ -157,32 +154,44 @@ export async function registrarPedido(datos: {
 }): Promise<string> {
   const zona = datos.entrega.zona;
   const telefono = limpiarTelefono(datos.entrega.telefono);
-  const pedidos = armarPedidos({
-    carrito: datos.carrito.filter(function (i) { return !esItemBloqueado(i); }),
-    fraccionamiento: zona ? { nombre: zona.nombre, costo_envio: datos.entrega.tarifa } : null,
-    envioGratis: datos.envioGratis,
-    salsas: function (i) { return salsasPorUnidad(i.id) > 0 ? resumenSalsas(i.salsas) || "por confirmar" : ""; },
-  });
+  const carrito = datos.carrito.filter(function (i) { return !esItemBloqueado(i); });
   // Las referencias y las instrucciones viajan con el teléfono: solo las ve quien entrega.
   const direccion = textoDireccion({ ...datos.direccion, referencias: null }, zona?.nombre);
   const conReferencias = textoDireccion(datos.direccion, zona?.nombre);
   const referencias = (datos.direccion.referencias ?? "").trim();
   const instrucciones = [referencias && "Referencias: " + referencias, (datos.direccion.preferencias_entrega ?? "").trim()].filter(Boolean).join(" · ");
-  const clave = claveDelIntento(JSON.stringify([datos.clienteId, pedidos, telefono, datos.formaPago, conReferencias, instrucciones, datos.envioGratis]));
-  await guardarPedidos(supabase, {
-    pedidos,
-    clienteId: datos.clienteId,
-    clienteEmail: datos.clienteEmail,
-    telefono,
-    formaPago: datos.formaPago,
-    direccion,
-    direccionSinSql: conReferencias,
-    instrucciones,
-    clave,
-    fraccionamientoId: zona?.id ?? null,
-    envioGratis: datos.envioGratis,
+  // Si se cortó la señal justo al guardar, el reintento lleva la misma clave y la base
+  // contesta con el pedido que ya entró, en vez de crear otro.
+  const claveGuardada = "changuito.intento:" + datos.clienteId;
+  const firma = JSON.stringify([carrito.map(function (i) { return [i.negocio_id, i.id, i.nombre, i.cantidad, i.precio, i.salsas ?? []]; }), telefono, datos.formaPago, conReferencias, instrucciones]);
+  const intento = intentoDe(leerTexto(claveGuardada), firma, datos.envioGratis, Date.now());
+  escribirTexto(claveGuardada, JSON.stringify(intento));
+  const pedidos = armarPedidos({
+    carrito,
+    fraccionamiento: zona ? { nombre: zona.nombre, costo_envio: datos.entrega.tarifa } : null,
+    envioGratis: intento.envioGratis,
+    salsas: function (i) { return salsasPorUnidad(i.id) > 0 ? resumenSalsas(i.salsas) || "por confirmar" : ""; },
   });
-  intento = null;
+  try {
+    await guardarPedidos(supabase, {
+      pedidos,
+      clienteId: datos.clienteId,
+      clienteEmail: datos.clienteEmail,
+      telefono,
+      formaPago: datos.formaPago,
+      direccion,
+      direccionSinSql: conReferencias,
+      instrucciones,
+      clave: intento.clave,
+      fraccionamientoId: zona?.id ?? null,
+      envioGratis: intento.envioGratis,
+    });
+    escribirTexto(claveGuardada, "");
+  } catch (err: any) {
+    // Un rechazo claro de la base no guardó nada: el siguiente intento empieza limpio.
+    if (err?.rechazado) escribirTexto(claveGuardada, "");
+    throw err;
+  }
   return "https://wa.me/" + WHATSAPP_PEDIDOS + "?text=" + encodeURIComponent(mensajeWhatsApp({
     pedidos,
     clienteNombre: datos.clienteNombre,
@@ -191,7 +200,7 @@ export async function registrarPedido(datos: {
     fraccionamiento: zona?.nombre ?? null,
     instrucciones: datos.direccion.preferencias_entrega,
     pago: datos.nombrePago,
-    envioGratis: datos.envioGratis,
+    envioGratis: intento.envioGratis,
   }));
 }
 
