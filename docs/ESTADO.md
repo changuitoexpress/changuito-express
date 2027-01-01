@@ -15,6 +15,9 @@ Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
 - **Falta:** verlo en un celular con una cuenta de repartidor. Solo sirve en pedidos que el repartidor cierra desde la app; al 31 dic hay una sola cuenta de repartidor.
 - La otra mitad, la sección «Anunciantes» de la página web, sigue en borrador (PR #2 de `changuito-qr-web`) hasta tener negocios reales.
 
+### Regla nueva: auditor antes de entregar (Claude Duet, con el sí de Gallo del 31 dic 2026)
+- Los trabajos grandes los revisa y califica un subagente aparte antes de entregarlos, con máximo dos rondas. La regla está en `CLAUDE.md`, aquí y en `changuito-qr-web`. No cambia la app ni los permisos.
+
 ### Fusionados la noche del 29 dic 2026 (PR #4, #9 y #8)
 - **PR #4, ChanguiBot y Mandaditos:** al nombrar una tienda («ve al Walmart»), el chat abre el encargo de esa tienda con el texto del cliente. Nada entra al carrito hasta que la persona toca «Agregar al carrito». Si nombra dos tiendas, pide una a la vez.
 - **PR #9, rediseño segunda etapa:** panel del repartidor con un botón grande por estado, cuánto cobrar y «Cómo llegar»; panel de administración con lo urgente arriba; la app abre más ligera (fotos ligeras y solo cuando se van a ver); carga, entrada y pedido confirmado siguen la hora de Puebla (`?hora=18:00` para probar otra); seguimiento con la moto avanzando según el estado real.
