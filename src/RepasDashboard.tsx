@@ -1,4 +1,5 @@
 /* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
+import { usePantallaEncendida } from "./hooks/usePantallaEncendida";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   AlertCircle,
@@ -161,6 +162,9 @@ export default function RepasDashboard(props: Props) {
   const misPedidos = pedidos.filter(function (p) {
     return p.repartidor_id === miId;
   });
+
+  // Con una entrega en camino, la pantalla no se apaga: dirección siempre a la vista.
+  usePantallaEncendida(hasAccess && misPedidos.some(function (p) { return p.estatus === "en_camino"; }));
 
   const disponibles = pedidos.filter(function (p) {
     return p.estatus === "pendiente" && !p.repartidor_id;

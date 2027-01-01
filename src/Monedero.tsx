@@ -1,7 +1,6 @@
 /* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
 import React, { useState, useEffect } from 'react';
-import { Icono } from "./components/Icono";
-import { Wallet } from 'lucide-react';
+import { ChevronRight, Wallet } from 'lucide-react';
 import { supabase } from './App';
 import type { AppSession, Theme } from './App';
 import { getFreeShippingProgress } from './freeShippingProgress';
@@ -9,6 +8,7 @@ import { getFreeShippingProgress } from './freeShippingProgress';
 interface Props {
   session: AppSession;
   theme:   Theme;
+  onAbrir?: () => void;
 }
 
 export default function Monedero(props: Props) {
@@ -101,80 +101,24 @@ export default function Monedero(props: Props) {
       monedero.envios_gratis_usados ?? 0,
     );
 
+  const progreso = envioGratis === null
+    ? 'Progreso no disponible'
+    : envioGratis.available
+      ? '¡Tienes un envío gratis!'
+      : envioGratis.remainingOrders + ' pedido' + (envioGratis.remainingOrders === 1 ? '' : 's') + ' para tu envío gratis';
+
   return (
-    <div style={{
-      margin: '0 16px 16px',
-      padding: '18px',
-      background: 'var(--bg-card)',
-      border: '1px solid var(--border-subtle)',
-      boxShadow: 'var(--shadow-soft)',
-      borderRadius: '28px',
-    }}>
-      {/* Encabezado */}
-      <div style={{ display:'flex', alignItems:'center', gap:'8px', marginBottom:'12px' }}>
-        <Wallet style={{ width:'22px', height:'22px', color:'var(--tinta-verde)', flexShrink:0 }} />
-        <span className="ce-display" style={{ fontSize:'21px', color:'var(--text-primary)' }}>
-          Mi Monedero Changuito
-        </span>
-      </div>
-
-      {/* Tarjetas */}
-      <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'10px', marginBottom:'12px' }}>
-
-        {/* Cashback */}
-        <div style={{
-          padding:'13px 14px',
-          background: '#F6C62F',
-          borderRadius:'18px',
-        }}>
-          <p style={{ fontSize:'14px', fontWeight:700, color:'#14231B', margin:'0 0 5px 0' }}>
-            <Icono e="💰" size={12} style={{ color: "#14231B", marginRight: "4px", verticalAlign: "-2px" }} />Cashback
-          </p>
-          <p style={{ fontSize:'25px', fontWeight:900, color: '#14231B', margin:0, lineHeight:1 }}>
-            ${(monedero.saldo_cashback ?? 0).toFixed(2)}
-          </p>
-        </div>
-
-        {/* Envío gratis */}
-        <div style={{
-          padding:'13px 14px',
-          background: '#14784A',
-          borderRadius:'18px',
-        }}>
-          <p style={{ fontSize:'14px', fontWeight:700, color:'#ffffff', margin:'0 0 5px 0' }}>
-            <Icono e="🚚" size={12} style={{ color: "#F6C62F", marginRight: "4px", verticalAlign: "-2px" }} />Envío gratis
-          </p>
-          <p style={{ fontSize:'18px', fontWeight:850, color: '#ffffff', margin:'0 0 2px 0', lineHeight:1.2 }}>
-            {envioGratis === null ? 'No disponible' : envioGratis.available ? '¡Disponible!' : envioGratis.remainingOrders + ' pedido' + (envioGratis.remainingOrders === 1 ? '' : 's')}
-          </p>
-          <p style={{ fontSize:'14px', color:'#ffffff', margin:0 }}>
-            {envioGratis === null ? '—' : envioGratis.cycleCount} de cada 10
-          </p>
-        </div>
-      </div>
-
-      {/* Barra de progreso */}
-      <div style={{ marginBottom:'8px' }}>
-        <div style={{ display:'flex', justifyContent:'space-between', marginBottom:'4px' }}>
-          <span style={{ fontSize:'14px', color:'var(--text-secondary)', fontWeight:600 }}>
-            {envioGratis === null ? 'Progreso no disponible' : envioGratis.available ? 'Envío gratis disponible' : 'Progreso al próximo envío gratis'}
-          </span>
-          <span style={{ fontSize:'14px', color: 'var(--tinta-verde)', fontWeight:800 }}>{envioGratis === null ? '—' : envioGratis.progressPercent + '%'}</span>
-        </div>
-        <div style={{ height:'9px', borderRadius:'9px', background:'var(--border-subtle)', overflow:'hidden' }}>
-          <div style={{
-            height:'100%',
-            width: (envioGratis === null ? 0 : envioGratis.progressPercent) + '%',
-            borderRadius:'3px',
-            background:'#1E9158',
-            transition:'width 0.6s ease',
-          }} />
-        </div>
-      </div>
-
-      <p style={{ fontSize:'14px', color:'var(--text-secondary)', margin:0, lineHeight:1.45 }}>
-        <Icono e="🎁" size={12} style={{ color: "var(--tinta-verde)", marginRight: "4px", verticalAlign: "-2px" }} />Cada 10 pedidos entregados = envío gratis · <Icono e="💎" size={12} style={{ color: "var(--tinta-azul)", marginRight: "4px", verticalAlign: "-2px" }} />Compras seleccionadas = 5-10% cashback
-      </p>
-    </div>
+    <button type="button" className="ce-monedero ce-card-press" onClick={props.onAbrir}>
+      <span className="ce-monedero-ficha" aria-hidden="true"><Wallet size={24} strokeWidth={2.2} /></span>
+      <span className="ce-monedero-txt">
+        <span>Mi Monedero</span>
+        <b className="ce-price">${(monedero.saldo_cashback ?? 0).toFixed(2)}</b>
+      </span>
+      <span className="ce-monedero-meta">
+        <span>{progreso}</span>
+        <span className="ce-monedero-barra" aria-hidden="true"><i style={{ width: (envioGratis === null ? 0 : envioGratis.progressPercent) + '%' }} /></span>
+      </span>
+      <ChevronRight size={20} strokeWidth={2.6} aria-hidden="true" style={{ flexShrink: 0 }} />
+    </button>
   );
 }

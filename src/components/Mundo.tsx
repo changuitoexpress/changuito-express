@@ -3,6 +3,7 @@ import React from "react";
 import { ArrowLeft, RefreshCw, Search, TriangleAlert, X } from "lucide-react";
 import "../mundos.css";
 import { Icono } from "./Icono";
+import { IconoCategoria } from "./IconoCategoria";
 import { Arte, Changuito, type PiezaArte } from "./Changuito";
 
 // Piezas comunes de las secciones de Changuito (Shopping, Bazar, Directorio,
@@ -15,7 +16,7 @@ export function Mundo(props: { mundo: NombreMundo; children: React.ReactNode }) 
   return <div className={"mu mu-" + props.mundo + " ce-pantalla ce-columna"}>{props.children}</div>;
 }
 
-export function Cabecera(props: { mundo: NombreMundo; titulo: string; texto: string; onVolver: () => void; tema: React.ReactNode; accion?: React.ReactNode }) {
+export function Cabecera(props: { mundo: NombreMundo; titulo: string; texto: string; onVolver: () => void; tema: React.ReactNode; accion?: React.ReactNode; pieza?: PiezaArte }) {
   return (
     <header className="mu-cab">
       <div className="mu-barra">
@@ -24,7 +25,7 @@ export function Cabecera(props: { mundo: NombreMundo; titulo: string; texto: str
       </div>
       <h1>{props.titulo}</h1>
       <p>{props.texto}</p>
-      <Arte pieza={PIEZA[props.mundo]} className="mu-dibujo" />
+      <Arte pieza={props.pieza ?? PIEZA[props.mundo]} className="mu-dibujo" />
       <i className="mu-borde" aria-hidden="true" />
     </header>
   );
@@ -72,19 +73,18 @@ export function Aviso(props: { children: React.ReactNode }) {
 export type Destino = "tiendita" | "restaurantes" | "mandaditos" | "shopping" | "bazar" | "servicios";
 const DESTINOS: { id: Destino; label: string; icono: string }[] = [
   { id: "tiendita", label: "Súper", icono: "🛒" },
-  { id: "restaurantes", label: "Restaurantes", icono: "🍽️" },
   { id: "mandaditos", label: "Mandaditos", icono: "🛵" },
+  { id: "restaurantes", label: "Restaurantes", icono: "🍽️" },
   { id: "shopping", label: "Shopping", icono: "🛍️" },
   { id: "bazar", label: "Bazar", icono: "🏘" },
-  { id: "servicios", label: "Directorio", icono: "📇" },
-];
+]; // El Directorio se abre desde el menú de la esquina.
 export function BarraInferior(props: { activo: Destino; onIr: (d: Destino) => void }) {
   return (
     <nav className="ce-barra" aria-label="Secciones">
       {DESTINOS.map(function (d) {
         return (
-          <button type="button" key={d.id} aria-current={props.activo === d.id ? "page" : undefined} onClick={function () { if (props.activo !== d.id) props.onIr(d.id); }}>
-            <i aria-hidden="true"><Icono e={d.icono} size={22} /></i><span>{d.label}</span>
+          <button type="button" key={d.id} className={d.id === "restaurantes" ? "ce-centro" : undefined} aria-current={props.activo === d.id ? "page" : undefined} onClick={function () { if (props.activo !== d.id) props.onIr(d.id); }}>
+            <i aria-hidden="true">{d.id === "restaurantes" ? <span><IconoCategoria nombre="Hamburguesas" emoji={d.icono} size={46} /></span> : <Icono e={d.icono} size={23} />}</i><span>{d.label}</span>
           </button>
         );
       })}

@@ -42,7 +42,7 @@ export function IcCarrito(p: IconProps) {
 }
 export function IcMoto(p: IconProps) {
   // Scooter de reparto de Changuito: caja térmica atrás, manubrio al frente.
-  return <Svg {...p}><circle cx="6" cy="17.5" r="2.5" /><circle cx="18" cy="17.5" r="2.5" /><path d="M8.5 17.5H14c.6-2.8 2.4-4.6 5.2-4.6" /><path d="M19.2 12.9 17.4 6.5h-2.2" /><path d="M3.6 15.6c.5-1.6 1.9-2.6 3.6-2.6h4.4l1.6 4.5" /><path d="M4.5 10V6.8A1.3 1.3 0 0 1 5.8 5.5h3.9a1.3 1.3 0 0 1 1.3 1.3V10" /><path d="M3.8 10h7.9" /></Svg>;
+  return <Svg {...p}><circle cx="6" cy="17.8" r="2.5" /><circle cx="18.7" cy="17.8" r="2.5" /><path d="M14.2 4.6h2.2l2.3 10.7" /><path d="M8.5 17.8h4.3l4.6-7.4" /><path d="M3 15c0-2.1 1.4-3.5 3.4-3.5h5.4l1.2 3.6" /><rect x="2.8" y="3.8" width="7.4" height="5.4" rx="1.1" /></Svg>;
 }
 export function IcCemita(p: IconProps) {
   return <Svg {...p}><path d="M4 12.2a8 6.2 0 0 1 16 0Z" /><path d="M9 8.6h.01M12 7.6h.01M15 8.6h.01" strokeWidth={2.6} /><path d="M3.5 15h17" /><path d="M4.5 17.6h15a1.8 1.8 0 0 1-1.8 2.2H6.3a1.8 1.8 0 0 1-1.8-2.2Z" /></Svg>;

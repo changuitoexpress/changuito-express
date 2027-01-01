@@ -1,5 +1,5 @@
 /* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
-const CACHE = 'changuito-v7';
+const CACHE = 'changuito-v8';
 const PRECACHE = ['/', '/brand/changuito-384.webp', '/brand/changuito-512.webp', '/brand/changuito-cara.webp', '/fonts/archivo.woff2', '/fonts/dm-sans.woff2'];
 const ESCENA = ['volcanes-dia', 'volcanes-tarde', 'volcanes-noche', 'autopista-dia', 'autopista-tarde', 'autopista-noche', 'autopista-flores'];
 

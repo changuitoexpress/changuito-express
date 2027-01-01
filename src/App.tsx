@@ -51,6 +51,9 @@ const BienesRaices = lazy(function () {
 const VentaAutos = lazy(function () {
   return import("./VentaAutos");
 });
+const RegistroNegocio = lazy(function () {
+  return import("./RegistroNegocio");
+});
 const ChangoMonedero = lazy(function () {
   return import("./ChangoMonedero");
 });
@@ -104,7 +107,8 @@ type Pantalla =
   | "repas"
   | "bienes"
   | "autos"
-  | "monedero";
+  | "monedero"
+  | "registro";
 
 const NOMBRES_PANTALLA: Record<Pantalla, string> = {
   dashboard: "Inicio",
@@ -117,14 +121,17 @@ const NOMBRES_PANTALLA: Record<Pantalla, string> = {
   bienes: "Bienes Raíces",
   autos: "Venta de Autos",
   monedero: "ChanguiMonedero",
+  registro: "Sube tu negocio",
 };
 
+// Blanco (o el fondo oscuro): Android pinta con este color la franja de arriba y
+// también la de abajo, donde van los botones del celular.
 function actualizarColorBarras(theme: Theme) {
   const themeColor = document.querySelector('meta[name="theme-color"]');
   if (themeColor) {
     themeColor.setAttribute(
       "content",
-      theme === "dark" ? "#0B3D28" : "#14784A",
+      theme === "dark" ? "#080F1E" : "#ffffff",
     );
   }
 
@@ -494,13 +501,13 @@ function AuthScreen(props: {
         .auth-story h1 { max-width: 312px; margin: 0; font-size: clamp(28px, 8.9vw, 38px); line-height: 1; text-shadow: 0 2px 14px rgba(6,30,70,.35); }
         .auth-lugar { display: none; align-items: center; gap: 6px; margin: 0; font-size: 14px; font-weight: 750; }
         .auth-texto { display: none; }
-        .auth-story > .ce-ciudad { top: calc(76px + env(safe-area-inset-top, 0px)); bottom: auto; }
+        .auth-story > .ce-ciudad { top: calc(90px + env(safe-area-inset-top, 0px)); bottom: auto; }
         .auth-story > .ce-via { height: 56px; }
         .auth-chango { position: absolute; right: 6px; bottom: 33px; }
         .auth-form-panel { position: relative; z-index: 2; flex: 1; margin-top: -30px; padding: 24px 20px calc(26px + env(safe-area-inset-bottom, 0px)); border-radius: 30px 30px 0 0; background: var(--bg-card); }
         .auth-form-panel::before { content: ""; display: block; width: 116px; height: 6px; margin: -6px 0 16px; border-radius: 6px; background: linear-gradient(90deg,#1E9158 0 25%,#F6C62F 25% 50%,#D9232A 50% 75%,#0B4FA8 75%); }
         .auth-field-label { display: block; margin: 0 0 7px 2px; color: var(--text-secondary); font-size: 15px; font-weight: 700; }
-        @media (max-width: 760px) and (max-height: 700px) { .auth-story h1 { font-size: 25px; } .auth-story > .ce-ciudad { top: calc(58px + env(safe-area-inset-top, 0px)); } .auth-chango { transform: scale(.86); transform-origin: 100% 100%; } }
+        @media (max-width: 760px) and (max-height: 700px) { .auth-story h1 { font-size: 25px; } .auth-story > .ce-ciudad { top: calc(68px + env(safe-area-inset-top, 0px)); } .auth-chango { transform: scale(.86); transform-origin: 100% 100%; } }
         @media (min-width: 761px) {
           .auth-screen { align-items: center; padding: 32px; }
           .auth-shell { max-width: 1040px; min-height: 660px; display: grid; grid-template-columns: 1.05fr 1fr; border-radius: 34px; overflow: hidden; box-shadow: 0 24px 70px rgba(4,28,12,.4); }
@@ -566,7 +573,7 @@ function AuthScreen(props: {
                 >
                   {m === "login" ? (
                     <>
-                      <LogIn style={{ width: "15px", height: "15px" }} /> Entrar
+                      <LogIn style={{ width: "15px", height: "15px" }} /> Iniciar sesión
                     </>
                   ) : (
                     <>
@@ -791,7 +798,7 @@ function AuthScreen(props: {
                 />
               ) : isLogin ? (
                 <>
-                  <LogIn style={{ width: "16px", height: "16px" }} /> Entrar
+                  <LogIn style={{ width: "16px", height: "16px" }} /> Iniciar sesión
                 </>
               ) : (
                 <>
@@ -922,6 +929,7 @@ export default function App() {
   const [booting, setBooting] = useState<boolean>(true);
   const [pantalla, setPantalla] = useState<Pantalla>("dashboard");
   const [pestanaInicial, setPestanaInicial] = useState<PestanaInicio>("tiendita");
+  const [vistaRegistro, setVistaRegistro] = useState<"cobertura" | undefined>(undefined);
   function irAlInicio(d?: string) {
     setPestanaInicial(d === "restaurantes" || d === "mandaditos" ? d : "tiendita");
     setPantalla("dashboard");
@@ -1358,6 +1366,11 @@ export default function App() {
           onIrBazar={function () {
             setPantalla("bazar");
           }}
+          onIrRegistro={function (vista) {
+            setVistaRegistro(vista);
+            setPestanaInicial("restaurantes");
+            setPantalla("registro");
+          }}
           onIrServicios={function () {
             setPantalla("servicios");
           }}
@@ -1397,6 +1410,18 @@ export default function App() {
               });
               return nuevo;
             });
+          }}
+        />
+      )}
+
+      {pantalla === "registro" && (
+        <RegistroNegocio
+          session={session}
+          theme={theme}
+          onThemeToggle={toggle}
+          vista={vistaRegistro}
+          onVolver={function () {
+            setPantalla("dashboard");
           }}
         />
       )}
