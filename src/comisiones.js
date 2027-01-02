@@ -2,6 +2,7 @@
 // Comisión de Changuito por pedido.
 // La tasa sale de merchants.commission (0.10 = 10%). Si un negocio no la tiene,
 // se usa el 10%. La comisión se cobra sobre lo que vende el negocio, sin el envío.
+// Un negocio sin comisión (cobroComision.ts) entra aquí con tasa 0.
 
 export const COMISION_PREDETERMINADA = 0.1;
 
@@ -33,12 +34,14 @@ export function baseComisionable(pedido) {
 }
 
 // Cuánto le toca a Changuito y cuánto al negocio en un pedido.
-// Si la base de datos ya guardó la ganancia, se respeta.
+// Si la base de datos ya guardó la ganancia, se respeta: también cuando guardó 0 para
+// Changuito y toda la venta para el negocio. Los pedidos viejos traen 0 y 0: se estiman.
 export function repartoPedido(pedido, commission) {
   const base = baseComisionable(pedido);
   const guardada = numero(pedido && pedido.ganancia_admin);
+  const delNegocio = numero(pedido && pedido.ganancia_negocio);
   const comision =
-    guardada !== null && guardada > 0
+    guardada !== null && (guardada > 0 || (guardada === 0 && delNegocio !== null && delNegocio > 0))
       ? redondear(Math.min(guardada, base))
       : redondear(base * tasaComision(commission));
   return { base: base, comision: comision, negocio: redondear(base - comision) };

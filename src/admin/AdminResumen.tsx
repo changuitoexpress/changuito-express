@@ -6,7 +6,6 @@ import { BARRA_ESTADO } from '../components/Panel';
 
 interface Fila { id: string; total_pagar: number | null; estatus: string; created_at: string; negocio_nombre: string | null; forma_pago: string | null; cliente_id: string | null }
 
-const COMISION = 0.15;
 const ETIQ: Record<string, string> = { pendiente: 'Pendientes', en_camino: 'En camino', entregado: 'Entregados', cancelado: 'Cancelados' };
 
 function dia(d: Date): string { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -28,7 +27,7 @@ function Barra(props: { pct: number; color: string }) {
   return <div style={{ height: '8px', borderRadius: '4px', background: 'var(--border-subtle)' }}><div style={{ height: '100%', width: props.pct + '%', borderRadius: '4px', background: props.color }} /></div>;
 }
 
-export default function AdminResumen(props: { totalClientes: number; negociosAbiertos: number; totalNegocios: number }) {
+export default function AdminResumen(props: { totalClientes: number; negociosAbiertos: number; totalNegocios: number; comision: number | null }) {
   const [filas, setFilas] = useState<Fila[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
@@ -98,7 +97,7 @@ export default function AdminResumen(props: { totalClientes: number; negociosAbi
         <Kpi titulo="Hoy" valor={mxn(datos.ventasHoy)} sub={datos.pedidosHoy === 1 ? '1 pedido' : datos.pedidosHoy + ' pedidos'} />
         <Kpi titulo="Esta semana" valor={mxn(datos.ventasSemana)} delta={datos.delta} sub={datos.delta != null ? 'contra la anterior' : 'Últimos 7 días'} />
         <Kpi titulo="Ventas totales" valor={mxn(datos.ventasTotal)} sub={datos.validos + ' pedidos sin cancelar'} />
-        <Kpi titulo="Pedido promedio" valor={mxn(datos.ticket)} sub={'Comisión estimada (15%): ' + mxn(datos.ventasTotal * COMISION)} />
+        <Kpi titulo="Pedido promedio" valor={mxn(datos.ticket)} sub={props.comision === null ? undefined : 'Comisión de Changuito: ' + mxn(props.comision)} />
       </div>
 
       <div style={{ ...cardStyle, padding: '16px', marginBottom: '16px' }}>

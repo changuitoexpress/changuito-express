@@ -8,6 +8,7 @@ import { supabase, ThemeToggle } from './App';
 import { sumarComisiones } from './comisiones.js';
 import type { AppSession, Theme } from './App';
 import AdminResumen from './admin/AdminResumen';
+import { guardarCobro, leerSinComision } from './cobroComision';
 import AdminCatalogo from './admin/AdminCatalogo';
 import AdminNegocios, { type Borrador } from './admin/AdminNegocios';
 import AdminSolicitudes, { useSolicitudesNegocio } from './admin/AdminSolicitudes';
@@ -51,8 +52,9 @@ interface Metricas {
   pedidosHoy:        number;
   ingresoTotal:      number;
   ingresoHoy:        number;
-  comisionTotal:     number;
-  ingresosNetos:     number;
+  /** null = no se pudo leer qué negocios pagan comisión. */
+  comisionTotal:     number | null;
+  ingresosNetos:     number | null;
   totalMerchants:    number;
   merchantsAbiertos: number;
   totalClientes:     number;
@@ -159,6 +161,8 @@ export default function AdminGodMode(props: AdminProps) {
   const [resolviendoSol, setResolviendoSol] = useState<string | null>(null);
   const [syncMsg, setSyncMsg]             = useState('');
   const [yarvisAbierto, setYarvisAbierto] = useState(false);
+  const [sinComision, setSinComision]     = useState<Set<string> | null>(null);
+  const turnoMetricas = useRef(0);
   const yarvisUploads = useRef(new Map<string, string>());
 
   // Verificar que sea admin
@@ -177,16 +181,22 @@ export default function AdminGodMode(props: AdminProps) {
 
   const fetchMetricas = useCallback(async function() {
     setLoadingM(true);
+    const turno = ++turnoMetricas.current;
     try {
       const hoy = new Date(); hoy.setHours(0,0,0,0);
       const hoyISO = hoy.toISOString();
 
-      const [rTodos, rHoy, rMerch, rClientes] = await Promise.all([
-        supabase.from('pedidos').select('id, total_pagar, subtotal, costo_envio, ganancia_admin, negocio_id, estatus, created_at'),
+      const [rTodos, rHoy, rMerch, rClientes, sin] = await Promise.all([
+        supabase.from('pedidos').select('id, total_pagar, subtotal, costo_envio, ganancia_admin, ganancia_negocio, negocio_id, estatus, created_at'),
         supabase.from('pedidos').select('id, total_pagar').gte('created_at', hoyISO),
         supabase.from('merchants').select('id, is_open, commission'),
         supabase.from('perfiles').select('id'),
+        leerSinComision().catch(function(){ return null; }),
       ]);
+      // Si ya se pidió otra lectura, esta puede traer un interruptor viejo.
+      if (turno !== turnoMetricas.current) return;
+      if (sin) setSinComision(sin);
+      else setError('No pude leer qué negocios pagan comisión. Toca el botón de actualizar.');
 
       const todos    = rTodos.data ?? [];
       const hoyData  = rHoy.data ?? [];
@@ -195,8 +205,9 @@ export default function AdminGodMode(props: AdminProps) {
       const ingresoTotal = todos.reduce(function(a: number, p: any){ return a + (p.total_pagar ?? 0); }, 0);
       const ingresoHoy   = hoyData.reduce(function(a: number, p: any){ return a + (p.total_pagar ?? 0); }, 0);
       // Comisión real: la tasa de cada negocio sobre lo vendido, sin el envío.
+      // Los que tienen la comisión apagada cuentan con tasa 0.
       const tasas: Record<string, unknown> = {};
-      merch.forEach(function(m: any){ tasas[m.id] = m.commission; });
+      merch.forEach(function(m: any){ tasas[m.id] = sin?.has(String(m.id)) ? 0 : m.commission; });
       const cobrables = todos.filter(function(p: any){ return p.estatus !== 'cancelado'; });
       const reparto = sumarComisiones(cobrables, tasas);
       setMetricas({
@@ -204,8 +215,8 @@ export default function AdminGodMode(props: AdminProps) {
         pedidosHoy:        hoyData.length,
         ingresoTotal,
         ingresoHoy,
-        comisionTotal:     reparto.comision,
-        ingresosNetos:     reparto.negocio,
+        comisionTotal:     sin && reparto.comision,
+        ingresosNetos:     sin && reparto.negocio,
         totalMerchants:    merch.length,
         merchantsAbiertos: merch.filter(function(m: any){ return m.is_open; }).length,
         totalClientes:     (rClientes.data ?? []).length,
@@ -343,6 +354,15 @@ export default function AdminGodMode(props: AdminProps) {
   async function toggleMerchant(id: string, actual: boolean) {
     await supabase.from('merchants').update({ is_open: !actual }).eq('id', id);
     fetchMerchants(); fetchMetricas();
+  }
+
+  // Enciende o apaga la comisión de un negocio. Devuelve el motivo si no se guardó.
+  async function cambiarCobro(id: string, cobra: boolean): Promise<string | null> {
+    try { await guardarCobro(id, cobra); }
+    catch(e: any) { return e.message; }
+    setSinComision(function(prev){ const s = new Set(prev); if (cobra) s.delete(id); else s.add(id); return s; });
+    fetchMetricas();
+    return null;
   }
 
   async function obtenerTokenYarvis(): Promise<string> {
@@ -689,7 +709,7 @@ export default function AdminGodMode(props: AdminProps) {
               {metricas && pendientes === 0 && solicitudesPendientes.length === 0 && solNegocio.pendientes.length === 0 && <TodoAlDia texto="Todo al día. No hay nada esperando." />}
             </section>
             <TituloPanel>Cómo va el negocio</TituloPanel>
-            <AdminResumen totalClientes={metricas?.totalClientes ?? 0} negociosAbiertos={abiertos} totalNegocios={merchants.length} />
+            <AdminResumen totalClientes={metricas?.totalClientes ?? 0} negociosAbiertos={abiertos} totalNegocios={merchants.length} comision={metricas?.comisionTotal ?? null} />
             <button type="button" className="ce-press" onClick={function(){ setTab('whatsapp'); }} style={{ ...tarjetaPanel, width:'100%', display:'flex', alignItems:'center', gap:'14px', marginTop:'16px', padding:'16px', color:'var(--text-primary)', cursor:'pointer', textAlign:'left' }}>
               <span style={{ width:'46px', height:'46px', flexShrink:0, display:'grid', placeItems:'center', borderRadius:'14px', color:'#ffffff', background:'#14784A' }}><MessageCircle size={22} /></span>
               <span style={{ flex:1, minWidth:0 }}><strong style={{ display:'block', fontSize:'17px', marginBottom:'2px' }}>Abrir WhatsApp</strong><span style={{ fontSize:'15px', lineHeight:1.35, color:'var(--text-secondary)' }}>Conversaciones de negocios y repartidores</span></span>
@@ -698,7 +718,7 @@ export default function AdminGodMode(props: AdminProps) {
           </>
         )}
         {tab === 'whatsapp' && <WhatsAppCrm isAdmin={true} />}
-        {tab === 'catalogo' && <AdminMandaditos merchants={merchants} onCambio={fetchMerchants} />}
+        {tab === 'catalogo' && <AdminMandaditos merchants={merchants} onCambio={fetchMerchants} cobro={{ sin: sinComision, cambiar: cambiarCobro }} />}
         {tab === 'otros' && <AdminTablas />}
 
         {/* ── TAB PEDIDOS ── */}
@@ -766,6 +786,7 @@ export default function AdminGodMode(props: AdminProps) {
               onCambio={function(){ fetchMerchants(); fetchMetricas(); }}
               abiertoAhora={estaAbiertoAhora}
               onToggle={toggleMerchant}
+              cobro={{ sin: sinComision, cambiar: cambiarCobro }}
               nuevo={fichaNueva?.datos}
               onNuevoListo={async function(id){
                 const de = fichaNueva; setFichaNueva(null);
@@ -816,7 +837,7 @@ export default function AdminGodMode(props: AdminProps) {
                   <p style={{ fontSize:'15px', fontWeight:750, margin:'0 0 4px' }}>Ingresos totales</p>
                   <p className="ce-price" style={{ fontSize:'36px', lineHeight:1.1, fontWeight:850, margin:'0 0 6px' }}>{pesos(metricas.ingresoTotal)}</p>
                   <p style={{ fontSize:'16px', fontWeight:650, margin:'0 0 12px' }}>Hoy: {pesos(metricas.ingresoHoy)}</p>
-                  <p style={{ fontSize:'15px', lineHeight:1.5, margin:0 }}>Comisión de Changuito: <b>{pesos(metricas.comisionTotal)}</b><br />Para los negocios: <b>{pesos(metricas.ingresosNetos)}</b></p>
+                  {metricas.comisionTotal !== null && <p style={{ fontSize:'15px', lineHeight:1.5, margin:0 }}>Comisión de Changuito: <b>{pesos(metricas.comisionTotal)}</b><br />Para los negocios: <b>{pesos(metricas.ingresosNetos)}</b></p>}
                 </div>
                 <div style={{ ...cuadricula, marginBottom:'26px' }}>
                   <MetricaCard emoji="📦" titulo="Pedidos"    valor={metricas.totalPedidos}      sub={'Hoy: ' + metricas.pedidosHoy} />

@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { supabase, ThemeToggle } from './App';
 import { repartoPedido, sumarComisiones, porcentajeTexto } from './comisiones.js';
+import { leerCobro } from './cobroComision';
 import type { AppSession, Theme } from './App';
 import { Icono } from './components/Icono';
 
@@ -55,6 +56,8 @@ export default function DashboardNegocio(props: Props) {
   const [modalProducto, setModalProd] = useState<Partial<Producto> | null>(null);
   const [guardando, setGuardando]     = useState(false);
   const [catAbierta, setCatAbierta]   = useState<string | null>(null);
+  // Si este negocio paga comisión. null = todavía no se sabe: no se enseña.
+  const [cobra, setCobra]             = useState<boolean | null>(null);
   const hasAccessRef = useRef(false);
   const accessRequestRef = useRef(0);
   const isDark = props.theme === 'dark';
@@ -106,15 +109,15 @@ export default function DashboardNegocio(props: Props) {
       }
 
       hasAccessRef.current = true;
-      const { data: m, error: err } = await supabase
-        .from('merchants')
-        .select('*')
-        .eq('id', merchantId)
-        .single();
+      const [{ data: m, error: err }, pagaComision] = await Promise.all([
+        supabase.from('merchants').select('*').eq('id', merchantId).single(),
+        leerCobro(merchantId),
+      ]);
 
       if (!isCurrentRequest()) return;
       if (err) throw err;
       setMerchant(m);
+      setCobra(pagaComision);
       setEditName(m.name ?? '');
       setEditDesc(m.description ?? '');
       setEditPhone(m.phone_number ?? '');
@@ -178,6 +181,26 @@ export default function DashboardNegocio(props: Props) {
       void supabase.removeChannel(channel);
     };
   }, [fetchMerchant, userId]);
+
+  // El panel se queda abierto todo el día: cada minuto, y al volver a la pantalla,
+  // revisa si cambió el interruptor de la comisión.
+  const merchantId = merchant?.id;
+  useEffect(function() {
+    if (!merchantId) return;
+    let vivo = true;
+    async function revisar() {
+      if (document.hidden) return;
+      const paga = await leerCobro(merchantId!).catch(function(){ return null; });
+      if (vivo && paga !== null) setCobra(paga);
+    }
+    const intervalo = window.setInterval(revisar, 60000);
+    document.addEventListener('visibilitychange', revisar);
+    return function() {
+      vivo = false;
+      window.clearInterval(intervalo);
+      document.removeEventListener('visibilitychange', revisar);
+    };
+  }, [merchantId]);
 
   // Guardar info del negocio
   async function guardarInfo() {
@@ -522,12 +545,12 @@ export default function DashboardNegocio(props: Props) {
 
         {/* ── TAB PEDIDOS (en vivo) ── */}
         {tab === 'pedidos' && merchant && (
-          <PedidosTab merchantId={merchant.id} commission={merchant.commission ?? null} isDark={isDark} />
+          <PedidosTab merchantId={merchant.id} cobra={cobra === true} commission={merchant.commission ?? null} isDark={isDark} />
         )}
 
         {/* ── TAB VENTAS ── */}
         {tab === 'stats' && (
-          <StatsTab merchantId={merchant?.id ?? ''} merchantName={merchant?.name ?? ''} commission={merchant?.commission ?? null} isDark={isDark} />
+          <StatsTab merchantId={merchant?.id ?? ''} merchantName={merchant?.name ?? ''} cobra={cobra === true} commission={merchant?.commission ?? null} isDark={isDark} />
         )}
       </div>
 
@@ -582,7 +605,7 @@ export default function DashboardNegocio(props: Props) {
 }
 
 // ─── Tab Estadísticas ─────────────────────────────────────────────────────────
-function StatsTab(props: { merchantId: string; merchantName: string; commission: number | null; isDark: boolean }) {
+function StatsTab(props: { merchantId: string; merchantName: string; cobra: boolean; commission: number | null; isDark: boolean }) {
   const [pedidos, setPedidos] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -590,7 +613,7 @@ function StatsTab(props: { merchantId: string; merchantName: string; commission:
     if (!props.merchantId && !props.merchantName) return;
     const nombre = props.merchantName;
     let q = supabase.from('pedidos')
-      .select('id, total_pagar, subtotal, costo_envio, ganancia_admin, negocio_id, estatus, created_at, negocio_nombre');
+      .select('id, total_pagar, subtotal, costo_envio, ganancia_admin, ganancia_negocio, negocio_id, estatus, created_at, negocio_nombre');
     // Por id del negocio: buscar por nombre mezclaba negocios con nombres parecidos.
     if (props.merchantId) {
       q = q.eq('negocio_id', props.merchantId);
@@ -621,8 +644,11 @@ function StatsTab(props: { merchantId: string; merchantName: string; commission:
       <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'12px', marginBottom:'20px' }}>
         {[
           { emoji:'💰', label:'Ventas (sin envío)',  value:'$' + totalVentas.toLocaleString('es-MX'), color:'var(--tinta-amarilla)' },
-          { emoji:'🐒', label:'Comisión Changuito ' + porcentajeTexto(props.commission), value:'$' + reparto.comision.toLocaleString('es-MX'), color:'var(--tinta-roja)' },
-          { emoji:'🏪', label:'Te queda',  value:'$' + reparto.negocio.toLocaleString('es-MX'), color:'var(--tinta-verde)' },
+          // Un negocio sin comisión no ve esta parte: todo lo que vende es suyo.
+          ...(props.cobra ? [
+            { emoji:'🐒', label:'Comisión Changuito ' + porcentajeTexto(props.commission), value:'$' + reparto.comision.toLocaleString('es-MX'), color:'var(--tinta-roja)' },
+            { emoji:'🏪', label:'Te queda',  value:'$' + reparto.negocio.toLocaleString('es-MX'), color:'var(--tinta-verde)' },
+          ] : []),
           { emoji:'📦', label:'Pedidos hoy',      value:String(pedidosHoy), color:'var(--tinta-verde)' },
           { emoji:'📝', label:'Total pedidos',    value:String(pedidos.length), color:'var(--text-primary)' },
           { emoji:'⏱', label:'Pendientes',       value:String(pedidos.filter(function(p){ return p.estatus==='pendiente'; }).length), color:'var(--tinta-roja)' },
@@ -679,7 +705,7 @@ function dinero(n: number): string {
   return '$' + n.toLocaleString('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 }
 
-function PedidosTab(props: { merchantId: string; commission: number | null; isDark: boolean }) {
+function PedidosTab(props: { merchantId: string; cobra: boolean; commission: number | null; isDark: boolean }) {
   const [pedidos, setPedidos]   = useState<any[]>([]);
   const [loading, setLoading]   = useState(true);
   const [error, setError]       = useState('');
@@ -689,7 +715,7 @@ function PedidosTab(props: { merchantId: string; commission: number | null; isDa
   const cargar = useCallback(async function() {
     const { data, error: err } = await supabase
       .from('pedidos')
-      .select('id, created_at, estatus, subtotal, total_pagar, costo_envio, ganancia_admin, items_detalle, forma_pago, pago_estado')
+      .select('id, created_at, estatus, subtotal, total_pagar, costo_envio, ganancia_admin, ganancia_negocio, items_detalle, forma_pago, pago_estado')
       .eq('negocio_id', props.merchantId)
       .order('created_at', { ascending: false })
       .limit(40);
@@ -781,10 +807,13 @@ function PedidosTab(props: { merchantId: string; commission: number | null; isDa
         <div style={{ display:'grid', gridTemplateColumns:'1fr auto', rowGap:'2px', fontSize:'14px' }}>
           <span style={{ color:'var(--text-muted)' }}>Vendiste</span>
           <span style={{ color:'var(--text-primary)', fontWeight:700, textAlign:'right' }}>{dinero(r.base)}</span>
-          <span style={{ color:'var(--text-muted)' }}>Comisión Changuito ({porcentajeTexto(props.commission)})</span>
-          <span style={{ color:'var(--tinta-roja)', fontWeight:700, textAlign:'right' }}>−{dinero(r.comision)}</span>
-          <span style={{ color:'var(--text-primary)', fontWeight:800 }}>Te queda</span>
-          <span style={{ color:'var(--tinta-verde)', fontWeight:900, textAlign:'right' }}>{dinero(r.negocio)}</span>
+          {/* Con comisión, salvo los pedidos que se guardaron cuando no pagaba */}
+          {props.cobra && r.comision > 0 && <>
+            <span style={{ color:'var(--text-muted)' }}>Comisión Changuito ({porcentajeTexto(props.commission)})</span>
+            <span style={{ color:'var(--tinta-roja)', fontWeight:700, textAlign:'right' }}>−{dinero(r.comision)}</span>
+            <span style={{ color:'var(--text-primary)', fontWeight:800 }}>Te queda</span>
+            <span style={{ color:'var(--tinta-verde)', fontWeight:900, textAlign:'right' }}>{dinero(r.negocio)}</span>
+          </>}
         </div>
         {p.forma_pago && (
           <p style={{ fontSize:'14px', color:'var(--text-muted)', margin:'8px 0 0 0' }}>
@@ -807,7 +836,7 @@ function PedidosTab(props: { merchantId: string; commission: number | null; isDa
 
       <div style={{ padding:'16px', borderRadius:'18px', background:'var(--bg-card)', border:'1px solid var(--border-subtle)', marginBottom:'18px' }}>
         <p style={{ fontSize:'14px', fontWeight:800, color:'var(--text-muted)', margin:'0 0 8px 0' }}>Hoy</p>
-        <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:'8px', textAlign:'center' }}>
+        <div style={{ display:'grid', gridTemplateColumns:props.cobra ? '1fr 1fr 1fr' : '1fr 1fr', gap:'8px', textAlign:'center' }}>
           <div>
             <p style={{ fontSize:'20px', fontWeight:900, color:'var(--text-primary)', margin:0 }}>{deHoy.length}</p>
             <p style={{ fontSize:'14px', color:'var(--text-muted)', margin:0 }}>pedidos</p>
@@ -816,10 +845,12 @@ function PedidosTab(props: { merchantId: string; commission: number | null; isDa
             <p style={{ fontSize:'20px', fontWeight:900, color:'var(--tinta-amarilla)', margin:0 }}>{dinero(resumenHoy.base)}</p>
             <p style={{ fontSize:'14px', color:'var(--text-muted)', margin:0 }}>vendiste</p>
           </div>
-          <div>
-            <p style={{ fontSize:'20px', fontWeight:900, color:'var(--tinta-verde)', margin:0 }}>{dinero(resumenHoy.negocio)}</p>
-            <p style={{ fontSize:'14px', color:'var(--text-muted)', margin:0 }}>te queda</p>
-          </div>
+          {props.cobra && (
+            <div>
+              <p style={{ fontSize:'20px', fontWeight:900, color:'var(--tinta-verde)', margin:0 }}>{dinero(resumenHoy.negocio)}</p>
+              <p style={{ fontSize:'14px', color:'var(--text-muted)', margin:0 }}>te queda</p>
+            </div>
+          )}
         </div>
       </div>
 
