@@ -157,6 +157,7 @@ export default function AdminGodMode(props: AdminProps) {
   const [repartidores, setRepartidores]   = useState<any[]>([]);
   const [selRep, setSelRep]               = useState<Record<string, string>>({});
   const [sinComision, setSinComision]     = useState<Set<string> | null>(null);
+  const [falloComision, setFalloComision] = useState(false);
   const turnoMetricas = useRef(0);
   const [asignando, setAsignando]         = useState<string | null>(null);
   const [solicitudes, setSolicitudes]     = useState<any[]>([]);
@@ -196,7 +197,7 @@ export default function AdminGodMode(props: AdminProps) {
       // Si ya se pidió otra lectura, esta puede traer un interruptor viejo.
       if (turno !== turnoMetricas.current) return;
       if (sin) setSinComision(sin);
-      else setError('No pude leer qué negocios pagan comisión. Toca el botón de actualizar.');
+      setFalloComision(!sin);
 
       const todos    = rTodos.data ?? [];
       const hoyData  = rHoy.data ?? [];
@@ -359,7 +360,8 @@ export default function AdminGodMode(props: AdminProps) {
   // Enciende o apaga la comisión de un negocio. Devuelve el motivo si no se guardó.
   async function cambiarCobro(id: string, cobra: boolean): Promise<string | null> {
     try { await guardarCobro(id, cobra); }
-    catch(e: any) { return e.message; }
+    // Pudo guardarse y perderse la respuesta: se vuelve a leer lo que quedó.
+    catch(e: any) { fetchMetricas(); return e.message; }
     setSinComision(function(prev){ const s = new Set(prev); if (cobra) s.delete(id); else s.add(id); return s; });
     fetchMetricas();
     return null;
@@ -688,6 +690,12 @@ export default function AdminGodMode(props: AdminProps) {
           </div>
         )}
 
+        {falloComision && (
+          <div role="alert" style={{ padding:'14px 16px', borderRadius:'16px', background:'var(--color-red-dim)', marginBottom:'16px' }}>
+            <p style={{ fontSize:'15px', fontWeight:650, margin:0 }}>No pude leer qué negocios pagan comisión. Toca el botón de actualizar, arriba.</p>
+          </div>
+        )}
+
         {tab === 'resumen' && (
           <>
             {/* Primero, lo que espera respuesta */}
@@ -777,6 +785,7 @@ export default function AdminGodMode(props: AdminProps) {
             <div style={{ ...cuadricula, marginBottom:'16px' }}>
               <MetricaCard emoji="🏪" titulo="Total negocios" valor={merchants.length} />
               <MetricaCard emoji="⏱" titulo="Abiertos ahora" valor={abiertos} />
+              <MetricaCard emoji="🐒" titulo="Sin comisión" valor={sinComision ? sinComision.size : '…'} sub="Con Mandaditos" />
             </div>
             <p style={{ fontSize:'15px', lineHeight:1.45, color:'var(--text-secondary)', margin:'0 0 16px' }}>
               Edita los datos de cada negocio y el nombre, precio, fotos y disponibilidad de sus productos.
