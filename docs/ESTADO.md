@@ -1,6 +1,6 @@
 # Estado de Changuito Express
 
-Última actualización: 1 ene 2027, por Claude Duet (publica el PR #10).
+Última actualización: 1 ene 2027, por Claude Duet (pantalla de carga).
 
 ## Publicado en `main` (producción en Vercel)
 
@@ -31,6 +31,11 @@ Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
 - Pruebas: las 110 pasan. Las de navegador necesitan el servidor de pruebas encendido en el puerto 5173.
 - **Para deshacer:** revertir la fusión del PR #10 (antes estaba `a9099ef`). La tabla nueva puede quedarse; no estorba.
 - **Falta:** que Gallo lo pruebe en su celular. Por decidir: en God Mode, el interruptor abierto/cerrado no cambia lo que ve el cliente cuando el negocio tiene horario; manda el horario.
+
+### Pantalla de carga: volcanes más lejos y cielo discreto (1 ene 2027, con el sí de Gallo: «públicalo»)
+- El Popo y el Izta se ven más chicos y con bruma, como desde Puebla. De noche, Orión y las Pléyades ya no resaltan, y se agregó Tauro; las tres en su posición real.
+- El cielo de noche es la misma imagen en la entrada, el pedido confirmado y el fondo de computadora, así que también cambió ahí. Los volcanes solo cambiaron en la carga.
+- Solo presentación: `index.html`, `public/arte/estrellas.svg` y dos direcciones en `src/presentacion.css`. Detalle en `docs/rediseno-visual.md`. Para deshacer, se revierte la fusión.
 
 ### Fusionados la noche del 29 dic 2026 (PR #4, #9 y #8)
 - **PR #4, ChanguiBot y Mandaditos:** al nombrar una tienda («ve al Walmart»), el chat abre el encargo de esa tienda con el texto del cliente. Nada entra al carrito hasta que la persona toca «Agregar al carrito». Si nombra dos tiendas, pide una a la vez.
