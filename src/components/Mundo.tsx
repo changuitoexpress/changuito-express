@@ -71,12 +71,12 @@ export function Aviso(props: { children: React.ReactNode }) {
 }
 
 export type Destino = "tiendita" | "restaurantes" | "mandaditos" | "shopping" | "bazar" | "servicios";
-const DESTINOS: { id: Destino; label: string; icono: string }[] = [
-  { id: "restaurantes", label: "Restaurantes", icono: "🍽️" },
-  { id: "mandaditos", label: "Mandaditos", icono: "🛵" },
-  { id: "tiendita", label: "Súper", icono: "🛒" },
-  { id: "shopping", label: "Shopping", icono: "🛍️" },
-  { id: "bazar", label: "Bazar", icono: "🏘" },
+export const DESTINOS: { id: Destino; label: string; nombre: string; icono: string }[] = [
+  { id: "restaurantes", label: "Restaurantes", nombre: "Restaurantes", icono: "🍽️" },
+  { id: "mandaditos", label: "Mandaditos", nombre: "Mandaditos", icono: "🛵" },
+  { id: "tiendita", label: "Súper", nombre: "Changui Súper", icono: "🛒" },
+  { id: "shopping", label: "Shopping", nombre: "ChanguiShopping", icono: "🛍️" },
+  { id: "bazar", label: "Bazar", nombre: "Bazar Vecinal", icono: "🏘" },
 ]; // El Directorio se abre desde el menú de la esquina.
 export function BarraInferior(props: { activo: Destino; onIr: (d: Destino) => void }) {
   return (
