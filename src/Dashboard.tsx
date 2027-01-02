@@ -29,14 +29,9 @@ import {
   Menu,
   LogOut,
   Store,
-  Bike,
-  ShoppingCart,
   Briefcase,
   Sparkles,
   Shield,
-  Building2,
-  Car,
-  ShoppingBasket,
   Smartphone,
   Wallet,
 } from "lucide-react";
@@ -68,7 +63,7 @@ import { enlaceWhatsApp } from "./enlaceWhatsApp";
 import { estadoHorario, negocioAbierto, type TurnoSemanal } from "./horarioNegocio";
 import { cargarFuenteMarca, getMerchantBrand, tamanoNombre } from "./merchantBrand";
 import LogoMarca from "./components/LogoMarca";
-import { Aviso, BarraInferior } from "./components/Mundo";
+import { Aviso, BarraInferior, DESTINOS, type Destino } from "./components/Mundo";
 import SalsaPicker from "./components/SalsaPicker";
 import PedidoConfirmado from "./components/PedidoConfirmado";
 import { Arte, Changuito, Portada, useAparicion, type PiezaArte } from "./components/Changuito";
@@ -2889,6 +2884,14 @@ export default function Dashboard(props: DashboardProps) {
     if (cambia) window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  // Los cinco botones de la barra de abajo; el menú de la esquina usa los mismos.
+  function irADestino(d: Destino) {
+    if (d === "shopping") props.onIrShopping?.();
+    else if (d === "bazar") props.onIrBazar?.();
+    else if (d === "servicios") props.onIrServicios?.();
+    else cambiarPestana(d);
+  }
+
   function irASeccion(tab: MainTab, seccion?: string) {
     setTabActiva(tab);
     setSearch("");
@@ -3865,10 +3868,32 @@ export default function Dashboard(props: DashboardProps) {
 
             <div style={{ flex: 1, overflowY: "auto", padding: "10px 10px" }}>
 
-              {/* - 1 - ChangoMonedero (SIEMPRE PRIMERO) - */}
+              {/* ─ 1 · Hasta arriba, lo que no está en la barra de abajo (Gallo, 1 ene 2027) ─ */}
+              <div style={{ display: "grid", gap: "8px" }}>
+                {([
+                  { nombre: "Directorio Telefónico", pieza: "guia", ir: props.onIrServicios },
+                  { nombre: "Bienes Raíces", pieza: "casas", ir: props.onIrBienes },
+                  { nombre: "Venta de Autos", pieza: "auto", ir: props.onIrAutos },
+                ] as { nombre: string; pieza: PiezaArte; ir?: () => void }[]).map(function (s) {
+                  return (
+                    <button
+                      key={s.nombre}
+                      type="button"
+                      className="ce-press"
+                      onClick={function () { setMenuAbierto(false); s.ir?.(); }}
+                      style={{ width: "100%", display: "flex", alignItems: "center", gap: "12px", minHeight: "64px", padding: "7px 12px", borderRadius: "16px", background: "var(--bg-base)", border: "1px solid var(--border-subtle)", cursor: "pointer", color: "var(--text-primary)", fontSize: "16px", fontWeight: 800, lineHeight: 1.2, textAlign: "left" }}
+                    >
+                      <Arte pieza={s.pieza} style={{ width: "54px", height: "46px", objectFit: "contain", flexShrink: 0, animation: "none" }} />
+                      <span>{s.nombre}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* ─ 2 · ChanguiMonedero y Sube tu negocio ─ */}
               <button
                 onClick={function () { setMenuAbierto(false); props.onIrMonedero?.(); }}
-                style={{ width: "100%", display: "flex", alignItems: "center", gap: "12px", padding: "14px 12px", borderRadius: "14px", backgroundColor: "#F6C62F", border: "none", cursor: "pointer", color: "#14231B", fontSize: "14px", fontWeight: "900", textAlign: "left", marginBottom: "4px" }}
+                style={{ width: "100%", display: "flex", alignItems: "center", gap: "12px", padding: "14px 12px", borderRadius: "14px", backgroundColor: "#F6C62F", border: "none", cursor: "pointer", color: "#14231B", fontSize: "14px", fontWeight: "900", textAlign: "left", margin: "10px 0 4px" }}
               >
                 <Wallet style={{ width: "20px", height: "20px", color: "#14231B", flexShrink: 0 }} />
                 <div>
@@ -3876,72 +3901,13 @@ export default function Dashboard(props: DashboardProps) {
                   <span style={{ display: "block", fontSize: "14px", color: "#14231B", fontWeight: "700" }}>Saldo · ChanguiMonedas · Beneficios</span>
                 </div>
               </button>
-
-               {/* ─ 2 · Changui Súper / Restaurantes / Mandaditos ─ */}
-              <button
-                onClick={function () { setTabActiva("tiendita"); setSearch(""); setMenuAbierto(false); }}
-                style={{ width:"100%", display:"flex", alignItems:"center", gap:"12px", minHeight:"46px", padding:"11px 12px", borderRadius:"14px", background:"transparent", border:"none", cursor:"pointer", color:"var(--text-primary)", fontSize:"16px", fontWeight:700, textAlign:"left" }}
-              >
-                <ShoppingCart style={{ width:"18px", height:"18px", color:"var(--tinta-amarilla)", flexShrink:0 }} />
-                <span>Changui Súper</span>
-              </button>
-              <button
-                onClick={function () { setTabActiva("restaurantes"); setSearch(""); setMenuAbierto(false); }}
-                style={{ width:"100%", display:"flex", alignItems:"center", gap:"12px", minHeight:"46px", padding:"11px 12px", borderRadius:"14px", background:"transparent", border:"none", cursor:"pointer", color:"var(--text-primary)", fontSize:"16px", fontWeight:700, textAlign:"left" }}
-              >
-                <Store style={{ width:"18px", height:"18px", color:"var(--tinta-amarilla)", flexShrink:0 }} />
-                <span>Restaurantes</span>
-              </button>
-              <button
-                onClick={function () { setTabActiva("mandaditos"); setSearch(""); setMenuAbierto(false); }}
-                style={{ width:"100%", display:"flex", alignItems:"center", gap:"12px", minHeight:"46px", padding:"11px 12px", borderRadius:"14px", background:"transparent", border:"none", cursor:"pointer", color:"var(--text-primary)", fontSize:"16px", fontWeight:700, textAlign:"left" }}
-              >
-                <Bike style={{ width:"18px", height:"18px", color:"var(--tinta-amarilla)", flexShrink:0 }} />
-                <span>Mandaditos</span>
-              </button>
-
-              <div style={{ height:"1px", background:"var(--border-subtle)", margin:"10px 8px" }} />
-
-              {/* ─ 3 · Bazar / Directorio / Shopping ─ */}
-              <button onClick={function(){ setMenuAbierto(false); props.onIrBazar && props.onIrBazar(); }}
-                style={{ width:"100%", display:"flex", alignItems:"center", gap:"12px", minHeight:"46px", padding:"11px 12px", borderRadius:"14px", background:"transparent", border:"none", cursor:"pointer", color:"var(--text-primary)", fontSize:"16px", fontWeight:700, textAlign:"left" }}>
-                <Icono e="🏘" size={20} style={{ color:"var(--tinta-amarilla)" }} />
-                <span>Bazar Vecinal</span>
-              </button>
-              <button onClick={function(){ setMenuAbierto(false); props.onIrServicios && props.onIrServicios(); }}
-                style={{ width:"100%", display:"flex", alignItems:"center", gap:"12px", minHeight:"46px", padding:"11px 12px", borderRadius:"14px", background:"transparent", border:"none", cursor:"pointer", color:"var(--text-primary)", fontSize:"16px", fontWeight:700, textAlign:"left" }}>
-                <Icono e="📇" size={20} style={{ color:"var(--tinta-amarilla)" }} />
-                <span>Directorio Telefónico</span>
-              </button>
-              <button onClick={function(){ setMenuAbierto(false); props.onIrShopping && props.onIrShopping(); }}
-                style={{ width:"100%", display:"flex", alignItems:"center", gap:"12px", minHeight:"46px", padding:"11px 12px", borderRadius:"14px", background:"transparent", border:"none", cursor:"pointer", color:"var(--text-primary)", fontSize:"16px", fontWeight:700, textAlign:"left" }}>
-                <ShoppingBasket style={{ width:"18px", height:"18px", color:"var(--tinta-amarilla)", flexShrink:0 }} />
-                <span>ChanguiShopping</span>
-              </button>
-
-              <div style={{ height:"1px", background:"var(--border-subtle)", margin:"10px 8px" }} />
-
-              {/* ─ 4 · Bienes Raíces / Venta de Autos ─ */}
-              <button onClick={function(){ setMenuAbierto(false); props.onIrBienes && props.onIrBienes(); }}
-                style={{ width:"100%", display:"flex", alignItems:"center", gap:"12px", minHeight:"46px", padding:"11px 12px", borderRadius:"14px", background:"transparent", border:"none", cursor:"pointer", color:"var(--text-primary)", fontSize:"16px", fontWeight:700, textAlign:"left" }}>
-                <Building2 style={{ width:"18px", height:"18px", color:"var(--tinta-amarilla)", flexShrink:0 }} />
-                <span>Bienes Raíces</span>
-              </button>
-              <button onClick={function(){ setMenuAbierto(false); props.onIrAutos && props.onIrAutos(); }}
-                style={{ width:"100%", display:"flex", alignItems:"center", gap:"12px", minHeight:"46px", padding:"11px 12px", borderRadius:"14px", background:"transparent", border:"none", cursor:"pointer", color:"var(--text-primary)", fontSize:"16px", fontWeight:700, textAlign:"left" }}>
-                <Car style={{ width:"18px", height:"18px", color:"var(--tinta-amarilla)", flexShrink:0 }} />
-                <span>Venta de Autos</span>
-              </button>
-
-              <div style={{ height:"1px", background:"var(--border-subtle)", margin:"10px 8px" }} />
-
               <button onClick={function(){ setMenuAbierto(false); props.onIrRegistro && props.onIrRegistro(); }}
                 style={{ width:"100%", display:"flex", alignItems:"center", gap:"12px", minHeight:"46px", padding:"11px 12px", borderRadius:"14px", background:"transparent", border:"none", cursor:"pointer", color:"var(--text-primary)", fontSize:"16px", fontWeight:700, textAlign:"left" }}>
                 <Briefcase style={{ width:"18px", height:"18px", color:"var(--tinta-amarilla)", flexShrink:0 }} />
                 <span>Sube tu negocio</span>
               </button>
 
-              {/* ─ 5 · Paneles condicionales (rol) ─ */}
+              {/* ─ 3 · Paneles condicionales (rol) ─ */}
               {puedeNegocio && (
                 <button onClick={function(){ setMenuAbierto(false); props.onIrNegocio && props.onIrNegocio(); }}
                   style={{ width:"100%", display:"flex", alignItems:"center", gap:"12px", minHeight:"46px", padding:"11px 12px", borderRadius:"14px", background:"transparent", border:"none", cursor:"pointer", color:"var(--text-primary)", fontSize:"16px", fontWeight:700, textAlign:"left" }}>
@@ -3967,6 +3933,7 @@ export default function Dashboard(props: DashboardProps) {
               )}
 
               <div style={{ height:"1px", background:"var(--border-subtle)", margin:"10px 8px" }} />
+              {/* ─ 4 · Dispositivos conectados ─ */}
               <button
                 type="button"
                 onClick={alternarDispositivos}
@@ -4110,6 +4077,29 @@ export default function Dashboard(props: DashboardProps) {
                   )}
                 </section>
               )}
+
+              {/* ─ 5 · Al final, acceso chico a los cinco de la barra de abajo ─ */}
+              <nav aria-label="Secciones de la barra de abajo" style={{ padding: "14px 2px 4px" }}>
+                <p style={{ margin: "0 0 8px", color: "var(--text-secondary)", fontSize: "14px", fontWeight: 700 }}>También en la barra de abajo</p>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+                  {DESTINOS.map(function (d) {
+                    const aqui = tabActiva === d.id;
+                    return (
+                      <button
+                        key={d.id}
+                        type="button"
+                        className="ce-press"
+                        aria-label={d.nombre}
+                        aria-current={aqui ? "page" : undefined}
+                        onClick={function () { setMenuAbierto(false); irADestino(d.id); }}
+                        style={{ minHeight: "44px", padding: "0 10px", borderRadius: "99px", background: aqui ? "var(--color-green-dim)" : "transparent", border: "1px solid var(--border-subtle)", cursor: "pointer", color: aqui ? "var(--tinta-verde)" : "var(--text-primary)", fontSize: "14px", fontWeight: 700 }}
+                      >
+                        {d.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </nav>
             </div>
 
             <div
@@ -4312,12 +4302,7 @@ export default function Dashboard(props: DashboardProps) {
 
       <BarraInferior
         activo={tabActiva}
-        onIr={function (d) {
-          if (d === "shopping") { props.onIrShopping && props.onIrShopping(); }
-          else if (d === "bazar") { props.onIrBazar && props.onIrBazar(); }
-          else if (d === "servicios") { props.onIrServicios && props.onIrServicios(); }
-          else cambiarPestana(d);
-        }}
+        onIr={irADestino}
       />
 
       <style>{`::-webkit-scrollbar{display:none;}*{-webkit-tap-highlight-color:transparent;box-sizing:border-box;}button{font-family:inherit;}`}</style>
