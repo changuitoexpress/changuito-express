@@ -1,6 +1,6 @@
 # Estado de Changuito Express
 
-Última actualización: 31 dic 2026, por Claude Duet. Revisado contra `main` (commit `5dfd07d`), los PR del repo y la base de Supabase "Changuito App 3.3" (solo lectura).
+Última actualización: 1 ene 2027, por Claude Duet (publica el PR #17).
 
 ## Publicado en `main` (producción en Vercel)
 
@@ -17,6 +17,26 @@ Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
 
 ### Regla nueva: auditor antes de entregar (Claude Duet, con el sí de Gallo del 31 dic 2026)
 - Los trabajos grandes los revisa y califica un subagente aparte antes de entregarlos, con máximo tres revisiones (Gallo lo subió de dos a tres el mismo día). La regla está en `CLAUDE.md`, aquí y en `changuito-qr-web`. No cambia la app ni los permisos.
+
+### PR #10: Restaurantes, barra nueva y registro de negocios (publicado el 1 ene 2027, con el sí de Gallo: «Publica todo»)
+- **Barra de abajo:** Restaurantes, Mandaditos, **Súper grande al centro**, Shopping y Bazar. Salió primero con Restaurantes al centro y Gallo lo corrigió el mismo día: el botón de en medio es el Súper. El Directorio sigue en el menú de la esquina. La app sigue abriendo en Súper.
+- **Restaurantes:** portada propia, «Abiertos ahora», categorías en círculo con iconos 3D (`src/components/IconoCategoria.tsx`) y anuncios hasta abajo, que se deslizan solos y llevan cada uno a su lugar. La portada tiene animación propia (PR #17).
+- **ChanguiBot** en botón flotante y solo con dictado: Gallo pidió quitar la conversación por voz.
+- Monedero en una tarjeta de un renglón, volcanes nuevos en la entrada y fotos al publicar en el Bazar.
+- **Bazar:** el anuncio solo lleva a ver el Bazar. Publicar sigue limitado a los mismos permisos de antes. El PR lo abría a cualquier cliente, sin revisión; falta que Gallo lo decida.
+- **Registro de negocios** (`src/RegistroNegocio.tsx`) con validación de zona, y «Negocios que quieren entrar» en God Mode, pestaña Restaurantes (`src/admin/AdminSolicitudes.tsx`).
+- **Supabase, aplicado el 1 ene 2027:** `supabase_solicitudes_negocio.sql`. Solo agrega una tabla, un bucket privado y tres funciones.
+- Corrige God Mode: guardar un negocio fallaba por usar columnas de horario que no existen.
+- Repartidor: la pantalla no se apaga con una entrega en camino.
+- Pruebas: las 110 pasan. Las de navegador necesitan el servidor de pruebas encendido en el puerto 5173.
+- **Para deshacer:** revertir la fusión del PR #10 (antes estaba `a9099ef`). La tabla nueva puede quedarse; no estorba.
+- **Falta:** que Gallo lo pruebe en su celular. Por decidir: en God Mode, el interruptor abierto/cerrado no cambia lo que ve el cliente cuando el negocio tiene horario; manda el horario.
+
+### PR #17: animación propia de Restaurantes (publicado el 1 ene 2027 en la noche, con el sí de Gallo después de verla)
+- El local brota del piso y cuatro antojos salen del techo y le caen a Changuito, que ya los espera estacionado. Dura unos siete segundos y termina en la portada quieta. Empieza cuando ya bajaron los dibujos; si tardan más de 1.5 s o uno da error, sale la portada quieta.
+- Solo cambia `Changuito.tsx` (`Portada`, `Antojos`) y `presentacion.css` (`.ce-festin`). Usa dibujos que la app ya tenía. Con «menos movimiento» se ve la portada quieta.
+- La rama `animacion-restaurantes-demo` fue solo para enseñarla, con base inventada: **no fusionar**.
+- **Para deshacer:** revertir la fusión del PR #17. **Falta:** verla en un celular real.
 
 ### Fusionados la noche del 29 dic 2026 (PR #4, #9 y #8)
 - **PR #4, ChanguiBot y Mandaditos:** al nombrar una tienda («ve al Walmart»), el chat abre el encargo de esa tienda con el texto del cliente. Nada entra al carrito hasta que la persona toca «Agregar al carrito». Si nombra dos tiendas, pide una a la vez.
@@ -56,6 +76,17 @@ Montado sobre el CRM de WhatsApp que ya existía (`server/whatsapp`, `api/whatsa
 - Pruebas: 13 del bot pasan; SQL probado en Postgres 16 local; tipos y build pasan.
 - Ya está actualizado sobre el `main` actual (`5dfd07d`, con #4, #9 y #8) y GitHub lo marca sin conflictos. También guarda los productos del pedido en `items_detalle`, igual que el checkout de la app. Revisado el 31 dic 2026.
 
+## Qué sigue, en orden (1 ene 2027)
+1. Gallo prueba en su celular: la barra nueva, un pedido de prueba, un registro de negocio y el ChanguiBot, escrito y dictado.
+2. PR #14 (pedido completo, avisos de pedido nuevo y pago en línea escondido): en borrador, espera la prueba y el sí de Gallo. Incluye su propio SQL.
+3. PR #5, bot de WhatsApp: espera que Gallo escoja proveedor. Publicar y aplicar su SQL necesitan otro sí.
+4. Widget de Android de Jarvis: lo lleva Claude Code y espera la aprobación de Gallo.
+
+### Quién lleva qué
+- **Claude Code:** coordina la programación; la app, la página web y el dashboard Jarvis.
+- **Claude Duet:** el bot de WhatsApp (PR #5) y este archivo al día.
+- **Programador de la app:** otra sesión de Claude Code, con permiso de Gallo. No cambiar `DashboardNegocio.tsx` sin avisarle.
+
 ## Pendientes del bot de WhatsApp (nada de esto está hecho)
 1. Gallo crea la app y el número de prueba en Meta. (Gallo eligió empezar con el número de prueba.)
 2. Aplicar en Supabase el SQL del PR #5. Al 30 dic, la función `whatsapp_crear_pedidos` todavía no existe en la base.
@@ -70,6 +101,9 @@ Ya revisado el 29 dic: en `pedidos`, `cliente_id`, `cliente_email` y `canal` ace
 - Comisión: 95 negocios tienen 15% y 51 tienen 10% (`merchants.commission`). Gallo lo va a decidir.
 - Ligar la cuenta de Gallo a un negocio en `merchant_admins` para que vea la pestaña Pedidos.
 - Alta en el SAT y verificación en Meta Business: Gallo las deja para el final.
+- Qué número de WhatsApp recibe los mensajes de publicidad.
+- Horarios sin confirmar: Philly Steak, Chuchos Special, Delicias Cabo San Lucas y Tacos Trípoli.
+- En God Mode, qué manda cuando un negocio tiene horario: el interruptor abierto/cerrado o el horario.
 
 ## En borrador: pedido completo, avisos y pago en línea escondido (rama `pedido-completo-avisos`, Claude Duet, 31 dic 2026 en la noche)
 Salió de la auditoría de la app. Gallo pidió avanzar todo lo que se pudiera; publicar y aplicar el SQL esperan su sí.

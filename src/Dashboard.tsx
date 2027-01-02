@@ -3,6 +3,7 @@ import React, {
   useState,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useCallback,
   useRef,
 } from "react";
@@ -59,10 +60,11 @@ import {
   writeFormDraft,
 } from "./formDrafts";
 import VistaNegocio from "./VistaNegocio";
-import ChanguitoAI from "./ChanguiAssistant";
 import Monedero from "./Monedero";
 import { getFreeShippingProgress, getShippingCharge } from "./freeShippingProgress";
 import { Icono } from "./components/Icono";
+import { IconoCategoria } from "./components/IconoCategoria";
+import { enlaceWhatsApp } from "./enlaceWhatsApp";
 import { estadoHorario, negocioAbierto, type TurnoSemanal } from "./horarioNegocio";
 import { cargarFuenteMarca, getMerchantBrand, tamanoNombre } from "./merchantBrand";
 import LogoMarca from "./components/LogoMarca";
@@ -113,6 +115,7 @@ interface DashboardProps {
   onThemeToggle: () => void;
   pestanaInicial?: MainTab;
   onIrBazar?: () => void;
+  onIrRegistro?: (vista?: "cobertura") => void;
   onIrServicios?: () => void;
   onIrAdmin?: () => void;
   onIrShopping?: () => void;
@@ -600,7 +603,7 @@ function SeccionH(props: {
           marginBottom: "10px",
         }}
       >
-        <Icono e={props.emoji} size={26} style={{ color: "var(--sec-letra)" }} />
+        <IconoCategoria nombre={props.titulo} emoji={props.emoji} size={32} style={{ color: "var(--sec-letra)" }} />
         <h2
           className="ce-display"
           style={{
@@ -653,71 +656,66 @@ function SeccionH(props: {
   );
 }
 
-// ─── Banner rotativo ──────────────────────────────────────────────────────────
-function Banner() {
-  const [slide, setSlide] = useState(0);
-  const slides: { bg: string; tinta: string; ic: string; t: string; s: string; pieza?: PiezaArte }[] = [
-    {
-      bg: "#F6C62F",
-      tinta: "#14231B",
-      ic: "⭐",
-      t: "Changuito Expréss App",
-      s: "Tu negocio aquí · 222-858-6650",
-    },
-    {
-      bg: "#FFF6E1",
-      tinta: "#14231B",
-      ic: "🚀",
-      t: "¿Tienes un negocio?",
-      s: "Únete a Changuito Express",
-      pieza: "chef",
-    },
-    {
-      bg: "#14784A",
-      tinta: "#ffffff",
-      ic: "📍",
-      t: "Lomas 1, 2, 3 y La Vista",
-      s: "Cobertura exclusiva limitada",
-      pieza: "maqueta",
-    },
-    {
-      bg: "#0B4FA8",
-      tinta: "#ffffff",
-      ic: "💎",
-      t: "Publica tus Productos",
-      s: "En el Bazar Vecinal Exclusivo",
-      pieza: "puesto",
-    },
+// ─── Anuncios (hasta abajo de Restaurantes) ───────────────────────────────────
+// Se deslizan con el dedo y avanzan solos mientras nadie los toque. Cada uno
+// lleva a donde se atiende lo que anuncia.
+const PHONE_PUBLICIDAD = "522228586650";
+const MENSAJE_PUBLICIDAD =
+  "Hola, Changuito. Vengo de la app Changuito Express y quiero anunciar mi negocio en el espacio de publicidad de Restaurantes.\n\nNombre del negocio: \nQué vendo: \nDónde estoy en Lomas: \nDesde qué fecha y por cuánto tiempo: \nMi nombre: \n\n¿Qué opciones y precios tienen?";
+function Anuncios(props: { onUnirme: () => void; onCobertura: () => void; onBazar: () => void }) {
+  const fila = useRef<HTMLDivElement>(null);
+  const tocado = useRef(false);
+  const [actual, setActual] = useState(0);
+  const anuncios: { bg: string; tinta: string; e: string; t: string; s: string; boton: string; pieza?: PiezaArte; href?: string; ir?: () => void }[] = [
+    { bg: "#F6C62F", tinta: "#14231B", e: "Publicidad", t: "Tu anuncio aquí", s: "Que todo Lomas vea tu negocio.", boton: "Pedir informes", href: enlaceWhatsApp(PHONE_PUBLICIDAD, MENSAJE_PUBLICIDAD) },
+    { bg: "#FFF6E1", tinta: "#14231B", e: "Para negocios", t: "¿Tienes un negocio?", s: "Súbelo a Changuito Express.", boton: "Registrarlo", pieza: "chef", ir: props.onUnirme },
+    { bg: "#14784A", tinta: "#ffffff", e: "Zona de reparto", t: "Lomas 1, 2, 3 y La\u00a0Vista", s: "Busca tu fraccionamiento.", boton: "Ver si llegamos", pieza: "maqueta", ir: props.onCobertura },
+    { bg: "#0B4FA8", tinta: "#ffffff", e: "Bazar Vecinal", t: "Entre vecinos", s: "Mira lo que venden en Lomas.", boton: "Ver el Bazar", pieza: "puesto", ir: props.onBazar },
   ];
+  const total = anuncios.length;
   useEffect(function () {
-    const t = setInterval(function () {
-      setSlide(function (p) {
-        return (p + 1) % slides.length;
-      });
-    }, 4500);
-    return function () {
-      clearInterval(t);
-    };
-  }, []);
-  const s = slides[slide];
+    const nodo = fila.current;
+    if (!nodo || typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let reloj = 0;
+    const observador = new IntersectionObserver(function (entradas) {
+      clearInterval(reloj);
+      if (!entradas[0].isIntersecting) return;
+      reloj = window.setInterval(function () {
+        if (tocado.current || document.hidden) return;
+        const paso = nodo.clientWidth;
+        const sigue = (Math.round(nodo.scrollLeft / paso) + 1) % total;
+        nodo.scrollTo({ left: sigue * paso, behavior: "smooth" });
+      }, 5000);
+    }, { threshold: 0.6 });
+    observador.observe(nodo);
+    return function () { clearInterval(reloj); observador.disconnect(); };
+  }, [total]);
+  function alto() { tocado.current = true; }
   return (
-    <div style={{ padding: "4px 16px 0", marginBottom: "18px", background: "linear-gradient(var(--ce-hondo) 62%, transparent 62%)" }}>
-      <div style={{ position: "relative", minHeight: "156px", borderRadius: "28px", overflow: "hidden", background: s.bg, boxShadow: "var(--shadow-lift)" }}>
-        <div key={slide} className="ce-paso" style={{ position: "relative", zIndex: 1, width: "62%", padding: "20px 0 38px 20px", color: s.tinta }}>
-          <p style={{ fontSize: "14px", fontWeight: 700, margin: "0 0 6px 0" }}>Publicidad</p>
-          <h3 className="ce-display" style={{ fontSize: "24px", margin: "0 0 6px 0" }}>{s.t}</h3>
-          <p style={{ fontSize: "14px", lineHeight: 1.4, margin: 0 }}>{s.s.replace(/-/g, "\u2011")}</p>
-        </div>
-        {s.pieza
-          ? <Arte key={s.pieza} pieza={s.pieza} style={{ position: "absolute", right: s.pieza === "chef" ? "14px" : "-4px", bottom: s.pieza === "chef" ? "-46px" : "8px", width: s.pieza === "chef" ? "126px" : "156px" }} />
-          : <Changuito size={148} style={{ position: "absolute", right: "-6px", bottom: "4px" }} />}
-        <div aria-hidden="true" style={{ position: "absolute", bottom: "16px", left: "20px", display: "flex", gap: "5px" }}>
-          {slides.map(function (_, i) {
-            return <span key={i} style={{ width: i === slide ? "20px" : "7px", height: "7px", borderRadius: "7px", background: s.tinta, opacity: i === slide ? 1 : 0.35 }} />;
-          })}
-        </div>
+    <section aria-label="Anuncios" className="ce-anuncios">
+      <div ref={fila} onPointerDown={alto} onFocus={alto} onScroll={function (e) { const n = e.currentTarget; setActual(Math.round(n.scrollLeft / n.clientWidth)); }}>
+        {anuncios.map(function (a) {
+          const dentro = (
+            <>
+              <span className="ce-anuncio-texto">
+                <small>{a.e}</small>
+                <strong className="ce-display">{a.t}</strong>
+                <span>{a.s}</span>
+                <b style={{ background: a.tinta, color: a.bg }}>{a.boton}<ChevronRight size={17} aria-hidden="true" /></b>
+              </span>
+              {a.pieza
+                ? <Arte pieza={a.pieza} style={{ position: "absolute", right: a.pieza === "chef" ? "14px" : "-4px", bottom: a.pieza === "chef" ? "-58px" : "10px", width: a.pieza === "chef" ? "132px" : "150px" }} />
+                : <Changuito size={146} style={{ position: "absolute", right: "-4px", bottom: "8px" }} />}
+            </>
+          );
+          const estilo = { background: a.bg, color: a.tinta };
+          return a.href
+            ? <a key={a.t} className="ce-press" href={a.href} target="_blank" rel="noreferrer" style={estilo}>{dentro}</a>
+            : <button key={a.t} type="button" className="ce-press" onClick={a.ir} style={estilo}>{dentro}</button>;
+        })}
       </div>
-    </div>
+      <p aria-hidden="true">{anuncios.map(function (a, i) { return <i key={a.t} className={i === actual ? "va" : undefined} />; })}</p>
+    </section>
   );
 }
 
@@ -2373,6 +2371,28 @@ export default function Dashboard(props: DashboardProps) {
   const [esMerchantAdmin, setEsMerchantAdmin] = useState(false);
   const [modalLimite, setModalLimite] = useState(false);
   const [changuiAbierto, setChanguiAbierto] = useState(false);
+  // ChanguiBot se descarga la primera vez que se abre, no con la app.
+  const [ChanguitoAI, setChanguitoAI] = useState<typeof import("./ChanguiAssistant").default | null>(null);
+  const [botSinSenal, setBotSinSenal] = useState(false);
+  useEffect(
+    function () {
+      if (!changuiAbierto || ChanguitoAI) return;
+      setBotSinSenal(false);
+      import("./ChanguiAssistant").then(
+        function (m) { setChanguitoAI(function () { return m.default; }); },
+        function () { setBotSinSenal(true); setChanguiAbierto(false); },
+      );
+    },
+    [changuiAbierto, ChanguitoAI],
+  );
+  useEffect(
+    function () {
+      if (!botSinSenal) return;
+      const espera = setTimeout(function () { setBotSinSenal(false); }, 5000);
+      return function () { clearTimeout(espera); };
+    },
+    [botSinSenal],
+  );
   const [signOutError, setSignOutError] = useState("");
   const [signingOutEverywhere, setSigningOutEverywhere] = useState(false);
   const [deviceSessionsOpen, setDeviceSessionsOpen] = useState(false);
@@ -2693,6 +2713,19 @@ export default function Dashboard(props: DashboardProps) {
     [search],
   );
 
+  // Los abiertos van primero en cada fila; se recalcula cada minuto.
+  const minutoActual = Math.floor(Date.now() / 60000);
+  const porHorario = useMemo(
+    function () {
+      const abiertos = new Set(merchants.filter(function (m) { return negocioAbierto(m, new Date(minutoActual * 60000)); }).map(function (m) { return m.id; }));
+      return {
+        abiertos: abiertos,
+        lista: merchants.filter(function (m) { return abiertos.has(m.id); }).concat(merchants.filter(function (m) { return !abiertos.has(m.id); })),
+      };
+    },
+    [merchants, minutoActual],
+  );
+
   if (selectedMerchant !== null) {
     return (
       <VistaNegocio
@@ -2710,7 +2743,7 @@ export default function Dashboard(props: DashboardProps) {
   }
 
   function porCats(cats: string[], names?: string[]): Merchant[] {
-    return merchants.filter(function (m) {
+    return porHorario.lista.filter(function (m) {
       const byCategory = cats.some(function (c) {
         return (
           normalizarCategoriaRestaurante(m.category) ===
@@ -2727,7 +2760,7 @@ export default function Dashboard(props: DashboardProps) {
   }
 
   function porKeys(keys: string[]): Merchant[] {
-    return merchants.filter(function (m) {
+    return porHorario.lista.filter(function (m) {
       if (m.category?.toLowerCase() !== "mandaditos") return false;
       const n = sinAcentos(m.name);
       return keys.some(function (k) {
@@ -3069,7 +3102,7 @@ export default function Dashboard(props: DashboardProps) {
       );
     }
 
-    // Botones de categoría: fichas sólidas con los cuatro colores de Changuito.
+    // Botones de categoría: círculos con luz propia y un dibujo 3D de lo que hay dentro.
     const estiloBotonCat: React.CSSProperties = {
       minWidth: "82px",
       maxWidth: "118px",
@@ -3089,10 +3122,15 @@ export default function Dashboard(props: DashboardProps) {
       flexShrink: 0,
     };
     function estiloFichaCat(i: number): React.CSSProperties {
-      const c = [["#14784A", "#ffffff"], ["#F6C62F", "#14231B"], ["#CF2128", "#ffffff"], ["#0B4FA8", "#ffffff"]][i % 4];
-      return { width: "62px", height: "62px", borderRadius: "22px", display: "grid", placeItems: "center", background: c[0], color: c[1] };
+      const c = ["#1E9158", "#F6C62F", "#D9232A", "#1E6FC8"][i % 4];
+      return {
+        width: "70px", height: "70px", borderRadius: "50%", display: "grid", placeItems: "center", overflow: "hidden",
+        background: isDark ? "radial-gradient(circle at 32% 24%, " + c + "66, " + c + "24)" : "radial-gradient(circle at 32% 22%, #ffffff 18%, " + c + "33)",
+        border: "1.5px solid " + c + (isDark ? "99" : "73"),
+        boxShadow: "0 6px 14px " + c + (isDark ? "1F" : "2E"),
+      };
     }
-    const estiloFichaBot: React.CSSProperties = { width: "62px", height: "62px", borderRadius: "50%", display: "grid", placeItems: "center", background: "#F6C62F", color: "#14231B" };
+    const estiloFichaBot: React.CSSProperties = { width: "70px", height: "70px", borderRadius: "50%", display: "grid", placeItems: "center", background: "#F6C62F", color: "#14231B" };
     const estiloScrollRow: React.CSSProperties = {
       display: "flex",
       overflowX: "auto",
@@ -3163,7 +3201,7 @@ export default function Dashboard(props: DashboardProps) {
                   }}
                   style={estiloBotonCat}
                 >
-                  <span style={estiloFichaCat(i)}><Icono e={sec.emoji} size={27} /></span>
+                  <span style={estiloFichaCat(i)}><IconoCategoria nombre={sec.titulo} emoji={sec.emoji} size={68} /></span>
                   {sec.titulo.trim()}
                 </button>
               );
@@ -3184,7 +3222,7 @@ export default function Dashboard(props: DashboardProps) {
     const bloqueRestaurantes = (
       <>
         <div style={{ padding: "3px 16px 0", background: "var(--bg-nav)" }}>
-          <h3 className="ce-display" style={{ ...tituloBloqueStyle, marginBottom: 0 }}>Restaurantes</h3>
+          <h3 className="ce-display" style={{ ...tituloBloqueStyle, marginBottom: 0 }}>Busca por antojo</h3>
         </div>
         <div data-section-access-nav style={{ ...estiloAccesosSticky, padding: "8px 16px 4px" }}>
           <div style={estiloScrollRow}>
@@ -3251,7 +3289,7 @@ export default function Dashboard(props: DashboardProps) {
                   }}
                   style={estiloBotonCat}
                 >
-                  <span style={estiloFichaCat(i)}><Icono e={btn.emoji} size={27} /></span>
+                  <span style={estiloFichaCat(i)}><IconoCategoria nombre={btn.label} emoji={btn.emoji} size={68} /></span>
                   {btn.label.replace("/", " / ")}
                 </button>
               );
@@ -3270,10 +3308,22 @@ export default function Dashboard(props: DashboardProps) {
       </>
     );
     if (tabActiva === "restaurantes") {
+      const deRestaurantes = new Set(SECCIONES_REST.flatMap(function (sec) { return porCats(sec.cats, (sec as any).names).map(function (m) { return m.id; }); }));
+      const restaurantesAbiertos = porHorario.lista.filter(function (m) { return porHorario.abiertos.has(m.id) && deRestaurantes.has(m.id); });
       return (
         <div style={{ paddingBottom: "40px" }}>
-          <Banner />
-          <Monedero session={props.session} theme={props.theme} />
+          <div style={{ marginBottom: "18px" }}>
+            <Portada pieza="restaurante" etiqueta="Comida a domicilio" titulo="Restaurantes" texto="Elige tu antojo y Changuito te lo lleva a la puerta" />
+          </div>
+          {/* Lo primero que se busca: quién está abierto en este momento. */}
+          <SeccionH
+            titulo="Abiertos ahora"
+            emoji="🏪"
+            merchants={restaurantesAbiertos}
+            loading={loading}
+            onSelect={setSelectedMerchant}
+          />
+          <Monedero session={props.session} theme={props.theme} onAbrir={props.onIrMonedero} />
           {bloqueRestaurantes}
 
           {/* ── SECCIONES RESTAURANTES ── */}
@@ -3296,6 +3346,11 @@ export default function Dashboard(props: DashboardProps) {
               );
             })}
           </div>
+          <Anuncios
+            onUnirme={function () { props.onIrRegistro?.(); }}
+            onCobertura={function () { props.onIrRegistro?.("cobertura"); }}
+            onBazar={function () { props.onIrBazar?.(); }}
+          />
         </div>
       );
     }
@@ -3372,7 +3427,7 @@ export default function Dashboard(props: DashboardProps) {
                       gap: "10px",
                     }}
                   >
-                    <span aria-hidden="true" style={{ width: "46px", height: "46px", borderRadius: "16px", flexShrink: 0, display: "grid", placeItems: "center", background: "#F6C62F", color: "#14231B" }}><Icono e={sec.emoji} size={23} /></span>
+                    <span aria-hidden="true" style={{ width: "46px", height: "46px", borderRadius: "50%", flexShrink: 0, display: "grid", placeItems: "center", background: "var(--color-yellow-dim)", color: "var(--tinta-amarilla)" }}><IconoCategoria nombre={sec.titulo} emoji={sec.emoji} size={42} /></span>
                     <span
                       style={{
                         fontSize: "16px",
@@ -3502,7 +3557,7 @@ export default function Dashboard(props: DashboardProps) {
           onUpdateCart={props.onUpdateCarritoGlobal}
           loadingMerchants={loading}
           stickyTop={dashboardHeaderHeight}
-          wallet={<Monedero session={props.session} theme={props.theme} />}
+          wallet={<Monedero session={props.session} theme={props.theme} onAbrir={props.onIrMonedero} />}
         />
       );
     }
@@ -3644,7 +3699,7 @@ export default function Dashboard(props: DashboardProps) {
               background: "var(--bg-card)",
               border: "none",
               borderRadius: "18px",
-              padding: search !== "" ? "14px 98px 14px 42px" : "14px 52px 14px 42px",
+              padding: search !== "" ? "14px 52px 14px 42px" : "14px 16px 14px 42px",
               color: "var(--text-primary)",
               fontSize: "16px",
               outline: "none",
@@ -3662,7 +3717,7 @@ export default function Dashboard(props: DashboardProps) {
                 display: "grid",
                 placeItems: "center",
                 position: "absolute",
-                right: "50px",
+                right: "4px",
                 top: "50%",
                 transform: "translateY(-50%)",
                 background: "none",
@@ -3673,37 +3728,6 @@ export default function Dashboard(props: DashboardProps) {
               }}
             >
               <X style={{ width: "14px", height: "14px" }} />
-            </button>
-          )}
-          {/* ChanguiBot trigger — embedded in search bar right edge */}
-          {props.onAddToCart && (
-            <button
-              onClick={function () {
-                setChanguiAbierto(true);
-              }}
-              title="ChanguiBot IA"
-              aria-label="ChanguiBot IA"
-              className="ce-boton-bot"
-              style={{
-                position: "absolute",
-                right: "4px",
-                top: "50%",
-                transform: "translateY(-50%)",
-                width: "44px",
-                height: "44px",
-                borderRadius: "50%",
-                border: "none",
-                cursor: "pointer",
-                background: "#F6C62F",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: "16px",
-                color: "#3b2a06",
-                lineHeight: 1,
-              }}
-            >
-              <Icono e="🐒" size={40} />
             </button>
           )}
         </div>
@@ -3910,6 +3934,12 @@ export default function Dashboard(props: DashboardProps) {
               </button>
 
               <div style={{ height:"1px", background:"var(--border-subtle)", margin:"10px 8px" }} />
+
+              <button onClick={function(){ setMenuAbierto(false); props.onIrRegistro && props.onIrRegistro(); }}
+                style={{ width:"100%", display:"flex", alignItems:"center", gap:"12px", minHeight:"46px", padding:"11px 12px", borderRadius:"14px", background:"transparent", border:"none", cursor:"pointer", color:"var(--text-primary)", fontSize:"16px", fontWeight:700, textAlign:"left" }}>
+                <Briefcase style={{ width:"18px", height:"18px", color:"var(--tinta-amarilla)", flexShrink:0 }} />
+                <span>Sube tu negocio</span>
+              </button>
 
               {/* ─ 5 · Paneles condicionales (rol) ─ */}
               {puedeNegocio && (
@@ -4293,7 +4323,17 @@ export default function Dashboard(props: DashboardProps) {
       <style>{`::-webkit-scrollbar{display:none;}*{-webkit-tap-highlight-color:transparent;box-sizing:border-box;}button{font-family:inherit;}`}</style>
 
       {/* ChanguiBot IA */}
-      {props.onAddToCart && (
+      {props.onAddToCart && !changuiAbierto && (
+        <button type="button" className="ce-bot ce-press" title="ChanguiBot IA" aria-label="ChanguiBot IA" onClick={function () { setChanguiAbierto(true); }}>
+          <Icono e="🐒" size={54} />
+        </button>
+      )}
+      {botSinSenal && (
+        <div style={{ position: "fixed", left: "16px", right: "16px", bottom: "calc(88px + env(safe-area-inset-bottom, 0px))", zIndex: 500, maxWidth: "448px", margin: "0 auto" }}>
+          <Aviso>No pude abrir ChanguiBot. Revisa tu internet e intenta de nuevo.</Aviso>
+        </div>
+      )}
+      {props.onAddToCart && ChanguitoAI && (
         <ChanguitoAI
           session={props.session}
           theme={props.theme}

@@ -4,7 +4,6 @@ import { Icono } from "./components/Icono";
 import { Check, Mic, MicOff, Send, Trash2, X } from "lucide-react";
 import { supabase } from "./supabase";
 import type { AppSession, Theme } from "./App";
-import { useVoiceConversation } from "./hooks/useVoiceConversation";
 import { tienePrecioConfirmado } from "./priceGuard";
 import { detectarComerciosMandadito } from "./detectarMandadito.js";
 
@@ -93,14 +92,35 @@ function dinero(valor: number): string {
   }).format(valor);
 }
 
-function textoVozBreve(texto: string) {
-  const limpio = texto.replace(/\s+/g, " ").trim();
-  const frases = limpio.match(/[^.!?]+[.!?]?/g)?.map(function (frase) { return frase.trim(); }).filter(Boolean) ?? [];
-  let breve = frases.slice(0, 2).join(" ");
-  if (breve.length > 180) {
-    breve = breve.slice(0, 177).replace(/\s+\S*$/, "").trim() + "…";
-  }
-  return breve || "Listo. ¿Qué más necesitas?";
+interface Catalogo {
+  productos: Producto[];
+  negocios: Negocio[];
+}
+
+const SIN_CATALOGO = "No pude cargar el catálogo. Revisa tu internet y vuelve a enviar tu mensaje.";
+const SIN_CONEXION = "No pude conectar con ChanguiBot. Revisa tu internet y vuelve a enviar tu mensaje.";
+
+// El servidor revisa hasta 650 productos por mensaje. Si hay más, van primero los
+// que se parecen a lo que pidió el cliente, para que ninguno se quede fuera.
+const MAX_PRODUCTOS = 650;
+function palabras(texto: string): string[] {
+  return normalizar(texto).split(/[^a-z0-9ñ]+/).filter(function (p) { return p.length > 2; }).map(function (p) { return p.slice(0, 5); });
+}
+export function elegirProductos(catalogo: Catalogo, texto: string, enPropuesta: string[]): Producto[] {
+  const { negocios } = catalogo;
+  const productos = catalogo.productos.filter(function (p) { return p.is_available && tienePrecioConfirmado(p.price); });
+  if (productos.length <= MAX_PRODUCTOS) return productos;
+  const buscadas = palabras(texto);
+  const nombreNegocio = new Map(negocios.map(function (n) { return [n.id, normalizar(n.name)]; }));
+  return productos
+    .map(function (producto, orden) {
+      const nombre = normalizar(producto.name) + " " + (nombreNegocio.get(producto.merchant_id) ?? "");
+      const puntos = (enPropuesta.includes(String(producto.id)) ? 100 : 0) + buscadas.filter(function (p) { return nombre.includes(p); }).length;
+      return { producto, orden, puntos };
+    })
+    .sort(function (a, b) { return b.puntos - a.puntos || a.orden - b.orden; })
+    .slice(0, MAX_PRODUCTOS)
+    .map(function (x) { return x.producto; });
 }
 
 export default function ChanguiAssistant(props: Props) {
@@ -108,62 +128,58 @@ export default function ChanguiAssistant(props: Props) {
   const [input, setInput] = useState("");
   const [cargando, setCargando] = useState(false);
   const [dictando, setDictando] = useState(false);
-  const [productos, setProductos] = useState<Producto[]>([]);
-  const [negocios, setNegocios] = useState<Negocio[]>([]);
-  const [catalogoCargando, setCatalogoCargando] = useState(true);
+  const [catalogoCargando, setCatalogoCargando] = useState(false);
   const [propuesta, setPropuesta] = useState<PropuestaItem[]>([]);
-  const [errorCatalogo, setErrorCatalogo] = useState("");
   const chatEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<any>(null);
   const confirmationLockRef = useRef(false);
   const mountedRef = useRef(true);
   const isDark = props.theme === "dark";
-  const conversation = useVoiceConversation({
-    open: props.abierto,
-    busy: cargando || catalogoCargando,
-    onTurn: async function (text) { await enviarMensaje(text); },
-    onNotice: function (text) { agregarMensajeBot(text); },
-  });
+
+  // El catálogo se baja al abrir el chat, no al abrir la app. Si la señal falla,
+  // se vuelve a intentar al reabrir el chat y al mandar cada mensaje.
+  const catalogoRef = useRef<Catalogo | null>(null);
+  const cargaRef = useRef<Promise<Catalogo | null> | null>(null);
+  function asegurarCatalogo(): Promise<Catalogo | null> {
+    if (catalogoRef.current) return Promise.resolve(catalogoRef.current);
+    if (cargaRef.current) return cargaRef.current;
+    setCatalogoCargando(true);
+    const carga = Promise.all([
+      supabase
+        .from("products")
+        .select("id, merchant_id, name, price, is_available")
+        .eq("is_available", true)
+        .limit(1000),
+      supabase
+        .from("merchants")
+        .select("id, name, phone_number, category")
+        .limit(300),
+    ]).then(function ([productosResult, negociosResult]) {
+      if (productosResult.error || negociosResult.error) return null;
+      catalogoRef.current = {
+        productos: (productosResult.data ?? []) as Producto[],
+        negocios: (negociosResult.data ?? []) as Negocio[],
+      };
+      return catalogoRef.current;
+    }).catch(function () {
+      return null;
+    }).then(function (catalogo) {
+      cargaRef.current = null;
+      if (mountedRef.current) setCatalogoCargando(false);
+      return catalogo;
+    });
+    cargaRef.current = carga;
+    return carga;
+  }
 
   useEffect(function () {
-    let activo = true;
+    if (props.abierto) void asegurarCatalogo();
+  }, [props.abierto]);
+
+  useEffect(function () {
     mountedRef.current = true;
-    async function cargarCatalogo() {
-      setCatalogoCargando(true);
-      setErrorCatalogo("");
-      try {
-        const [productosResult, negociosResult] = await Promise.all([
-        supabase
-          .from("products")
-          .select("id, merchant_id, name, price, is_available")
-          .eq("is_available", true)
-          .limit(600),
-        supabase
-          .from("merchants")
-          .select("id, name, phone_number, category")
-          .limit(200),
-      ]);
-        if (!activo) return;
-        if (productosResult.error || negociosResult.error) {
-        setErrorCatalogo(
-          "No pude cargar el catálogo. Cierra y abre ChanguiBot para volver a intentarlo.",
-        );
-        } else {
-        setProductos((productosResult.data ?? []) as Producto[]);
-        setNegocios((negociosResult.data ?? []) as Negocio[]);
-        }
-      } catch {
-        if (activo) {
-          setErrorCatalogo("No pude conectar con el catálogo. Cierra y abre ChanguiBot para reintentar.");
-        }
-      } finally {
-        if (activo) setCatalogoCargando(false);
-      }
-    }
-    void cargarCatalogo();
     return function () {
-      activo = false;
       mountedRef.current = false;
       recognitionRef.current?.stop?.();
     };
@@ -193,14 +209,13 @@ export default function ChanguiAssistant(props: Props) {
     if (!props.abierto) recognitionRef.current?.stop?.();
   }, [props.abierto]);
 
-  function agregarMensajeBot(texto: string, textoHablado?: string) {
+  function agregarMensajeBot(texto: string) {
     setMensajes(function (prev) {
       return [
         ...prev,
         { id: "b-" + Date.now(), rol: "bot", texto, hora: horaActual() },
       ];
     });
-    conversation.speak(textoHablado ?? textoVozBreve(texto));
   }
 
   async function confirmarPropuesta() {
@@ -219,8 +234,8 @@ export default function ChanguiAssistant(props: Props) {
         return [String(producto.id), producto];
       }));
       const proposedIds = new Set(propuesta.map(function (item) { return item.id; }));
-      setProductos(function (current) {
-        return current.map(function (producto) {
+      if (catalogoRef.current) {
+        catalogoRef.current.productos = catalogoRef.current.productos.map(function (producto) {
           if (!proposedIds.has(producto.id)) return producto;
           const actual = latestProducts.get(producto.id);
           if (!actual) return { ...producto, is_available: false };
@@ -233,7 +248,7 @@ export default function ChanguiAssistant(props: Props) {
             is_available: Boolean(actual.is_available),
           };
         });
-      });
+      }
       const actualizados: PropuestaItem[] = [];
       let huboCambios = false;
       for (const item of propuesta) {
@@ -258,7 +273,6 @@ export default function ChanguiAssistant(props: Props) {
           actualizados.length > 0
             ? "El catálogo cambió: actualicé precios y quité los productos que ya no están disponibles. Revisa la propuesta y vuelve a confirmar."
             : "Los productos de la propuesta ya no están disponibles. No agregué nada; podemos buscar otra opción.",
-          actualizados.length > 0 ? "Actualicé la propuesta porque cambió el catálogo. Revísala en pantalla y dime qué quieres ajustar." : undefined,
         );
         return;
       }
@@ -313,16 +327,15 @@ export default function ChanguiAssistant(props: Props) {
       );
       return;
     }
-    if (catalogoCargando) {
-      agregarMensajeBot("Estoy cargando el catálogo. Intenta de nuevo en unos segundos.");
+    const catalogo = await asegurarCatalogo();
+    if (!mountedRef.current) return;
+    if (!catalogo) {
+      // Se le regresa su texto para que no lo vuelva a escribir.
+      setInput(texto);
+      agregarMensajeBot(SIN_CATALOGO);
       return;
     }
-    if (errorCatalogo) {
-      agregarMensajeBot(
-        errorCatalogo,
-      );
-      return;
-    }
+    const { productos, negocios } = catalogo;
 
     const comerciosMandadito = detectarComerciosMandadito(texto, negocios);
     if (comerciosMandadito.length > 1) {
@@ -355,7 +368,11 @@ export default function ChanguiAssistant(props: Props) {
 
     setCargando(true);
     try {
-      const catalog = productos.map(function (producto) {
+      const catalog = elegirProductos(
+        catalogo,
+        historial.filter(function (m) { return m.role === "user"; }).map(function (m) { return m.text; }).concat(texto).join(" "),
+        propuesta.map(function (item) { return item.id; }),
+      ).map(function (producto) {
         const negocio = negocios.find(function (item) {
           return item.id === producto.merchant_id;
         });
@@ -385,9 +402,13 @@ export default function ChanguiAssistant(props: Props) {
             return { productId: item.id, quantity: item.cantidad };
           }),
         }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data?.error || "No pude consultar el catálogo.");
+      }).catch(function () { return null; });
+      const data = await response?.json().catch(function () { return null; });
+      if (!response || !data) {
+        setInput(texto);
+        throw new Error(SIN_CONEXION);
+      }
+      if (!response.ok) throw new Error(data.error || SIN_CONEXION);
 
       const productosPorId = new Map(
         productos.map(function (producto) {
@@ -424,12 +445,7 @@ export default function ChanguiAssistant(props: Props) {
       }
       confirmationLockRef.current = false;
       setPropuesta(propuestaNueva);
-      agregarMensajeBot(
-        String(data.reply ?? "¿Quieres ajustar algo de tu pedido?"),
-        propuestaNueva.length > 0
-          ? "Ya preparé tu propuesta. Revísala en pantalla; puedes pedirme cambios o agregar algo. Aún no la he pasado al carrito."
-          : undefined,
-      );
+      agregarMensajeBot(String(data.reply ?? "¿Quieres ajustar algo de tu pedido?"));
     } catch (error: any) {
       agregarMensajeBot(
         error?.message ??
@@ -441,7 +457,6 @@ export default function ChanguiAssistant(props: Props) {
   }
 
   function iniciarDictado() {
-    conversation.stop();
     if (dictando) {
       recognitionRef.current?.stop?.();
       return;
@@ -471,8 +486,9 @@ export default function ChanguiAssistant(props: Props) {
         if (transcript) setInput(transcript);
       };
       recognition.onerror = function (event: any) {
+        if (event?.error === "aborted") return;
         const message =
-          event?.error === "not-allowed"
+          event?.error === "not-allowed" || event?.error === "service-not-allowed"
             ? "No tengo permiso para usar el micrófono. Autorízalo en el navegador o escribe tu pedido."
             : "No pude escuchar con claridad. Intenta otra vez o escribe tu pedido.";
         agregarMensajeBot(message);
@@ -857,30 +873,6 @@ export default function ChanguiAssistant(props: Props) {
           flexShrink: 0,
         }}
       >
-        <div style={{ marginBottom: "10px", padding: "10px 12px", background: conversation.enabled ? "var(--color-blue-dim)" : "var(--color-green-dim)", borderRadius: "16px", border: "1px solid " + (conversation.enabled ? "var(--color-blue)" : "var(--border-subtle)") }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-            <button
-              type="button"
-              aria-pressed={conversation.enabled}
-              disabled={!conversation.enabled && (cargando || catalogoCargando)}
-              onClick={function () {
-                recognitionRef.current?.stop?.();
-                if (conversation.enabled && conversation.status.includes("hablando")) {
-                  conversation.interrupt();
-                } else {
-                  conversation.start();
-                }
-              }}
-              style={{ minHeight: "44px", padding: "10px 14px", borderRadius: "13px", background: conversation.enabled ? "var(--boton-rojo)" : "var(--boton-azul)", color: "#fff", fontSize: "14px", fontWeight: 800, whiteSpace: "nowrap" }}
-            >
-              {conversation.enabled ? conversation.status.includes("hablando") ? "Interrumpir y hablar" : "Terminar conversación" : "Conversar"}
-            </button>
-            <p role="status" style={{ margin: 0, fontSize: "14px", lineHeight: 1.4, color: "var(--text-secondary)" }}>
-              {conversation.enabled ? conversation.status : "Respuestas cortas; puedes interrumpir mientras Changui habla."}
-            </p>
-          </div>
-          {conversation.transcript && <p aria-live="polite" style={{ margin: "8px 0 0", fontSize: "14px", color: "var(--text-primary)" }}>{conversation.transcript}</p>}
-        </div>
         <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
           <button
             type="button"
@@ -907,7 +899,6 @@ export default function ChanguiAssistant(props: Props) {
             ref={inputRef}
             value={input}
             onChange={function (event) {
-              if (conversation.enabled) conversation.stop();
               setInput(event.target.value);
             }}
             onKeyDown={function (event) {
@@ -965,17 +956,6 @@ export default function ChanguiAssistant(props: Props) {
             <Send size={17} />
           </button>
         </div>
-        <p
-          style={{
-            fontSize: "14px",
-            color: "var(--text-muted)",
-            textAlign: "center",
-            margin: "8px 0 0",
-            lineHeight: 1.4,
-          }}
-        >
-          Voz en español del dispositivo, masculina si está disponible · El micrófono se apaga al cerrar · Confirmas antes de agregar
-        </p>
       </div>
     </div>
   );

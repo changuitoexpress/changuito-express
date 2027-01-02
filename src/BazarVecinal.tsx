@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Aviso, BarraInferior, Cabecera, Fallo, Filtros, Mundo, SinFoto, Vacio, type Destino } from "./components/Mundo";
 import SmartImg from "./components/SmartImg";
+import { SelectorFotos, type Foto } from "./components/SelectorFotos";
 import { enlaceWhatsApp, mensajeInteres } from "./enlaceWhatsApp";
 import { MessageCircle, Plus, X } from 'lucide-react';
 import { supabase, ThemeToggle } from './App';
@@ -196,20 +197,35 @@ function ModalPublicar(props: {
   const [categoria, setCategoria]     = useState('general');
   const [esGratis, setEsGratis]       = useState(false);
   const [contactoWa, setContactoWa]   = useState('');
+  const [fotos, setFotos]             = useState<Foto[]>([]);
   const [enviando, setEnviando]       = useState(false);
   const [error, setError]             = useState('');
 
   async function publicar() {
     if (!titulo) { setError('El título es obligatorio.'); return; }
+    // WhatsApp necesita la clave de México delante de los 10 números.
+    const tel = contactoWa.replace(/\D/g, '');
+    if (tel && tel.length !== 10 && !(tel.length === 12 && tel.startsWith('52'))) { setError('El WhatsApp debe tener 10 números.'); return; }
     setEnviando(true); setError('');
     try {
+      const urls: string[] = [];
+      for (const foto of fotos) {
+        if (!foto.ruta) {
+          const ruta = 'bazar/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + '.jpg';
+          const { error: e } = await supabase.storage.from('changuito-fotos').upload(ruta, foto.blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
+          if (e) throw new Error('No pudimos subir la foto. Revisa tu internet y vuelve a intentar.');
+          foto.ruta = ruta;
+        }
+        urls.push(supabase.storage.from('changuito-fotos').getPublicUrl(foto.ruta).data.publicUrl);
+      }
       const { error: err } = await supabase.from('bazar_items').insert({
         vendedor_id:    props.vendedorId,
         vendedor_email: props.vendedorEmail,
         titulo, descripcion, categoria,
         precio:      esGratis ? null : (precio ? parseFloat(precio) : null),
         es_gratis:   esGratis,
-        contacto_wa: contactoWa || null,
+        contacto_wa: tel ? (tel.length === 10 ? '52' + tel : tel) : null,
+        fotos:       urls.length > 0 ? urls : null,
       });
       if (err) throw err;
       props.onPublicado();
@@ -239,7 +255,8 @@ function ModalPublicar(props: {
             <input type="checkbox" checked={esGratis} onChange={function (e) { setEsGratis(e.target.checked); }} style={{ width: "24px", height: "24px", accentColor: "#0B4FA8" }} />Es gratis
           </label>
           {!esGratis && <label className="mu-campo"><span>Precio (MXN)</span><input type="number" inputMode="decimal" value={precio} onChange={function (e) { setPrecio(e.target.value); }} placeholder="0.00" /></label>}
-          <label className="mu-campo"><span>Tu WhatsApp, para que te contacten</span><input type="tel" value={contactoWa} onChange={function (e) { setContactoWa(e.target.value); }} placeholder="52222XXXXXXX" /></label>
+          <label className="mu-campo"><span>Tu WhatsApp, para que te contacten</span><input type="tel" value={contactoWa} onChange={function (e) { setContactoWa(e.target.value); }} placeholder="10 números" /></label>
+          <SelectorFotos titulo="Fotos" nota="Hasta 4." max={4} fotos={fotos} onCambio={setFotos} />
         </div>
         <div className="ce-pie">
           {error && <div style={{ marginBottom: "12px" }}><Aviso>{error}</Aviso></div>}

@@ -35,6 +35,10 @@
   --ce-ciudad-ancha: url("/arte/lomas-ancha-dia.webp");
   --ce-cielo-hora: linear-gradient(180deg, #0B4FA8 0%, #1E7ACB 42%, #62B6EA 78%, #D3F0FB 100%);
   --ce-ciudad-hora: url("/arte/lomas-dia.webp");
+  --ce-volcanes-hora: url("/arte/volcanes-dia.webp");
+  --ce-volcanes: url("/arte/volcanes-dia.webp");
+  --ce-estrellas-hora: none;
+  --ce-estrellas: none;
   --ce-suelo: #1C2326;
   --ce-cta: #14784A;
   --ce-cta-tinta: #ffffff;
@@ -42,18 +46,28 @@
 /* Entrada y pedido confirmado: la hora de Puebla (data-momento, en index.html) decide
    el cielo y la ciudad, no el tema. Solo se descarga la ciudad que toca. */
 [data-momento="manana"] { --ce-cielo-hora: linear-gradient(180deg, #145DB0 0%, #2A74BE 42%, #9AD5F4 78%, #FFE9C4 100%); --ce-ciudad-hora: url("/arte/lomas-manana.webp"); }
-[data-momento="tarde"] { --ce-cielo-hora: linear-gradient(180deg, #2B2E7D 0%, #7A3F8C 42%, #E2705E 78%, #FFC987 100%); --ce-ciudad-hora: url("/arte/lomas-tarde.webp"); }
-[data-momento="noche"] { --ce-cielo-hora: linear-gradient(180deg, #061539 0%, #0E2A6B 58%, #3B3C9A 100%); --ce-ciudad-hora: url("/arte/lomas-noche.webp"); }
+[data-momento="tarde"] { --ce-cielo-hora: linear-gradient(180deg, #2B2E7D 0%, #7A3F8C 42%, #E2705E 78%, #FFC987 100%); --ce-ciudad-hora: url("/arte/lomas-tarde.webp"); --ce-volcanes-hora: url("/arte/volcanes-tarde.webp"); }
+[data-momento="noche"] { --ce-cielo-hora: linear-gradient(180deg, #061539 0%, #0E2A6B 58%, #3B3C9A 100%); --ce-ciudad-hora: url("/arte/lomas-noche.webp"); --ce-volcanes-hora: url("/arte/volcanes-noche.webp"); --ce-estrellas-hora: url("/arte/estrellas.svg"); }
 [data-theme="dark"] {
   --ce-hondo: #0B3D28;
   --ce-cielo: linear-gradient(180deg, #061539 0%, #0E2A6B 58%, #3B3C9A 100%);
   --ce-ciudad-ancha: url("/arte/lomas-ancha-noche.webp");
+  --ce-volcanes: url("/arte/volcanes-noche.webp");
+  --ce-estrellas: url("/arte/estrellas.svg");
   --ce-suelo: #05060F;
   --ce-loma: #14784A;
   --ce-loma-2: #07281A;
   --ce-camino: #050807;
   --ce-cta: #3CC587;
   --ce-cta-tinta: #04140b;
+}
+/* Lo mismo en AVIF (más ligero) donde el navegador lo entiende */
+@supports (background-image: image-set(url("a.avif") type("image/avif"))) {
+  :root { --ce-ciudad-ancha: url("/arte/lomas-ancha-dia.avif"); --ce-ciudad-hora: url("/arte/lomas-dia.avif"); --ce-volcanes-hora: url("/arte/volcanes-dia.avif"); --ce-volcanes: url("/arte/volcanes-dia.avif"); }
+  [data-momento="manana"] { --ce-ciudad-hora: url("/arte/lomas-manana.avif"); }
+  [data-momento="tarde"] { --ce-ciudad-hora: url("/arte/lomas-tarde.avif"); --ce-volcanes-hora: url("/arte/volcanes-tarde.avif"); }
+  [data-momento="noche"] { --ce-ciudad-hora: url("/arte/lomas-noche.avif"); --ce-volcanes-hora: url("/arte/volcanes-noche.avif"); }
+  [data-theme="dark"] { --ce-ciudad-ancha: url("/arte/lomas-ancha-noche.avif"); --ce-volcanes: url("/arte/volcanes-noche.avif"); }
 }
 .ce-display { font-family: var(--ce-display); font-weight: 850 !important; letter-spacing: -.035em !important; line-height: 1.05; }
 
@@ -109,8 +123,8 @@
 .ce-escena { position: relative; overflow: hidden; background: var(--ce-hondo); color: var(--ce-crema); isolation: isolate; }
 .ce-escena > .ce-sol { position: absolute; z-index: -3; border-radius: 50%; background: radial-gradient(closest-side, var(--ce-loma) 35%, transparent); width: 440px; height: 440px; right: -150px; bottom: -130px; }
 /* Con cielo: la entrada de Lomas, según la hora. */
-.ce-escena.ce-cielo { --ce-crema: #ffffff; background: var(--ce-cielo-hora); }
-.ce-escena > .ce-ciudad { position: absolute; z-index: -2; left: 0; right: 0; bottom: 26px; aspect-ratio: 900 / 830; background: var(--ce-ciudad-hora) 50% 0 / 100% auto no-repeat; }
+.ce-escena.ce-cielo { --ce-crema: #ffffff; background: var(--ce-estrellas-hora) 50% 0 / 780px auto no-repeat, var(--ce-cielo-hora); }
+.ce-escena > .ce-ciudad { position: absolute; z-index: -2; left: 0; right: 0; bottom: 26px; aspect-ratio: 900 / 830; background: var(--ce-ciudad-hora) 50% 0 / 100% auto no-repeat, var(--ce-volcanes-hora) 85% -2.2% / 115.7% auto no-repeat; }
 .ce-escena.ce-cielo > .ce-via { border-top-color: #EBE3D0; background: #1C2326; }
 .ce-escena > .ce-lomas { position: absolute; z-index: -2; left: -10%; right: -10%; bottom: 20px; height: 62px; background:
   radial-gradient(60% 100% at 22% 100%, var(--ce-loma-2) 99%, transparent),
@@ -119,6 +133,36 @@
 .ce-via::after { content: ""; position: absolute; top: 11px; left: 0; width: calc(100% + 72px); height: 4px; background: repeating-linear-gradient(90deg, var(--ce-sol) 0 34px, transparent 34px 72px); animation: ce-camino .42s linear 3; }
 .ce-via.ce-sin-fin::after { animation-iteration-count: infinite; }
 @keyframes ce-camino { from { transform: none; } to { transform: translateX(-72px); } }
+
+/* ── Portada de Restaurantes: el local se abre y los antojos le caen a Changuito ──
+   --local es el ancho del dibujo (igual que en Portada). Cada antojo es una caja que
+   va del letrero del taco a la moto: la caja camina de lado y la foto sube y cae. */
+.ce-festin { --local: min(50vw, 200px); --sale: .95s; --paso: .62s; --vuelo: .9s; }
+.ce-festin > .ce-arte { transform-origin: 50% 100%; animation: ce-abre .8s cubic-bezier(.3,.7,.3,1) backwards; }
+@keyframes ce-abre { 0% { opacity: 0; transform: scale(.55, .08); } 30% { opacity: 1; } 55% { transform: scale(.95, 1.1); } 75% { transform: scale(1.04, .95); } 90% { transform: scale(.99, 1.02); } 100% { transform: none; } }
+.ce-festin > .ce-chango { animation: none; }
+.ce-festin > .ce-via::after { animation: none; }
+/* Un brinquito por cada antojo que atrapa y, al final, el vaivén de siempre. */
+.ce-festin > .ce-chango img { animation: ce-atrapa var(--paso) ease-out calc(var(--sale) + var(--vuelo) - .06s) 4, ce-mece 2.4s ease-in-out 4.4s 1; }
+.ce-festin > .ce-chango::before { animation: none; }
+@keyframes ce-atrapa { 0%, 62%, 100% { transform: none; } 14% { transform: scale(1.05, .93); } 36% { transform: translateY(-5%) scale(.98, 1.04); } }
+.ce-antojos { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.ce-antojo { position: absolute; display: block; right: calc(.54 * var(--local) - 14px); bottom: calc(.765 * var(--local) - 2px); width: calc(44% + 63px - .54 * var(--local)); height: 46px; opacity: 0; animation: ce-antojo-lado var(--vuelo) linear calc(var(--sale) + var(--i) * var(--paso)) both; }
+.ce-antojo img { position: absolute; right: -23px; top: 0; width: 46px; height: 46px; animation: ce-antojo-cae var(--vuelo) linear calc(var(--sale) + var(--i) * var(--paso)) both; }
+@keyframes ce-antojo-lado { 0% { opacity: 0; transform: none; } 12%, 90% { opacity: 1; } 100% { opacity: 0; transform: translateX(-100%); } }
+@keyframes ce-antojo-cae {
+  0% { transform: translateY(34px) scale(.3); animation-timing-function: cubic-bezier(.2,.7,.4,1); }
+  34% { transform: translateY(18px) rotate(-14deg) scale(1); animation-timing-function: cubic-bezier(.5,0,.85,.6); }
+  100% { transform: translateY(calc(.765 * var(--local) - 34px)) rotate(-62deg) scale(.5); }
+}
+/* En espera de los dibujos, todo en el primer cuadro; si no llegan a tiempo, sin movimiento. */
+.ce-festin-espera > *, .ce-festin-espera .ce-chango img, .ce-festin-espera .ce-antojos * { animation-play-state: paused !important; }
+.ce-festin-quieto > .ce-arte { animation: ce-llega .6s var(--ease-out) backwards; }
+.ce-festin-quieto > .ce-chango img { animation: none; }
+/* Humo del taco del letrero: tres bocanadas suaves, sin filtros. */
+.ce-humo { position: absolute; right: calc(.54 * var(--local) - 26px); bottom: calc(.86 * var(--local) + 16px); width: 20px; height: 38px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,246,225,.6), transparent); opacity: 0; animation: ce-humo 1.8s ease-out 1s 2; }
+.ce-humo:nth-child(2) { margin-right: 14px; animation-delay: 1.5s; } .ce-humo:nth-child(3) { margin-right: -18px; animation-delay: 1.9s; }
+@keyframes ce-humo { 0% { opacity: 0; transform: translateY(8px) scale(.5); } 35% { opacity: .75; transform: translateY(-6px) translateX(3px) scale(.9); } 100% { opacity: 0; transform: translateY(-30px) translateX(-3px) scale(1.4); } }
 
 /* ── Seguimiento del pedido: la moto oficial recorre la calle ── */
 .ce-calle { height: 124px; }
@@ -132,7 +176,7 @@
    La imagen solo se descarga en pantallas anchas. Un navegador sin :has() se
    queda con el fondo liso de siempre. */
 @media (min-width: 760px) {
-  body:has(.ce-columna)::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--ce-ciudad-ancha) 50% 100% / max(1500px, 100%) auto no-repeat, linear-gradient(0deg, var(--ce-suelo) 30px, transparent 0), var(--ce-cielo); }
+  body:has(.ce-columna)::before { content: ""; position: fixed; inset: 0; z-index: -1; --w: max(1500px, 100vw); background: var(--ce-ciudad-ancha) 50% 100% / var(--w) auto no-repeat, var(--ce-volcanes) calc(50% - .2707 * var(--w)) calc(100% - .1125 * var(--w)) / calc(.685 * var(--w)) auto no-repeat, var(--ce-estrellas) 0 0 / 760px auto no-repeat, linear-gradient(0deg, var(--ce-suelo) 30px, transparent 0), var(--ce-cielo); }
   body:has(.ce-columna) { background: transparent; }
   html:has(.ce-columna) { background: var(--ce-suelo); }
   .ce-columna { box-shadow: 0 0 0 1px rgba(8,15,30,.08), 0 0 60px rgba(8,15,30,.32); }
@@ -144,6 +188,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ce-pantalla, .ce-velo, .ce-hoja, .ce-paso, .ce-brota, .ce-cascada > *, .ce-chango, .ce-chango img, .ce-chango::before, .ce-arte, .ce-via::after, .ce-calle-tramo img, .skeleton, .fade-in { animation: none !important; }
+  .ce-festin > *, .ce-festin > .ce-chango img { animation: none !important; }
+  .ce-antojos { display: none; }
   .ce-calle-tramo { transition: none; }
   .ce-espera > * { opacity: 1; }
 }
@@ -164,6 +210,15 @@
 .ce-negocio-txt > b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 16px; line-height: 1.2; font-weight: 800; }
 .ce-negocio-txt > span { display: block; margin-top: 4px; font-size: 14px; line-height: 1.3; color: var(--text-secondary); }
 
+/* ── Monedero en Súper y Restaurantes: tarjeta dorada de un renglón, abre el ChanguiMonedero ── */
+.ce-monedero { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); min-height: 78px; margin: 0 16px 20px; padding: 12px 12px 12px 14px; border-radius: 22px; background: linear-gradient(135deg, #facc15, #f59e0b); color: #14231B; text-align: left; box-shadow: 0 8px 20px rgba(148,96,0,.18); }
+.ce-monedero-ficha { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #14231B; color: #facc15; }
+.ce-monedero-txt { flex: none; display: grid; gap: 2px; font-size: 14px; font-weight: 700; line-height: 1.2; }
+.ce-monedero-txt > b { font-size: 24px; font-weight: 900; line-height: 1; letter-spacing: -.02em; }
+.ce-monedero-meta { flex: 1; min-width: 0; display: grid; gap: 7px; padding-left: 12px; border-left: 2px solid rgba(20,35,27,.16); font-size: 14px; font-weight: 650; line-height: 1.25; }
+.ce-monedero-barra { display: block; height: 8px; border-radius: 8px; background: rgba(20,35,27,.16); overflow: hidden; }
+.ce-monedero-barra i { display: block; height: 100%; border-radius: 8px; background: #14784A; }
+
 /* ── Pasos del pedido ── */
 .ce-pasos { display: flex; list-style: none; margin: 0 0 20px; padding: 0; }
 .ce-pasos li { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 14px; font-weight: 650; color: var(--text-secondary); }
@@ -176,7 +231,7 @@
 @media (max-width: 350px) { .ce-negocio { width: min(164px, 100%); } }
 
 /* ── Barra del carrito ── */
-.ce-carrito { position: fixed; left: 50%; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); z-index: 95; width: 100%; max-width: 480px; padding: 0 12px; transform: translateX(-50%); pointer-events: none; }
+.ce-carrito { position: fixed; left: 50%; bottom: calc(104px + env(safe-area-inset-bottom, 0px)); z-index: 95; width: 100%; max-width: 480px; padding: 0 12px; transform: translateX(-50%); pointer-events: none; }
 .ce-carrito button { pointer-events: auto; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 0 18px 0 12px; border-radius: 18px; background: #14231B; color: #fff; box-shadow: 0 8px 22px rgba(10,20,14,.34); font-size: 17px; }
 .ce-carrito b { flex: 1; text-align: left; font-weight: 800; }
 .ce-carrito button > span { display: grid; place-items: center; min-width: 34px; height: 34px; padding: 0 8px; border-radius: 12px; background: #F6C62F; color: #14231B; font-weight: 850; }
@@ -184,9 +239,35 @@
 [data-theme="dark"] .ce-carrito button > span { background: #14231B; color: #F6C62F; }
 
 /* ── Aviso para instalar: nunca tapa el carrito ni una hoja abierta ── */
-.ce-instalar { position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); z-index: 94; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; width: calc(100% - 24px); max-width: 456px; padding: 10px 12px; border-radius: 20px; background: #0B4FA8; color: #fff; box-shadow: 0 8px 24px rgba(4,20,40,.32); font-family: var(--ce-texto); }
-body:has(.ce-carrito) .ce-instalar { bottom: calc(138px + env(safe-area-inset-bottom, 0px)); }
+.ce-instalar { position: fixed; left: 50%; bottom: calc(106px + env(safe-area-inset-bottom, 0px)); z-index: 94; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; width: calc(100% - 24px); max-width: 456px; padding: 10px 12px; border-radius: 20px; background: #0B4FA8; color: #fff; box-shadow: 0 8px 24px rgba(4,20,40,.32); font-family: var(--ce-texto); }
+body:has(.ce-carrito) .ce-instalar { bottom: calc(168px + env(safe-area-inset-bottom, 0px)); }
 body:has(.ce-hoja, .mu-hoja, [aria-modal="true"]) .ce-instalar { display: none; }
+
+/* ── ChanguiBot: flota sobre la barra y sube si aparece el carrito ── */
+.ce-bot { position: fixed; z-index: 93; right: max(12px, calc(50vw - 228px)); bottom: calc(92px + env(safe-area-inset-bottom, 0px)); width: 60px; height: 60px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 34% 24%, #FFE58A, #F6C62F 62%); box-shadow: 0 0 0 3px #fff, 0 8px 20px rgba(10,20,14,.32); }
+[data-theme="dark"] .ce-bot { box-shadow: 0 0 0 3px #111B2F, 0 8px 20px rgba(0,0,0,.5); }
+body:has(.ce-carrito) .ce-bot, body:has(.ce-instalar) .ce-bot { bottom: calc(174px + env(safe-area-inset-bottom, 0px)); }
+body:has(.ce-carrito):has(.ce-instalar) .ce-bot { bottom: calc(244px + env(safe-area-inset-bottom, 0px)); }
+body:has(.ce-hoja, .mu-hoja, [aria-modal="true"]) .ce-bot { display: none; }
+
+/* ── Anuncios: se deslizan con el dedo y cada uno lleva a su lugar ── */
+.ce-anuncios { margin: 10px 0 0; }
+.ce-anuncios > div { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.ce-anuncios > div > * { position: relative; flex: 0 0 calc(100% - 32px); min-height: 184px; margin: 4px 16px 16px; overflow: hidden; scroll-snap-align: center; border-radius: 28px; text-align: left; text-decoration: none; box-shadow: var(--shadow-soft); }
+.ce-anuncio-texto { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; width: 62%; padding: 18px 0 18px 20px; }
+.ce-anuncio-texto small { font-size: 14px; font-weight: 700; }
+.ce-anuncio-texto strong { margin: 5px 0; font-size: 24px; }
+.ce-anuncio-texto > span { max-width: 158px; font-size: 15px; line-height: 1.35; text-wrap: balance; }
+.ce-anuncio-texto b { display: inline-flex; align-items: center; gap: 4px; min-height: 38px; margin-top: 12px; padding: 0 10px 0 15px; border-radius: 99px; font-size: 15px; font-weight: 800; white-space: nowrap; }
+.ce-anuncios > p { display: flex; justify-content: center; gap: 6px; margin: 0; }
+.ce-anuncios > p i { width: 7px; height: 7px; border-radius: 7px; background: var(--text-muted); opacity: .45; transition: width .2s ease; }
+.ce-anuncios > p i.va { width: 20px; opacity: 1; background: var(--sec-letra); }
 
 /* Seguimiento en pantallas angostas: solo se lee la etapa actual */
 @media (max-width: 379px) { .ce-etapa { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+
+/* Hora en espacios angostos: al tocarla se abre el reloj del celular */
+.ce-hora::-webkit-calendar-picker-indicator { display: none; }
+/* Flechas de los pasillos: con el dedo se desliza, así que en el celular no estorban */
+.ce-flecha { display: grid; }
+@media (hover: none) and (pointer: coarse) { .ce-flecha { display: none; } }
