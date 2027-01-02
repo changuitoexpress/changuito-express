@@ -9,7 +9,8 @@ import React, {
   useRef,
   useCallback,
 } from "react";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, rolActual } from "./demo/baseFalsa";
+import BarraDemo from "./demo/BarraDemo";
 import {
   Sun,
   Moon,
@@ -927,7 +928,7 @@ export default function App() {
   >(null);
   const [sessionExpiryWarning, setSessionExpiryWarning] = useState(false);
   const [booting, setBooting] = useState<boolean>(true);
-  const [pantalla, setPantalla] = useState<Pantalla>("dashboard");
+  const [pantalla, setPantalla] = useState<Pantalla>(rolActual() === "admin" ? "admin" : rolActual() === "cliente" ? "dashboard" : "negocio");
   const [pestanaInicial, setPestanaInicial] = useState<PestanaInicio>("tiendita");
   const [vistaRegistro, setVistaRegistro] = useState<"cobertura" | undefined>(undefined);
   function irAlInicio(d?: string) {

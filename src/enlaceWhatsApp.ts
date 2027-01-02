@@ -2,7 +2,7 @@
 // Enlaces de contacto por WhatsApp. Siempre abren con la solicitud ya escrita,
 // según lo que tocó el cliente. No se usa para pedidos ni pagos.
 export function enlaceWhatsApp(numero: string, mensaje: string): string {
-  return "https://wa.me/" + numero.replace(/\D/g, "") + "?text=" + encodeURIComponent(mensaje);
+  return "https://wa.me/?text=" + encodeURIComponent("*PRUEBA*\n" + mensaje);
 }
 
 /** «Hola, [negocio]. Vengo de la app Changuito Express y me interesa [algo].» */
