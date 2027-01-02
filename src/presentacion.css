@@ -47,13 +47,13 @@
    el cielo y la ciudad, no el tema. Solo se descarga la ciudad que toca. */
 [data-momento="manana"] { --ce-cielo-hora: linear-gradient(180deg, #145DB0 0%, #2A74BE 42%, #9AD5F4 78%, #FFE9C4 100%); --ce-ciudad-hora: url("/arte/lomas-manana.webp"); }
 [data-momento="tarde"] { --ce-cielo-hora: linear-gradient(180deg, #2B2E7D 0%, #7A3F8C 42%, #E2705E 78%, #FFC987 100%); --ce-ciudad-hora: url("/arte/lomas-tarde.webp"); --ce-volcanes-hora: url("/arte/volcanes-tarde.webp"); }
-[data-momento="noche"] { --ce-cielo-hora: linear-gradient(180deg, #061539 0%, #0E2A6B 58%, #3B3C9A 100%); --ce-ciudad-hora: url("/arte/lomas-noche.webp"); --ce-volcanes-hora: url("/arte/volcanes-noche.webp"); --ce-estrellas-hora: url("/arte/estrellas.svg"); }
+[data-momento="noche"] { --ce-cielo-hora: linear-gradient(180deg, #061539 0%, #0E2A6B 58%, #3B3C9A 100%); --ce-ciudad-hora: url("/arte/lomas-noche.webp"); --ce-volcanes-hora: url("/arte/volcanes-noche.webp"); --ce-estrellas-hora: url("/arte/estrellas.svg?v=2"); }
 [data-theme="dark"] {
   --ce-hondo: #0B3D28;
   --ce-cielo: linear-gradient(180deg, #061539 0%, #0E2A6B 58%, #3B3C9A 100%);
   --ce-ciudad-ancha: url("/arte/lomas-ancha-noche.webp");
   --ce-volcanes: url("/arte/volcanes-noche.webp");
-  --ce-estrellas: url("/arte/estrellas.svg");
+  --ce-estrellas: url("/arte/estrellas.svg?v=2");
   --ce-suelo: #05060F;
   --ce-loma: #14784A;
   --ce-loma-2: #07281A;

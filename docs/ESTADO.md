@@ -1,6 +1,6 @@
 # Estado de Changuito Express
 
-Última actualización: 1 ene 2027, por Claude Duet (publica el PR #14).
+Última actualización: 1 ene 2027, por Claude Duet (junta los PR #14, #18 y #19).
 
 ## Publicaciones en Vercel
 - La app real es solo `changuito-express-369` (www.changuitoexpress.com). `changuito-express`, `-92o6` y `-q372` son copias viejas del mismo repositorio.
@@ -52,6 +52,11 @@ Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
 - Pruebas: las 110 pasan. Las de navegador necesitan el servidor de pruebas encendido en el puerto 5173.
 - **Para deshacer:** revertir la fusión del PR #10 (antes estaba `a9099ef`). La tabla nueva puede quedarse; no estorba.
 - **Falta:** que Gallo lo pruebe en su celular. Por decidir: en God Mode, el interruptor abierto/cerrado no cambia lo que ve el cliente cuando el negocio tiene horario; manda el horario.
+
+### PR #18: pantalla de carga, volcanes más lejos y cielo discreto (publicado el 1 ene 2027 en la noche, con el sí de Gallo: «públicalo»)
+- El Popo y el Izta se ven más chicos y con bruma, como desde Puebla. De noche, Orión y las Pléyades ya no resaltan, y se agregó Tauro; las tres en su posición real (solo las Pléyades van ampliadas).
+- El cielo de noche es la misma imagen en la entrada, el pedido confirmado y el fondo de computadora, así que también cambió ahí. Los volcanes solo cambiaron en la carga.
+- Solo presentación: `index.html`, `public/arte/estrellas.svg` y la dirección de esa imagen en `src/presentacion.css` y `public/sw.js`. Detalle en `docs/rediseno-visual.md`. Para deshacer, se revierte la fusión.
 
 ### PR #17: animación propia de Restaurantes (publicado el 1 ene 2027 en la noche, con el sí de Gallo después de verla)
 - El local brota del piso y cuatro antojos salen del techo y le caen a Changuito, que ya los espera estacionado. Dura unos siete segundos y termina en la portada quieta. Empieza cuando ya bajaron los dibujos; si tardan más de 1.5 s o uno da error, sale la portada quieta.
