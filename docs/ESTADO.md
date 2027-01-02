@@ -1,8 +1,24 @@
 # Estado de Changuito Express
 
-Última actualización: 1 ene 2027, por Claude Duet (publica el PR #17).
+Última actualización: 1 ene 2027, por Claude Duet (publica el PR #14).
 
 ## Publicado en `main` (producción en Vercel)
+
+### PR #14: pedido completo, avisos y pago en línea escondido (publicado el 1 ene 2027 en la noche, con el sí de Gallo)
+Salió de la auditoría de la app.
+- **Pedido completo:** las dos cajas (la general y la de cada negocio) piden fraccionamiento y celular a 10 dígitos, y guardan productos en `items_detalle` `[{nombre, cantidad, importe}]`, subtotal, envío, fraccionamiento y teléfono. El fraccionamiento queda en la dirección guardada, así el envío correcto sale también la siguiente vez. La caja de cada negocio ya separa un pedido por negocio.
+- **`pedidos.detalle`** sigue el formato del bot («2 × Nombre ($50)»). Lo arma la base. El último renglón dice «Cliente por la app: Nombre», sin teléfono. Un mandadito sale como «1 × … · por cotizar ($0)».
+- **Teléfono, referencias e instrucciones aparte:** van en la tabla `pedido_contacto`. Lo leen el administrador, el cliente y el repartidor que lleva el pedido, mientras lo lleva.
+- **Avisos:** administrador y repartidores ven una franja con sonido y vibración al entrar un pedido, en cualquier pantalla de la app (`src/components/AvisoPedidos.tsx`). Revisa en vivo y cada 30 s. **Solo funciona con la app abierta**; avisar con la app cerrada necesita otra pieza (notificaciones push con claves).
+- **Paneles:** repartidor y God Mode se actualizan solos, y muestran productos y botón para llamar al cliente.
+- **Pago en línea:** la app pregunta a `/api/mercadopago/status?disponible=1` y solo muestra Mercado Pago cuando todas las claves están puestas. En producción pide además `MERCADOPAGO_MODE=production`.
+- **Supabase, aplicado el 1 ene 2027 antes que la app:** `supabase_pedido_completo.sql` (columnas `detalle` y `fraccionamiento`, tablas `pedido_contacto` y `pedido_intentos`, función `crear_pedidos_app`). Probado en Postgres 16 local con `tests/pedidoCompleto.database.sql`. Se puede correr antes o después del SQL del PR #5.
+- **Pedidos anteriores:** los 38 que ya estaban no cambiaron y siguen sin lista de productos; solo la traen los nuevos.
+- **Para deshacer:** revertir la fusión del PR #14. Las columnas y tablas nuevas pueden quedarse; no estorban.
+- La rama `pedido-completo-demo` es solo para probar con datos inventados: **no fusionar**.
+- **Falta:** oír el aviso en un celular real y un pedido de prueba verdadero.
+- **Sin duplicados:** con el SQL aplicado, si se corta la señal y el cliente vuelve a confirmar lo mismo en los siguientes 15 minutos, la base contesta con el pedido que ya entró.
+- **Pendiente para cuando haya claves de Mercado Pago:** que el pago en línea guarde también teléfono e instrucciones.
 
 ### PR #11: casilla del volante de publicidad (Claude Duet, publicada con el sí de Gallo del 30 dic 2026 en la noche)
 Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
@@ -78,7 +94,7 @@ Montado sobre el CRM de WhatsApp que ya existía (`server/whatsapp`, `api/whatsa
 
 ## Qué sigue, en orden (1 ene 2027)
 1. Gallo prueba en su celular: la barra nueva, un pedido de prueba, un registro de negocio y el ChanguiBot, escrito y dictado.
-2. PR #14 (pedido completo, avisos de pedido nuevo y pago en línea escondido): en borrador, espera la prueba y el sí de Gallo. Incluye su propio SQL.
+2. PR #14 (pedido completo y avisos): publicado. Gallo prueba en su celular un pedido y el sonido del aviso.
 3. PR #5, bot de WhatsApp: espera que Gallo escoja proveedor. Publicar y aplicar su SQL necesitan otro sí.
 4. Widget de Android de Jarvis: lo lleva Claude Code y espera la aprobación de Gallo.
 
@@ -104,19 +120,6 @@ Ya revisado el 29 dic: en `pedidos`, `cliente_id`, `cliente_email` y `canal` ace
 - Qué número de WhatsApp recibe los mensajes de publicidad.
 - Horarios sin confirmar: Philly Steak, Chuchos Special, Delicias Cabo San Lucas y Tacos Trípoli.
 - En God Mode, qué manda cuando un negocio tiene horario: el interruptor abierto/cerrado o el horario.
-
-## En borrador: pedido completo, avisos y pago en línea escondido (rama `pedido-completo-avisos`, Claude Duet, 31 dic 2026 en la noche)
-Salió de la auditoría de la app. Gallo pidió avanzar todo lo que se pudiera; publicar y aplicar el SQL esperan su sí.
-- **Pedido completo:** las dos cajas (la general y la de cada negocio) piden fraccionamiento y celular a 10 dígitos, y guardan productos en `items_detalle` `[{nombre, cantidad, importe}]`, subtotal, envío, fraccionamiento y teléfono. El fraccionamiento queda en la dirección guardada, así el envío correcto sale también la siguiente vez. La caja de cada negocio ya separa un pedido por negocio.
-- **`pedidos.detalle`** sigue el formato del bot («2 × Nombre ($50)»). Lo arma la base. El último renglón dice «Cliente por la app: Nombre», sin teléfono. Un mandadito sale como «1 × … · por cotizar ($0)».
-- **Teléfono, referencias e instrucciones aparte:** van en la tabla `pedido_contacto`. Lo leen el administrador, el cliente y el repartidor que lleva el pedido, mientras lo lleva.
-- **Avisos:** administrador y repartidores ven una franja con sonido y vibración al entrar un pedido, en cualquier pantalla de la app (`src/components/AvisoPedidos.tsx`). Revisa en vivo y cada 30 s. **Solo funciona con la app abierta**; avisar con la app cerrada necesita otra pieza (notificaciones push con claves).
-- **Paneles:** repartidor y God Mode se actualizan solos, y muestran productos y botón para llamar al cliente.
-- **Pago en línea:** la app pregunta a `/api/mercadopago/status?disponible=1` y solo muestra Mercado Pago cuando todas las claves están puestas. En producción pide además `MERCADOPAGO_MODE=production`.
-- **Supabase, SIN aplicar:** `supabase_pedido_completo.sql` (columnas `detalle` y `fraccionamiento`, tablas `pedido_contacto` y `pedido_intentos`, función `crear_pedidos_app`). Probado en Postgres 16 local con `tests/pedidoCompleto.database.sql`. Se puede correr antes o después del SQL del PR #5.
-- **Orden para publicar:** primero el SQL y luego la app. Si se publica sin el SQL, los pedidos entran como antes (sin productos ni teléfono guardados), pero ya con subtotal, envío y fraccionamiento (los de envío gratis, solo con fraccionamiento).
-- **Sin duplicados:** con el SQL aplicado, si se corta la señal y el cliente vuelve a confirmar lo mismo en los siguientes 15 minutos, la base contesta con el pedido que ya entró.
-- **Pendiente para cuando haya claves de Mercado Pago:** que el pago en línea guarde también teléfono e instrucciones.
 
 ## Cómo mantener este archivo
 - Quien cambie algo importante (Claude Code o Claude Duet) actualiza este archivo en el mismo PR: qué cambió, en qué PR y con fecha. Cambia también la línea de "Última actualización".
