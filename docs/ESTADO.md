@@ -1,6 +1,6 @@
 # Estado de Changuito Express
 
-Última actualización: 1 ene 2027, por Claude Duet (junta los PR #14, #18, #19 y #21).
+Última actualización: 1 ene 2027, por Claude Duet (junta los PR #14, #18, #19, #21 y las cinco animaciones).
 
 ## Publicaciones en Vercel
 - La app real es solo `changuito-express-369` (www.changuitoexpress.com). `changuito-express`, `-92o6` y `-q372` son copias viejas del mismo repositorio.
@@ -8,6 +8,19 @@
 - Cada `git push` a una rama gasta una publicación: junten sus cambios antes de subirlos.
 
 ## Publicado en `main` (producción en Vercel)
+
+### Animación propia de cada sección (rama `animaciones-secciones`, publicada el 1 ene 2027 en la noche)
+Gallo la pidió el 1 ene en la noche y autorizó publicarla sin volver a preguntarle, si pasa las pruebas y el auditor. El auditor le puso 8.6 y, ya corregida, 9.1 de 10.
+- **Súper:** sube la cortina del local y la despensa pasa por la banda de la caja hasta Changuito, que termina en un caballito.
+- **Mandaditos:** Changuito llega en la moto y reparte tres encargos; en cada entrega se prenden las luces y sale una palomita.
+- **Shopping:** un avión da dos vueltas y deja caer las cajas, que se apilan solas; al final cae el regalo.
+- **Bazar:** se arma el puesto (mesa, postes, toldo y mercancía) y una moneda llega rodando a comprar.
+- **Directorio:** salen las pestañas, suena el teléfono y contestan cuatro oficios.
+- Duran de 4.5 a 7.5 segundos, pasan una vez al entrar y terminan en la portada de siempre. Solo usan `transform` y `opacity`, y dibujos que la app ya tenía: las piezas son la misma imagen recortada.
+- Empiezan cuando ya bajaron los dibujos; si tardan más de 1.5 s, falla uno o el celular pide menos movimiento, sale la portada de siempre. En Súper no se repite al borrar una búsqueda.
+- Código: `src/components/Actos.tsx` y `src/actos.css`; `Portada` (`Changuito.tsx`) y `Cabecera` (`Mundo.tsx`) solo eligen cuál toca. Restaurantes usa el mismo arranque y se ve igual que antes. Autos y Bienes Raíces siguen con la entrada de siempre.
+- Si se cambia un dibujo de `public/arte` (`super`, `casas`, `cajas`, `puesto`, `guia`), hay que volver a medir sus recortes en `Actos.tsx`.
+- **Para deshacer:** revertir solo su fusión con `git revert -m 1`.
 
 ### PR #21: ChanguiBot reparte un pedido entre varios negocios (PR #21, publicado el 1 ene 2027 en la noche, pedido por Gallo)
 Lo pidió Gallo: al decir «una Coca de 3 litros, de la Oriental un kilo de carne árabe, de Panareo una pizza», el bot mandaba todo a la Oriental.
@@ -107,18 +120,6 @@ Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
 - PR #2: rediseño de la app (misma familia que la web QR, cada negocio con su identidad en `src/marcas.ts`).
 
 ## En borrador, sin publicar
-
-### Animación propia de cada sección (rama `animaciones-secciones`, 1 ene 2027)
-Gallo la pidió el 1 ene en la noche y autorizó publicarla sin volver a preguntarle, si pasa las pruebas y el auditor. El auditor le puso 8.6 y, ya corregida, 9.1 de 10.
-- **Súper:** sube la cortina del local y la despensa pasa por la banda de la caja hasta Changuito, que termina en un caballito.
-- **Mandaditos:** Changuito llega en la moto y reparte tres encargos; en cada entrega se prenden las luces y sale una palomita.
-- **Shopping:** un avión da dos vueltas y deja caer las cajas, que se apilan solas; al final cae el regalo.
-- **Bazar:** se arma el puesto (mesa, postes, toldo y mercancía) y una moneda llega rodando a comprar.
-- **Directorio:** salen las pestañas, suena el teléfono y contestan cuatro oficios.
-- Duran de 4.5 a 7.5 segundos, pasan una vez al entrar y terminan en la portada de siempre. Solo usan `transform` y `opacity`, y dibujos que la app ya tenía: las piezas son la misma imagen recortada.
-- Empiezan cuando ya bajaron los dibujos; si tardan más de 1.5 s, falla uno o el celular pide menos movimiento, sale la portada de siempre. En Súper no se repite al borrar una búsqueda.
-- Código: `src/components/Actos.tsx` y `src/actos.css`; `Portada` (`Changuito.tsx`) y `Cabecera` (`Mundo.tsx`) solo eligen cuál toca. Restaurantes usa el mismo arranque y se ve igual que antes. Autos y Bienes Raíces siguen con la entrada de siempre.
-- Si se cambia un dibujo de `public/arte` (`super`, `casas`, `cajas`, `puesto`, `guia`), hay que volver a medir sus recortes en `Actos.tsx`.
 
 ### PR #5: bot de WhatsApp que toma pedidos (rama `whatsapp-bot-pedidos`)
 Montado sobre el CRM de WhatsApp que ya existía (`server/whatsapp`, `api/whatsapp`, `WhatsAppCrm.tsx`, `docs/whatsapp-crm.md`; Cloud API directa de Meta).
