@@ -1,6 +1,6 @@
 # Estado de Changuito Express
 
-Última actualización: 1 ene 2027, por Claude Duet (junta los PR #14, #18 y #19).
+Última actualización: 1 ene 2027, por Claude Duet (junta los PR #14, #18, #19 y #21).
 
 ## Publicaciones en Vercel
 - La app real es solo `changuito-express-369` (www.changuitoexpress.com). `changuito-express`, `-92o6` y `-q372` son copias viejas del mismo repositorio.
@@ -8,6 +8,17 @@
 - Cada `git push` a una rama gasta una publicación: junten sus cambios antes de subirlos.
 
 ## Publicado en `main` (producción en Vercel)
+
+### PR #21: ChanguiBot reparte un pedido entre varios negocios (PR #21, publicado el 1 ene 2027 en la noche, pedido por Gallo)
+Lo pidió Gallo: al decir «una Coca de 3 litros, de la Oriental un kilo de carne árabe, de Panareo una pizza», el bot mandaba todo a la Oriental.
+- **Reparto:** el asistente recibe los menús y también las tiendas de Mandaditos (renglones `MANDADITO`), y contesta `items` y `mandaditos`. La app arma un solo pedido en pantalla y, al confirmar, pone cada cosa en el carrito con su negocio. El bot nunca envía el pedido.
+- **Un solo encargo** sigue abriendo la hoja de esa tienda. Lo de súper sin negocio sale de ChanguiSuper. Lo de un negocio cerrado no entra y se avisa.
+- **Redes de seguridad:** si un negocio nombrado no quedó, lo dice; una respuesta vacía no borra lo armado; si la IA falla, regresa el texto o abre el encargo cuando es claramente de una sola tienda.
+- **Trato:** reglas en `server/guiaChanguiBot.js`. Dice que es un asistente, no una persona. La plática se guarda tres horas en el celular y se borra al cerrar sesión.
+- Lógica en `src/changuiBot.js` y `src/detectarMandadito.js`, con pruebas. No cambia base de datos, precios, cobros ni claves.
+- **Choca con el PR #5** en `server/geminiChat.js`: los dos tocan las instrucciones. Al unir, queda la función `consultarChanguiBot` del PR #5 con las instrucciones y el esquema de aquí.
+- **Falta:** probar con el asistente real (la clave solo existe en producción) y en un celular.
+- **Para deshacer:** revertir solo su fusión («Une changuibot-varios-negocios») con `git revert -m 1`.
 
 ### PR #14: pedido completo, avisos y pago en línea escondido (publicado el 1 ene 2027 en la noche, con el sí de Gallo)
 Salió de la auditoría de la app.

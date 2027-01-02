@@ -5,18 +5,11 @@ import { Check, Mic, MicOff, Send, Trash2, X } from "lucide-react";
 import { supabase } from "./supabase";
 import type { AppSession, Theme } from "./App";
 import { tienePrecioConfirmado } from "./priceGuard";
-import { detectarComerciosMandadito } from "./detectarMandadito.js";
-
-interface ItemCarrito {
-  id: string;
-  nombre: string;
-  precio: number;
-  cantidad: number;
-  negocio: string;
-  negocio_id: string;
-  phone_number: string;
-  tipo: "producto" | "mandadito";
-}
+import { esProductoOculto, salsasPorUnidad } from "./productOptions";
+import { estadoHorario, type TurnoSemanal } from "./horarioNegocio";
+import { readFormDraft, writeFormDraft } from "./formDrafts";
+import { encargoDeUnaTienda, negociosNombrados } from "./detectarMandadito.js";
+import { armarHistorial, armarPropuesta, avisoCerrados, avisoConservados, avisoFaltantes, conservarArmado, esCancelacion, esConfirmacion, haceUnaPregunta, negociosQueSuenan, prepararCatalogo, textoDelEncargo, type ItemPropuesta } from "./changuiBot.js";
 
 interface Producto {
   id: string;
@@ -31,9 +24,11 @@ interface Negocio {
   name: string;
   phone_number?: string | null;
   category?: string | null;
+  is_open?: boolean | null;
+  horario_apertura?: string | null;
+  horario_cierre?: string | null;
+  horario_semanal?: TurnoSemanal[] | null;
 }
-
-interface PropuestaItem extends ItemCarrito {}
 
 interface Mensaje {
   id: string;
@@ -46,7 +41,7 @@ interface Props {
   session: AppSession;
   theme: Theme;
   carritoGlobal: any[];
-  onAddToCart: (items: ItemCarrito[]) => void;
+  onAddToCart: (items: ItemPropuesta[]) => void;
   onRemoveFromCart?: (id: string) => void;
   onMandaditoRequest?: (merchantId: string, text: string) => boolean;
   abierto: boolean;
@@ -64,26 +59,6 @@ function horaActual(): string {
   });
 }
 
-function normalizar(texto: string): string {
-  return texto
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
-}
-
-function esConfirmacion(texto: string): boolean {
-  return /^(si|ok|okay|dale|confirmo|confirmar|agregalo|agregar|va|correcto|asi es)[.! ]*$/.test(
-    normalizar(texto),
-  );
-}
-
-function esCancelacion(texto: string): boolean {
-  return /^(cancel(a|ar)?|olvida(lo)?|borra(lo)?|descarta(lo)?|no quiero|empezar de nuevo)[.! ]*$/.test(
-    normalizar(texto),
-  );
-}
-
 function dinero(valor: number): string {
   return new Intl.NumberFormat("es-MX", {
     style: "currency",
@@ -97,41 +72,44 @@ interface Catalogo {
   negocios: Negocio[];
 }
 
-const SIN_CATALOGO = "No pude cargar el catálogo. Revisa tu internet y vuelve a enviar tu mensaje.";
-const SIN_CONEXION = "No pude conectar con ChanguiBot. Revisa tu internet y vuelve a enviar tu mensaje.";
+const CAMPOS_NEGOCIO = "id, name, phone_number, category, is_open, horario_apertura, horario_cierre, horario_semanal";
+const MAX_NEGOCIOS = 4;
 
-// El servidor revisa hasta 650 productos por mensaje. Si hay más, van primero los
-// que se parecen a lo que pidió el cliente, para que ninguno se quede fuera.
-const MAX_PRODUCTOS = 650;
-function palabras(texto: string): string[] {
-  return normalizar(texto).split(/[^a-z0-9ñ]+/).filter(function (p) { return p.length > 2; }).map(function (p) { return p.slice(0, 5); });
+const SIN_CATALOGO = "No me cargaron los menús. Revisa tu internet y vuelve a enviarlo; aquí abajo te dejé tu mensaje.";
+const SIN_CONEXION = "Se me fue la señal. Revisa tu internet y vuelve a enviarlo; aquí abajo te dejé tu mensaje.";
+const SATURADO = "Se me juntaron muchos pedidos. Dame un minuto y vuelve a enviarlo; aquí abajo te dejé tu mensaje.";
+const TROPIEZO = "Me trabé tantito. Vuelve a enviarlo; aquí abajo te dejé tu mensaje.";
+
+function sePuedeVender(producto: Producto): boolean {
+  return producto.is_available && tienePrecioConfirmado(producto.price) && !esProductoOculto(producto.id);
 }
-export function elegirProductos(catalogo: Catalogo, texto: string, enPropuesta: string[]): Producto[] {
-  const { negocios } = catalogo;
-  const productos = catalogo.productos.filter(function (p) { return p.is_available && tienePrecioConfirmado(p.price); });
-  if (productos.length <= MAX_PRODUCTOS) return productos;
-  const buscadas = palabras(texto);
-  const nombreNegocio = new Map(negocios.map(function (n) { return [n.id, normalizar(n.name)]; }));
-  return productos
-    .map(function (producto, orden) {
-      const nombre = normalizar(producto.name) + " " + (nombreNegocio.get(producto.merchant_id) ?? "");
-      const puntos = (enPropuesta.includes(String(producto.id)) ? 100 : 0) + buscadas.filter(function (p) { return nombre.includes(p); }).length;
-      return { producto, orden, puntos };
-    })
-    .sort(function (a, b) { return b.puntos - a.puntos || a.orden - b.orden; })
-    .slice(0, MAX_PRODUCTOS)
-    .map(function (x) { return x.producto; });
+function estadoDe(negocio: Negocio) {
+  return estadoHorario(negocio);
+}
+
+// La plática se guarda en el celular un rato: si la persona sale a ver un menú o
+// recarga la app, el pedido a medias sigue ahí. Se borra al cerrar sesión.
+const PLATICA = "changuibot-platica";
+const PLATICA_DURA_MS = 3 * 60 * 60 * 1000;
+const MAX_GUARDADOS = 40;
+interface Platica { guardada: number; mensajes: Mensaje[]; propuesta: ItemPropuesta[]; }
+function leerPlatica(userId: string): Platica {
+  const nada = { guardada: 0, mensajes: [], propuesta: [] };
+  const leida = readFormDraft<Platica>(userId, PLATICA);
+  if (!leida || !Array.isArray(leida.mensajes) || !Array.isArray(leida.propuesta)) return nada;
+  return Date.now() - Number(leida.guardada) < PLATICA_DURA_MS ? leida : nada;
 }
 
 export default function ChanguiAssistant(props: Props) {
-  const [mensajes, setMensajes] = useState<Mensaje[]>([]);
+  const [platicaInicial] = useState(function () { return leerPlatica(props.session.user.id); });
+  const [mensajes, setMensajes] = useState<Mensaje[]>(platicaInicial.mensajes);
   const [input, setInput] = useState("");
   const [cargando, setCargando] = useState(false);
   const [dictando, setDictando] = useState(false);
   const [catalogoCargando, setCatalogoCargando] = useState(false);
-  const [propuesta, setPropuesta] = useState<PropuestaItem[]>([]);
+  const [propuesta, setPropuesta] = useState<ItemPropuesta[]>(platicaInicial.propuesta);
   const chatEndRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const recognitionRef = useRef<any>(null);
   const confirmationLockRef = useRef(false);
   const mountedRef = useRef(true);
@@ -153,7 +131,7 @@ export default function ChanguiAssistant(props: Props) {
         .limit(1000),
       supabase
         .from("merchants")
-        .select("id, name, phone_number, category")
+        .select(CAMPOS_NEGOCIO)
         .limit(300),
     ]).then(function ([productosResult, negociosResult]) {
       if (productosResult.error || negociosResult.error) return null;
@@ -190,13 +168,18 @@ export default function ChanguiAssistant(props: Props) {
   }, [mensajes, propuesta]);
 
   useEffect(function () {
+    if (!mensajes.some(function (m) { return m.rol === "user"; })) return;
+    writeFormDraft<Platica>(props.session.user.id, PLATICA, { guardada: Date.now(), mensajes: mensajes.slice(-MAX_GUARDADOS), propuesta });
+  }, [mensajes, propuesta, props.session.user.id]);
+
+  useEffect(function () {
     if (props.abierto && mensajes.length === 0) {
       setMensajes([
         {
           id: "bienvenida",
           rol: "bot",
           hora: horaActual(),
-          texto: "¡Hola! ¿Qué se te antoja? Te preparo una propuesta con precios reales y tú decides antes de agregarla al carrito.",
+          texto: "¡Hola! Soy ChanguiBot, el asistente de Changuito. Dime qué necesitas, así como hablas. Puedes pedir de varios negocios en un solo mensaje y yo reparto cada cosa.",
         },
       ]);
       setTimeout(function () {
@@ -224,16 +207,31 @@ export default function ChanguiAssistant(props: Props) {
     setCargando(true);
     let confirmado = false;
     try {
-      const { data, error } = await supabase
-        .from("products")
-        .select("id, merchant_id, name, price, is_available")
-        .in("id", propuesta.map(function (item) { return item.id; }));
+      const encargos = propuesta.filter(function (item) { return item.tipo === "mandadito"; });
+      const conPrecio = propuesta.filter(function (item) { return item.tipo === "producto"; });
+      const [{ data, error }, estadoActual] = await Promise.all([
+        conPrecio.length === 0 ? { data: [], error: null } : supabase
+          .from("products")
+          .select("id, merchant_id, name, price, is_available")
+          .in("id", conPrecio.map(function (item) { return item.id; })),
+        supabase
+          .from("merchants")
+          .select(CAMPOS_NEGOCIO)
+          .in("id", Array.from(new Set(propuesta.map(function (item) { return item.negocio_id; })))),
+      ]);
       if (!mountedRef.current) return;
-      if (error || !data) throw new Error("No pude revisar los precios actuales. Intenta confirmar de nuevo.");
+      // Si la señal falla aquí, se usa el horario que ya se había bajado.
+      const negociosActuales = (estadoActual.data ?? []) as Negocio[];
+      if (catalogoRef.current) {
+        catalogoRef.current.negocios = catalogoRef.current.negocios.map(function (negocio) {
+          return negociosActuales.find(function (n) { return n.id === negocio.id; }) ?? negocio;
+        });
+      }
+      if (error || !data) throw new Error("No pude revisar los precios de ahorita. Toca Confirmar otra vez.");
       const latestProducts = new Map(data.map(function (producto) {
         return [String(producto.id), producto];
       }));
-      const proposedIds = new Set(propuesta.map(function (item) { return item.id; }));
+      const proposedIds = new Set(conPrecio.map(function (item) { return item.id; }));
       if (catalogoRef.current) {
         catalogoRef.current.productos = catalogoRef.current.productos.map(function (producto) {
           if (!proposedIds.has(producto.id)) return producto;
@@ -249,9 +247,9 @@ export default function ChanguiAssistant(props: Props) {
           };
         });
       }
-      const actualizados: PropuestaItem[] = [];
+      const actualizados: ItemPropuesta[] = [];
       let huboCambios = false;
-      for (const item of propuesta) {
+      for (const item of conPrecio) {
         const actual = data.find(function (producto) {
           return String(producto.id) === item.id;
         });
@@ -267,33 +265,59 @@ export default function ChanguiAssistant(props: Props) {
         if (precio !== item.precio || actual.name !== item.nombre) huboCambios = true;
         actualizados.push({ ...item, nombre: actual.name, precio });
       }
+      // Pudo cerrar un negocio entre que se armó el pedido y se confirmó.
+      const cerrados = new Map<string, { nombre: string; detalle: string }>();
+      const vigentes = actualizados.concat(encargos).filter(function (item) {
+        const negocio = catalogoRef.current?.negocios.find(function (n) { return String(n.id) === item.negocio_id; });
+        const estado = negocio ? estadoDe(negocio) : { abierto: true, detalle: "" };
+        if (!estado.abierto) cerrados.set(item.negocio_id, { nombre: item.negocio, detalle: estado.detalle });
+        return estado.abierto;
+      });
+      if (cerrados.size > 0) {
+        setPropuesta(vigentes);
+        agregarMensajeBot(avisoCerrados(Array.from(cerrados.values())) + (vigentes.length > 0
+          ? " Lo quité de tu pedido; revisa cómo quedó y vuelve a confirmar."
+          : " No agregué nada. ¿Te busco otra opción?"));
+        return;
+      }
       if (huboCambios) {
-        setPropuesta(actualizados);
+        setPropuesta(vigentes);
         agregarMensajeBot(
-          actualizados.length > 0
-            ? "El catálogo cambió: actualicé precios y quité los productos que ya no están disponibles. Revisa la propuesta y vuelve a confirmar."
-            : "Los productos de la propuesta ya no están disponibles. No agregué nada; podemos buscar otra opción.",
+          vigentes.length > 0
+            ? "El menú cambió: ya puse los precios de ahorita y quité lo que se acabó. Revisa y vuelve a confirmar."
+            : "Eso ya no está disponible y no agregué nada. ¿Te busco otra opción?",
         );
         return;
       }
       const cantidadNegocios = new Set(
-        props.carritoGlobal.concat(actualizados).map(function (item) { return item.negocio_id; }),
+        props.carritoGlobal.concat(vigentes).map(function (item) { return item.negocio_id; }),
       ).size;
-      if (cantidadNegocios > 4) {
-        throw new Error("El carrito admite hasta 4 negocios. Ajusta la propuesta para poder agregarla completa.");
+      if (cantidadNegocios > MAX_NEGOCIOS) {
+        throw new Error("En un pedido caben hasta 4 negocios. Dime cuál quitamos y te lo dejo listo.");
       }
-      props.onAddToCart(actualizados);
+      const ahora = Date.now();
+      props.onAddToCart(vigentes.map(function (item) {
+        return item.tipo === "mandadito" ? { ...item, id: item.negocio_id + "-" + ahora } : item;
+      }));
       confirmado = true;
       setPropuesta([]);
       agregarMensajeBot(
-        "Listo, pasé la propuesta confirmada al carrito. Desde ahí puedes revisar el total y continuar al pago.",
+        "Listo, ya está todo en tu carrito, cada cosa con su negocio. Ábrelo para ver el total y terminar tu pedido." +
+          (vigentes.some(function (item) { return item.tipo === "producto" && salsasPorUnidad(item.id) > 0; }) ? " Ahí mismo eliges la salsa de tus alitas." : ""),
       );
     } catch (error: any) {
-      agregarMensajeBot(error?.message ?? "No pude confirmar la propuesta. Intenta de nuevo.");
+      agregarMensajeBot(error?.message ?? "No pude pasarlo al carrito. Toca Confirmar otra vez.");
     } finally {
       setCargando(false);
       if (!confirmado) confirmationLockRef.current = false;
     }
+  }
+
+  function abrirEncargo(tienda: Negocio, texto: string): boolean {
+    if (!props.onMandaditoRequest?.(tienda.id, texto)) return false;
+    // Queda escrito para cuando vuelva al chat, que se cierra al abrir el encargo.
+    agregarMensajeBot("Te abrí el encargo de " + tienda.name + " con lo que me pediste. Revísalo y agrégalo al carrito.");
+    return true;
   }
 
   async function enviarMensaje(textoOriginal?: string) {
@@ -301,14 +325,8 @@ export default function ChanguiAssistant(props: Props) {
     if (!texto || cargando) return;
     recognitionRef.current?.stop?.();
     setInput("");
-    const historial = mensajes
-      .slice(-8)
-      .map(function (mensaje) {
-        return {
-          role: mensaje.rol,
-          text: mensaje.texto,
-        };
-      });
+    const historial = armarHistorial(mensajes, propuesta, props.carritoGlobal);
+    const ultimoDelBot = mensajes.filter(function (m) { return m.rol === "bot"; }).pop()?.texto ?? "";
     setMensajes(function (prev) {
       return [
         ...prev,
@@ -316,14 +334,14 @@ export default function ChanguiAssistant(props: Props) {
       ];
     });
 
-    if (propuesta.length > 0 && esConfirmacion(texto)) {
+    if (propuesta.length > 0 && esConfirmacion(texto, ultimoDelBot)) {
       await confirmarPropuesta();
       return;
     }
     if (propuesta.length > 0 && esCancelacion(texto)) {
       setPropuesta([]);
       agregarMensajeBot(
-        "De acuerdo, descarté la propuesta. Cuéntame qué quieres pedir ahora.",
+        "Va, borré el pedido. ¿Qué te traigo?",
       );
       return;
     }
@@ -335,121 +353,85 @@ export default function ChanguiAssistant(props: Props) {
       agregarMensajeBot(SIN_CATALOGO);
       return;
     }
-    const { productos, negocios } = catalogo;
-
-    const comerciosMandadito = detectarComerciosMandadito(texto, negocios);
-    if (comerciosMandadito.length > 1) {
-      agregarMensajeBot(
-        comerciosMandadito.length > 3
-          ? "Encontré varios negocios. Dime el nombre exacto de uno y te abro el encargo."
-          : "Encontré " + comerciosMandadito.map(function (comercio) { return comercio.name; }).join(", ").replace(/, ([^,]*)$/, " y $1") + ". Pídeme uno a la vez y te abro cada encargo.",
-      );
-      return;
-    }
-    if (comerciosMandadito.length === 1) {
-      const comercio = comerciosMandadito[0];
-      if (props.onMandaditoRequest?.(comercio.id, texto)) {
-        // Queda escrito para cuando vuelva al chat; no se lee en voz alta porque el chat se cierra.
-        setMensajes(function (prev) {
-          return [
-            ...prev,
-            { id: "b-" + Date.now(), rol: "bot", texto: "Te abrí el encargo de " + comercio.name + " con lo que me pediste. Revísalo y agrégalo al carrito.", hora: horaActual() },
-          ];
-        });
-        return;
-      }
-      agregarMensajeBot("No pude abrir el encargo. Intenta elegir el negocio desde Mandaditos.");
-      return;
-    }
-    if (productos.length === 0) {
-      agregarMensajeBot("No hay productos disponibles para preparar una propuesta.");
-      return;
-    }
-
     setCargando(true);
     try {
-      const catalog = elegirProductos(
-        catalogo,
-        historial.filter(function (m) { return m.role === "user"; }).map(function (m) { return m.text; }).concat(texto).join(" "),
-        propuesta.map(function (item) { return item.id; }),
-      ).map(function (producto) {
-        const negocio = negocios.find(function (item) {
-          return item.id === producto.merchant_id;
-        });
-        return {
-          id: String(producto.id),
-          merchantId: String(producto.merchant_id),
-          name: producto.name,
-          price: Number(producto.price),
-          merchantName: negocio?.name ?? "Negocio local",
-        };
+      const catalogoIA = prepararCatalogo({
+        productos: catalogo.productos,
+        negocios: catalogo.negocios,
+        texto: mensajes.filter(function (m) { return m.rol === "user"; }).slice(-4).map(function (m) { return m.texto; }).concat(texto).join(" "),
+        enPropuesta: propuesta.map(function (item) { return item.id; }),
+        sePuedeVender,
+        estadoDe,
       });
       const { data: authData, error: authError } = await supabase.auth.getSession();
       if (authError || !authData.session?.access_token) {
         throw new Error("Tu sesión no está disponible. Vuelve a entrar para usar ChanguiBot.");
       }
-      const response = await fetch("/api/gemini-chat", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + authData.session.access_token,
-        },
-        body: JSON.stringify({
-          message: texto,
-          history: historial,
-          catalog,
-          draft: propuesta.map(function (item) {
-            return { productId: item.id, quantity: item.cantidad };
-          }),
+      const token = authData.session.access_token;
+      const cuerpo = JSON.stringify({
+        message: texto,
+        history: historial,
+        catalog: catalogoIA.catalog,
+        draft: propuesta.map(function (item) {
+          return { productId: catalogoIA.claveDe(item), quantity: item.cantidad };
         }),
-      }).catch(function () { return null; });
-      const data = await response?.json().catch(function () { return null; });
-      if (!response || !data) {
-        setInput(texto);
-        throw new Error(SIN_CONEXION);
+      });
+      function preguntar() {
+        return fetch("/api/gemini-chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+          body: cuerpo,
+        }).catch(function () { return null; });
       }
-      if (!response.ok) throw new Error(data.error || SIN_CONEXION);
-
-      const productosPorId = new Map(
-        productos.map(function (producto) {
-          return [String(producto.id), producto];
-        }),
-      );
-      const propuestaNueva: PropuestaItem[] = [];
-      for (const solicitado of data.items ?? []) {
-        const producto = productosPorId.get(String(solicitado.id));
-        const cantidad = Number(solicitado.quantity);
-        if (
-          !producto ||
-          !producto.is_available ||
-          !tienePrecioConfirmado(producto.price) ||
-          !Number.isInteger(cantidad) ||
-          cantidad < 1 ||
-          cantidad > 20
-        ) {
-          continue;
+      let response = await preguntar();
+      if (response?.status === 502) {
+        // Un tropiezo del asistente casi siempre se arregla al segundo intento.
+        await new Promise(function (listo) { setTimeout(listo, 1200); });
+        response = await preguntar();
+      }
+      if (!mountedRef.current) return;
+      const data = await response?.json().catch(function () { return null; });
+      if (!response?.ok || !data) {
+        const delaSesion = response && data?.error && response.status < 500 && response.status !== 429;
+        if (!delaSesion) {
+          // Sin asistente todavía se puede tomar un encargo que claramente es de una sola tienda.
+          const tienda = propuesta.length === 0 ? encargoDeUnaTienda(texto, catalogo.negocios) : null;
+          if (tienda && abrirEncargo(tienda, texto)) return;
         }
-        const negocio = negocios.find(function (item) {
-          return item.id === producto.merchant_id;
-        });
-        propuestaNueva.push({
-          id: String(producto.id),
-          nombre: producto.name,
-          precio: Number(producto.price),
-          cantidad,
-          negocio: negocio?.name ?? "Changuito Express",
-          negocio_id: String(producto.merchant_id),
-          phone_number: String(negocio?.phone_number ?? "522223339999"),
-          tipo: "producto",
-        });
+        setInput(texto);
+        throw new Error(delaSesion ? data.error : response?.status === 429 ? SATURADO : response && data ? TROPIEZO : SIN_CONEXION);
+      }
+
+      const { items: recibidos, cerrados } = armarPropuesta(data, catalogoIA, estadoDe);
+      const reply = String(data.reply ?? "").trim();
+      const items = conservarArmado(propuesta, recibidos, cerrados, texto, reply);
+      const nombrados = Array.from(new Set(
+        negociosNombrados(texto, catalogo.negocios).concat(negociosQueSuenan(texto, catalogo.negocios, catalogo.productos)),
+      ));
+      const faltantes = recibidos.length === 0 ? "" : avisoFaltantes(nombrados, items, cerrados, reply, texto, props.carritoGlobal);
+      if (propuesta.length === 0 && cerrados.length === 0 && !faltantes && !haceUnaPregunta(reply) && items.length === 1 && items[0].tipo === "mandadito") {
+        // Un solo encargo: se abre su hoja, lista para revisar y agregar.
+        const tienda = catalogoIA.negocioPorId.get(items[0].negocio_id);
+        const suTexto = encargoDeUnaTienda(texto, catalogo.negocios) === tienda ? textoDelEncargo(texto, items[0].nombre) : items[0].nombre;
+        if (tienda && abrirEncargo(tienda, suTexto)) return;
       }
       confirmationLockRef.current = false;
-      setPropuesta(propuestaNueva);
-      agregarMensajeBot(String(data.reply ?? "¿Quieres ajustar algo de tu pedido?"));
+      setPropuesta(items);
+      // Si el asistente no avisó que un negocio está cerrado, lo dice la app.
+      const sinAvisar = cerrados.length > 0 && !/cerrad|no est[aá] (?:abiert|atendiendo)/i.test(reply);
+      agregarMensajeBot([
+        sinAvisar ? avisoCerrados(cerrados) : "",
+        sinAvisar && recibidos.length === 0 ? "¿Te busco otra opción?" : reply,
+        avisoConservados(items, recibidos),
+        faltantes,
+        new Set(props.carritoGlobal.concat(items).map(function (item) { return item.negocio_id; })).size > MAX_NEGOCIOS
+          ? "Ojo: en un pedido caben hasta 4 negocios. Dime cuál dejamos fuera."
+          : "",
+      ].filter(Boolean).join(" ") || "¿Le cambio algo a tu pedido?");
     } catch (error: any) {
       agregarMensajeBot(
         error?.message ??
-          "No pude preparar la propuesta en este momento. Intenta otra vez.",
+          TROPIEZO,
       );
     } finally {
       setCargando(false);
@@ -512,12 +494,13 @@ export default function ChanguiAssistant(props: Props) {
   const totalPropuesta = propuesta.reduce(function (total, item) {
     return total + item.precio * item.cantidad;
   }, 0);
+  const hayEncargos = propuesta.some(function (item) { return item.tipo === "mandadito"; });
   const gruposPropuesta = Array.from(propuesta.reduce(function (groups, item) {
     const items = groups.get(item.negocio_id) ?? [];
     items.push(item);
     groups.set(item.negocio_id, items);
     return groups;
-  }, new Map<string, PropuestaItem[]>()).values());
+  }, new Map<string, ItemPropuesta[]>()).values());
 
   return (
     <div
@@ -590,10 +573,10 @@ export default function ChanguiAssistant(props: Props) {
             {catalogoCargando
               ? "CARGANDO CATÁLOGO…"
               : cargando
-                ? "PREPARANDO TU PROPUESTA…"
+                ? "ARMANDO TU PEDIDO…"
                 : dictando
                   ? "ESCUCHANDO…"
-                  : "PEDIDOS CON CATÁLOGO REAL"}
+                  : "ASISTENTE DE CHANGUITO"}
           </p>
         </div>
         <div
@@ -721,7 +704,7 @@ export default function ChanguiAssistant(props: Props) {
               fontWeight: 750,
             }}
           >
-            Revisando el menú y preparando opciones…
+            Déjame ver…
           </div>
         )}
 
@@ -756,7 +739,7 @@ export default function ChanguiAssistant(props: Props) {
                     textTransform: "uppercase",
                   }}
                 >
-                  Tu propuesta
+                  Tu pedido
                 </div>
                 <div
                   style={{
@@ -775,7 +758,7 @@ export default function ChanguiAssistant(props: Props) {
                 onClick={function () {
                   if (cargando) return;
                   setPropuesta([]);
-                  agregarMensajeBot("Descarté la propuesta. ¿Qué te gustaría pedir?");
+                  agregarMensajeBot("Va, borré el pedido. ¿Qué te traigo?");
                 }}
                 aria-label="Descartar la propuesta"
                 style={{
@@ -801,6 +784,14 @@ export default function ChanguiAssistant(props: Props) {
                 <div key={grupo[0].negocio_id} style={{ borderTop: "1px solid var(--border-subtle)", paddingTop: "8px", marginTop: "4px" }}>
                   <h4 style={{ margin: "0 0 4px", fontSize: "14px", color: "var(--text-primary)" }}>{grupo[0].negocio}</h4>
                   {grupo.map(function (item) {
+                    if (item.tipo === "mandadito") {
+                      return (
+                        <div key={item.id} style={{ padding: "8px 0", fontSize: "14px", color: "var(--text-primary)" }}>
+                          <span style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{item.nombre}</span>
+                          <span style={{ display: "block", marginTop: "3px", color: "var(--text-secondary)" }}>Encargo: se cobra según el ticket de la tienda.</span>
+                        </div>
+                      );
+                    }
                     return (
                       <div key={item.id} style={{ display: "flex", justifyContent: "space-between", gap: "12px", padding: "8px 0", fontSize: "14px", color: "var(--text-primary)" }}>
                         <span>{item.cantidad} × {item.nombre}</span>
@@ -808,13 +799,13 @@ export default function ChanguiAssistant(props: Props) {
                       </div>
                     );
                   })}
-                  <div style={{ textAlign: "right", padding: "4px 0 8px", fontSize: "14px", color: "var(--text-secondary)" }}>
+                  {subtotalNegocio > 0 && <div style={{ textAlign: "right", padding: "4px 0 8px", fontSize: "14px", color: "var(--text-secondary)" }}>
                     Subtotal de {grupo[0].negocio}: <strong>{dinero(subtotalNegocio)}</strong>
-                  </div>
+                  </div>}
                 </div>
               );
             })}
-            <div
+            {totalPropuesta > 0 && <div
               style={{
                 display: "flex",
                 justifyContent: "space-between",
@@ -825,9 +816,9 @@ export default function ChanguiAssistant(props: Props) {
                 color: "var(--text-primary)",
               }}
             >
-              <span>Subtotal</span>
+              <span>{hayEncargos ? "Subtotal sin encargos" : "Subtotal"}</span>
               <span>{dinero(totalPropuesta)}</span>
-            </div>
+            </div>}
             <p
               style={{
                 margin: "7px 0 11px",
@@ -895,14 +886,16 @@ export default function ChanguiAssistant(props: Props) {
           >
             {dictando ? <MicOff size={18} /> : <Mic size={18} />}
           </button>
-          <input
+          <textarea
             ref={inputRef}
             value={input}
+            rows={Math.min(4, input.split("\n").reduce(function (n, linea) { return n + Math.max(1, Math.ceil(linea.length / 26)); }, 0))}
+            enterKeyHint="send"
             onChange={function (event) {
               setInput(event.target.value);
             }}
             onKeyDown={function (event) {
-              if (event.key === "Enter") {
+              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
                 event.preventDefault();
                 void enviarMensaje();
               }
@@ -913,8 +906,12 @@ export default function ChanguiAssistant(props: Props) {
             style={{
               flex: 1,
               minWidth: 0,
-              height: "48px",
-              padding: "0 14px",
+              minHeight: "48px",
+              boxSizing: "border-box",
+              padding: "12px 14px",
+              lineHeight: 1.35,
+              resize: "none",
+              fontFamily: "inherit",
               borderRadius: "14px",
               border: "1px solid var(--border-medium)",
               background: isDark ? "rgba(255,255,255,.05)" : "#fff",

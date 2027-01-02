@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { detectarComerciosMandadito } from "../src/detectarMandadito.js";
+import { detectarComerciosMandadito, encargoDeUnaTienda } from "../src/detectarMandadito.js";
 
 const negocios = [
   "Walmart", "Oxxo", "Chedraui Selecto", "Farmacias Guadalajara", "Farmacias Benavides", "Farmacias Del Ahorro",
@@ -48,5 +48,24 @@ const casos = {
 for (const [texto, esperado] of Object.entries(casos)) {
   test("encargo: " + (texto || "(vacío)"), function () {
     assert.deepEqual(detecta(texto).sort(), esperado.slice().sort());
+  });
+}
+
+// Respaldo cuando el asistente no contesta: nunca le manda a una tienda lo de otra.
+const conMenu = negocios.concat([
+  { name: "La Oriental", category: "Mandaditos" }, { name: "Panareo", category: "Pizzeria" }, { name: "ChanguiSuper", category: "Tiendita" },
+]);
+const respaldo = {
+  "hola, de la Oriental quiero un kilo de carne árabe.": "La Oriental",
+  "Hazme un mandadito al Oxxo por unos hielos": "Oxxo",
+  "Ve a wal mart por leche": "Walmart",
+  "Hola, quiero una Coca-Cola de 3 litros. De la Oriental quiero un kilo de carne árabe. De Panaria una pizza de pepperoni.": null,
+  "de la oriental quiero un kilo de carne arabe y de panaria una pizza de pepperoni": null,
+  "Ve al Oxxo y al Walmart": null,
+  "quiero un mandadito": null,
+};
+for (const [texto, esperado] of Object.entries(respaldo)) {
+  test("respaldo: " + texto, function () {
+    assert.equal(encargoDeUnaTienda(texto, conMenu)?.name ?? null, esperado);
   });
 }

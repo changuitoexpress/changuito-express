@@ -1,5 +1,9 @@
+import { GUIA_CHANGUIBOT } from "./guiaChanguiBot.js";
+
 const MAX_BODY_BYTES = 140_000;
-const MAX_CATALOG_ITEMS = 650;
+const MAX_CATALOG_ITEMS = 900;
+// La app manda con este nombre las tiendas de Mandaditos, que no tienen menú (src/changuiBot.js).
+const RENGLON_MANDADITO = "MANDADITO";
 const MAX_REQUESTS_PER_WINDOW = 18;
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const rateLimits = new Map();
@@ -76,9 +80,9 @@ function sanitizeCatalog(items) {
 
 function sanitizeHistory(history) {
   if (!Array.isArray(history)) return [];
-  return history.slice(-8).flatMap(function (entry) {
+  return history.slice(-16).flatMap(function (entry) {
     if (!entry || (entry.role !== "user" && entry.role !== "bot")) return [];
-    const text = String(entry.text ?? "").trim().slice(0, 700);
+    const text = String(entry.text ?? "").trim().slice(0, 1200);
     return text ? [{ role: entry.role, text }] : [];
   });
 }
@@ -113,11 +117,23 @@ function validateModelResult(modelResult, catalog) {
   const rawItems = Array.isArray(modelResult?.items)
     ? modelResult.items.slice(0, 20)
     : [];
+  const rawErrands = Array.isArray(modelResult?.mandaditos)
+    ? modelResult.mandaditos.slice(0, 20)
+    : [];
+
+  // Un encargo por tienda. Solo cuentan las tiendas que la app mandó como MANDADITO.
+  const errands = new Map();
+  for (const errand of rawErrands) {
+    const id = String(errand?.tiendaId ?? "");
+    const texto = ocultarIdentificadores(String(errand?.texto ?? "").trim().slice(0, 900), catalog);
+    if (!texto || productsById.get(id)?.name !== RENGLON_MANDADITO) continue;
+    errands.set(id, errands.has(id) ? (errands.get(id) + ", " + texto).slice(0, 900) : texto);
+  }
 
   for (const item of rawItems) {
     const productId = String(item?.productId ?? "");
     const quantity = Number(item?.quantity);
-    if (!productsById.has(productId) || !Number.isInteger(quantity) || quantity < 1 || quantity > 20) {
+    if (!productsById.has(productId) || productsById.get(productId).name === RENGLON_MANDADITO || !Number.isInteger(quantity) || quantity < 1 || quantity > 20) {
       continue;
     }
     combined.set(productId, Math.min(20, (combined.get(productId) ?? 0) + quantity));
@@ -129,22 +145,26 @@ function validateModelResult(modelResult, catalog) {
   let reply = ocultarIdentificadores(
     typeof modelResult?.reply === "string"
       ? modelResult.reply.trim().slice(0, 700)
-      : "Revisa la propuesta y dime si quieres cambiar algo.",
+      : "Échale un ojo y dime si le cambio algo.",
     catalog,
   );
-  if (rawItems.length > 0 && validatedItems.length === 0) {
-    reply = "No pude asociar esa propuesta con productos disponibles. Dime el negocio y el producto para revisarlo.";
+  const hayPropuesta = validatedItems.length > 0 || errands.size > 0;
+  if (rawItems.length + rawErrands.length > 0 && !hayPropuesta) {
+    reply = "No pude asociar eso con ningún menú. ¿De qué negocio es?";
   } else if (
     /\$\s*\d|\d[\d.,]*\s*(?:pesos|mxn)|pedido confirmado|(?:agregu[eé]|a[nñ]ad[ií]).*carrito/i.test(reply)
   ) {
-    reply = validatedItems.length > 0
-      ? "Preparé esta propuesta. Revisa las cantidades y los precios del catálogo antes de confirmar."
-      : "Puedo orientarte con productos del catálogo. Dime qué negocio y producto prefieres.";
+    reply = hayPropuesta
+      ? "Va, así quedó tu pedido. Revisa cantidades y precios, y si está bien toca Confirmar."
+      : "Dime qué se te antoja y de qué negocio, y te lo armo. Los precios te salen aquí en pantalla.";
   }
   return {
     reply,
     items: validatedItems.map(function (item) {
       return { id: item.id, quantity: item.quantity };
+    }),
+    mandaditos: Array.from(errands.entries()).map(function ([id, texto]) {
+      return { id, texto };
     }),
   };
 }
@@ -234,15 +254,13 @@ export async function handleGeminiChatRequest(req, res) {
     "Los IDs son secretos internos de la integración: jamás los muestres, pronuncies ni escribas en reply. Usa nombres comerciales en el texto; conserva IDs solo en el campo estructurado productId.",
     "No escribas precios en tu texto: la aplicación los calcula con el catálogo real.",
     "Mantén reply en una o dos frases cortas, como una persona atendiendo por chat. La propuesta completa ya aparece en pantalla: no repitas toda la lista del pedido ni vuelvas a resumirla al final.",
-    "Cuando el cliente esté ajustando el pedido, responde solo al cambio o haz una pregunta concreta. No cierres la conversación mientras el cliente pueda querer agregar o cambiar algo.",
+    "Cuando el cliente esté ajustando el pedido, responde solo al cambio o haz una pregunta concreta.",
     "Devuelve en items la propuesta COMPLETA del pedido, no solo los cambios. Conserva el borrador salvo que el cliente lo quite, cancele o corrija.",
-    "Si el pedido es ambiguo, no agregues un producto por suposición: explica qué falta y devuelve items vacío o conserva el borrador existente.",
+    ...GUIA_CHANGUIBOT,
     "No agregues nada al carrito ni confirmes la compra. La aplicación espera confirmación explícita del cliente.",
     "Puedes preparar una sola propuesta con productos de varios negocios y la aplicación los organizará por negocio dentro del mismo carrito.",
     "Incluye todos los negocios que el cliente haya mencionado con claridad. No excluyas artículos solo porque provienen de negocios distintos.",
-    "Si hay productos repetidos con el mismo nombre en diferentes negocios y el cliente no especificó cuál, pregunta por el negocio antes de agregar ese producto. No adivines.",
     "En reply usa nombres comerciales solo cuando ayuden a aclarar; nunca enumeres IDs, JSON ni códigos internos.",
-    "Si el mensaje pide algo que no existe en el catálogo, dilo con claridad y sugiere opciones reales del mismo negocio cuando las haya.",
     "No pidas ni repitas datos sensibles, direcciones, contraseñas ni números de tarjeta.",
     "",
     "CATALOGO:",
@@ -275,8 +293,8 @@ export async function handleGeminiChatRequest(req, res) {
           },
           contents: [{ role: "user", parts: [{ text: prompt }] }],
           generationConfig: {
-            temperature: 0.2,
-            maxOutputTokens: 900,
+            temperature: 0.3,
+            maxOutputTokens: 1800,
             responseMimeType: "application/json",
             responseSchema: {
               type: "OBJECT",
@@ -293,8 +311,20 @@ export async function handleGeminiChatRequest(req, res) {
                     required: ["productId", "quantity"],
                   },
                 },
+                mandaditos: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: {
+                      tiendaId: { type: "STRING" },
+                      texto: { type: "STRING" },
+                    },
+                    required: ["tiendaId", "texto"],
+                  },
+                },
               },
-              required: ["reply", "items"],
+              required: ["items", "mandaditos", "reply"],
+              propertyOrdering: ["items", "mandaditos", "reply"],
             },
           },
         }),
