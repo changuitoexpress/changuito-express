@@ -86,6 +86,7 @@ Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
 ### PR #18: pantalla de carga, volcanes más lejos y cielo discreto (publicado el 1 ene 2027 en la noche, con el sí de Gallo: «públicalo»)
 - El Popo y el Izta se ven más chicos y con bruma, como desde Puebla. De noche, Orión y las Pléyades ya no resaltan, y se agregó Tauro; las tres en su posición real (solo las Pléyades van ampliadas).
 - El cielo de noche es la misma imagen en la entrada, el pedido confirmado y el fondo de computadora, así que también cambió ahí. Los volcanes solo cambiaron en la carga.
+- Salió primero tapada de blanco: el velo de la carga y el festín de Restaurantes tenían una animación con el mismo nombre (`ce-abre`) y ganaba la segunda. La de la carga ahora se llama `ce-destapa`. Los `@keyframes` son globales: no repetir nombres entre `index.html` y las hojas de estilo.
 - Solo presentación: `index.html`, `public/arte/estrellas.svg` y la dirección de esa imagen en `src/presentacion.css` y `public/sw.js`. Detalle en `docs/rediseno-visual.md`. Para deshacer, se revierte la fusión.
 
 ### PR #17: animación propia de Restaurantes (publicado el 1 ene 2027 en la noche, con el sí de Gallo después de verla)
