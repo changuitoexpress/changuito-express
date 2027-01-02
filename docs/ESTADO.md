@@ -2,6 +2,11 @@
 
 Última actualización: 1 ene 2027, por Claude Duet (publica el PR #14).
 
+## Publicaciones en Vercel
+- La app real es solo `changuito-express-369` (www.changuitoexpress.com). `changuito-express`, `-92o6` y `-q372` son copias viejas del mismo repositorio.
+- El plan gratis acepta 100 publicaciones al día en toda la cuenta, y se llenó el 1 ene 2027. Ese día, con el sí de Gallo, se apagaron en las tres copias las versiones de prueba (`previewDeploymentsDisabled`). Siguen publicándose cuando algo entra a `main`; para quitar eso hay que desconectar el repositorio en los ajustes de cada copia.
+- Cada `git push` a una rama gasta una publicación: junten sus cambios antes de subirlos.
+
 ## Publicado en `main` (producción en Vercel)
 
 ### PR #14: pedido completo, avisos y pago en línea escondido (publicado el 1 ene 2027 en la noche, con el sí de Gallo)
