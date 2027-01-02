@@ -808,7 +808,7 @@ function PedidosTab(props: { merchantId: string; cobra: boolean; commission: num
           <span style={{ color:'var(--text-muted)' }}>Vendiste</span>
           <span style={{ color:'var(--text-primary)', fontWeight:700, textAlign:'right' }}>{dinero(r.base)}</span>
           {/* Con comisión, salvo los pedidos que se guardaron cuando no pagaba */}
-          {props.cobra && r.comision > 0 && <>
+          {props.cobra && (r.comision > 0 || r.base === 0) && <>
             <span style={{ color:'var(--text-muted)' }}>Comisión Changuito ({porcentajeTexto(props.commission)})</span>
             <span style={{ color:'var(--tinta-roja)', fontWeight:700, textAlign:'right' }}>−{dinero(r.comision)}</span>
             <span style={{ color:'var(--text-primary)', fontWeight:800 }}>Te queda</span>

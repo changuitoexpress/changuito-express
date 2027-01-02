@@ -14,7 +14,9 @@
 --
 -- No modifica pedidos que ya existen ni el porcentaje de ningún negocio
 -- (merchants.commission): si se vuelve a encender, cobra el mismo de antes.
--- Para deshacer: volver a correr supabase_comisiones.sql. La tabla puede quedarse.
+-- Para deshacer: volver a correr supabase_comisiones.sql y luego
+-- DELETE FROM public.negocio_comision; (si no, la app seguiría enseñando «No» en
+-- negocios a los que la base ya les cobra otra vez).
 -- ============================================================
 
 BEGIN;

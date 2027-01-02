@@ -79,8 +79,10 @@ Montado sobre el CRM de WhatsApp que ya existía (`server/whatsapp`, `api/whatsa
 ### Interruptor de comisión por negocio (rama `comision-por-negocio`, Claude Duet, 1 ene 2027)
 Lo pidió Gallo: a unos negocios les va a cobrar comisión y a otros no. Él dirá cuáles; **nadie más los escoge**. Espera su sí para publicarse y para su SQL.
 - **God Mode:** cada tarjeta de las pestañas Restaurantes y Mandaditos lleva «Cobra comisión: Sí, 15% / No» (`src/admin/InterruptorComision.tsx`). Todos empiezan encendidos, como hoy.
-- **Panel del negocio:** sin comisión no aparecen «Comisión Changuito» ni «Te queda»; con comisión se ve igual que siempre. Toca `DashboardNegocio.tsx`: el programador de la app pidió aviso antes de cambiarlo.
+- **Panel del negocio:** sin comisión no aparecen «Comisión Changuito» ni «Te queda»; con comisión se ve igual que siempre, salvo un pedido que se guardó cuando no pagaba: ese sale sin comisión. Toca `DashboardNegocio.tsx`: el programador de la app pidió aviso antes de cambiarlo.
 - **Supabase, sin aplicar:** `supabase_comision_por_negocio.sql`. Tabla nueva `negocio_comision` (empieza vacía; cada negocio ve solo su renglón) y el trigger de comisión guarda 0 para Changuito en los pedidos nuevos de un negocio apagado. No cambia pedidos ya guardados ni `merchants.commission`.
+- **Números viejos:** los pedidos anteriores al 28 dic no guardaron comisión; la app la estima. Al apagar un negocio, esa estimación baja en God Mode. Lo guardado no cambia.
+- **Mandaditos por cotizar:** se guardan con importe 0, así que su comisión sale en $0 aunque el interruptor diga Sí. Ya era así.
 - **Orden al publicar:** primero el SQL y luego la fusión. Sin el SQL la app sigue como hoy, pero los interruptores no guardan.
 - El Resumen de God Mode decía «Comisión estimada (15%)» fijo y con el envío; ahora usa la comisión de cada negocio sin el envío, igual que Gestión. El número baja.
 

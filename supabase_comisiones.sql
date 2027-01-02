@@ -11,6 +11,9 @@
 --
 -- No cambia pedidos que ya existen: para esos, la app calcula la comisión al
 -- mostrarla, con la tasa de cada negocio.
+--
+-- OJO: si ya se aplicó supabase_comision_por_negocio.sql, correr este archivo otra vez
+-- le vuelve a cobrar a todos. Después de este hay que correr aquel.
 -- ============================================================
 
 BEGIN;
