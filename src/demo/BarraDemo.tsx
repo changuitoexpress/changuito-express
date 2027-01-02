@@ -1,21 +1,22 @@
 /* SOLO PARA PROBAR. No fusionar. */
 import React from "react";
+import { rolActual, simularPedido, verComo } from "./baseFalsa";
 
-// Quita y pone la portada para que la animación vuelva a empezar.
-function otraVez() {
-  window.scrollTo({ top: 0 });
-  const p = document.querySelector<HTMLElement>(".ce-festin");
-  if (!p) return;
-  p.style.display = "none";
-  void p.offsetHeight;
-  p.style.display = "";
-}
+const boton: React.CSSProperties = { minHeight: "44px", padding: "0 12px", borderRadius: "12px", border: "none", fontSize: "15px", fontWeight: 800, cursor: "pointer" };
 
 export default function BarraDemo() {
+  const rol = rolActual();
   return (
-    <div style={{ position: "fixed", zIndex: 80, left: "12px", bottom: "calc(104px + env(safe-area-inset-bottom, 0px))", display: "grid", gap: "4px", padding: "8px", borderRadius: "16px", background: "#7A1FA2", color: "#fff", fontFamily: "system-ui, sans-serif", boxShadow: "0 8px 24px #0006" }}>
-      <button type="button" onClick={otraVez} style={{ minHeight: "48px", padding: "0 18px", borderRadius: "12px", border: "none", background: "#F6C62F", color: "#14231B", fontSize: "17px", fontWeight: 800, cursor: "pointer" }}>Ver otra vez</button>
-      <span style={{ fontSize: "13px", textAlign: "center" }}>Copia de prueba</span>
-    </div>
+    <>
+      <div style={{ height: "110px" }} />
+      <div style={{ position: "fixed", zIndex: 80, left: 0, right: 0, bottom: 0, display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: "6px", padding: "8px 8px calc(8px + env(safe-area-inset-bottom, 0px))", background: "#7A1FA2", color: "#fff", fontFamily: "system-ui, sans-serif" }}>
+        <span style={{ flex: "1 0 100%", textAlign: "center", fontSize: "13px" }}>Copia de prueba, todo es inventado. Ver como:</span>
+        {[["admin", "Gallo"], ["tacos", "Tacos"], ["cafe", "Café"]].map(function (o) {
+          const activo = rol === o[0];
+          return <button key={o[0]} type="button" aria-pressed={activo} onClick={function () { verComo(o[0]); }} style={{ ...boton, background: activo ? "#F6C62F" : "#ffffff", color: "#14231B" }}>{o[1]}</button>;
+        })}
+        <button type="button" onClick={simularPedido} style={{ ...boton, background: "#14784A", color: "#fff" }}>+ Pedido a Tacos</button>
+      </div>
+    </>
   );
 }

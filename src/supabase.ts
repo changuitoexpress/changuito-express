@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient } from './demo/baseFalsa';
 import { normalizeSupabaseUrl } from './supabaseUrl';
 
 const SUPABASE_URL: string = normalizeSupabaseUrl(import.meta.env.VITE_SUPABASE_URL);

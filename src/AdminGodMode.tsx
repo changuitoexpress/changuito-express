@@ -81,7 +81,7 @@ interface AdminProps {
   onVolver:      () => void;
 }
 
-const ADMIN_EMAIL = 'uliseseven.7@gmail.com';
+const ADMIN_EMAIL = 'admin@demo.test';
 
 const ESTATUS = ['pendiente', 'en_camino', 'entregado', 'cancelado'];
 const PESTANAS = [
@@ -152,7 +152,7 @@ export default function AdminGodMode(props: AdminProps) {
   const [filtroEstatus, setFiltro]  = useState('todos');
   const [pedidoAbierto, setPedAbi]  = useState<string | null>(null);
   const [chatPedido, setChatPedido] = useState<Pedido | null>(null);
-  const [tab, setTab]               = useState<'resumen'|'pedidos'|'catalogo'|'negocios'|'otros'|'clientes'|'whatsapp'>('resumen');
+  const [tab, setTab]               = useState<'resumen'|'pedidos'|'catalogo'|'negocios'|'otros'|'clientes'|'whatsapp'>('negocios');
   const [merchants, setMerchants]         = useState<any[]>([]);
   const [repartidores, setRepartidores]   = useState<any[]>([]);
   const [selRep, setSelRep]               = useState<Record<string, string>>({});

@@ -1192,6 +1192,7 @@ export default function App() {
         {NOMBRES_PANTALLA[pantalla]}
       </div>
       <ToastRack toasts={toasts} />
+      <BarraDemo />
       {mpNotice && (
         <div
           role={mpNotice.status === "error" || mpNotice.status === "rejected" ? "alert" : "status"}
