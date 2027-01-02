@@ -1,7 +1,7 @@
 /* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
 import React, { useEffect, useRef, useState } from "react";
 import "../actos.css";
-import { Icono } from "./Icono";
+import { Check, Key, Palette, Wrench, Zap } from "lucide-react"; // Directo, no por Icono: este archivo va en la primera descarga.
 
 // El acto de cada portada: una animación corta, distinta en cada sección, que
 // pasa una vez al entrar y termina en la portada quieta. El movimiento está en
@@ -88,7 +88,7 @@ function MontajeMandaditos() {
   return <>
     <Pieza de="casas" className="ac-base" />
     {LUCES.map(function (l, i) { return <i key={i} className="ac-luz" style={{ ...n(i), clipPath: l }} />; })}
-    {ENTREGAS.map(function (e, i) { return <i key={e.dibujo} className="ac-palomita" style={{ ...n(i), left: e.px * 100 + "%", top: e.py * 100 + "%" }}><Icono e="✓" size={16} strokeWidth={4} /></i>; })}
+    {ENTREGAS.map(function (e, i) { return <i key={e.dibujo} className="ac-palomita" style={{ ...n(i), left: e.px * 100 + "%", top: e.py * 100 + "%" }}><Check size={16} strokeWidth={4} /></i>; })}
   </>;
 }
 function ElencoMandaditos() {
@@ -163,7 +163,7 @@ const GUIA = {
   auricular: recorte("13.5,41 14,34 15.1,27 17,23.5 20,21.8 24,21.4 28,22.8 31,25.5 32.4,29 31.5,32.5 29,35 25.5,36.3 23.4,36.6 23.8,42 26.5,47.5 30,53 34,58 38,61.8 42,64.5 42.3,62.5 44,59.8 47,58 50,57.4 54,58.5 57,61 58.2,64 58,68 56,71.5 54,73.6 49,74.3 44,73.8 38,71.5 31,67 25,61.5 19,54 15,47"),
 };
 const PESTANAS = ["11,27", "29,44.5", "47,62.5", "65,80.5"].map(function (r) { const y = r.split(","); return recorte(["72.5", "87"].map(function (x) { return x + "," + y[0]; }).concat(["87", "72.5"].map(function (x) { return x + "," + y[1]; })).join(" ")); });
-const OFICIOS = ["🔧", "⚡", "🔑", "🎨"];
+const OFICIOS = [Wrench, Zap, Key, Palette];
 function MontajeDirectorio() {
   return <>
     <i className="ac-onda" /><i className="ac-onda" /><i className="ac-onda" />
@@ -172,7 +172,7 @@ function MontajeDirectorio() {
     <Pieza de="guia" className="ac-libro" corte={GUIA.libro} />
     <i className="ac-hueco" style={{ clipPath: GUIA.hueco }} />
     <Pieza de="guia" className="ac-auricular" corte={GUIA.auricular} />
-    {OFICIOS.map(function (o, i) { return <i key={o} className="ac-oficio" style={n(i)}><Icono e={o} size={17} strokeWidth={2.4} /></i>; })}
+    {OFICIOS.map(function (Oficio, i) { return <i key={i} className="ac-oficio" style={n(i)}><Oficio size={17} strokeWidth={2.4} /></i>; })}
   </>;
 }
 
