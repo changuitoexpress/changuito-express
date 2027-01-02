@@ -1,6 +1,6 @@
 # Estado de Changuito Express
 
-Última actualización: 1 ene 2027, por Claude Duet (publica el PR #17).
+Última actualización: 1 ene 2027, por Claude Duet (publica el PR #19).
 
 ## Publicado en `main` (producción en Vercel)
 
@@ -18,7 +18,7 @@ Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
 ### Regla nueva: auditor antes de entregar (Claude Duet, con el sí de Gallo del 31 dic 2026)
 - Los trabajos grandes los revisa y califica un subagente aparte antes de entregarlos, con máximo tres revisiones (Gallo lo subió de dos a tres el mismo día). La regla está en `CLAUDE.md`, aquí y en `changuito-qr-web`. No cambia la app ni los permisos.
 
-### Menú de la esquina, orden nuevo (Claude Duet, pedido por Gallo en la llamada del 1 ene 2027)
+### PR #19: menú de la esquina, orden nuevo (Claude Duet, pedido por Gallo en la llamada del 1 ene 2027)
 - **Hasta arriba:** Directorio Telefónico, Bienes Raíces y Venta de Autos, con su dibujo. Siguen ChanguiMonedero, Sube tu negocio, los paneles según la cuenta y Dispositivos conectados.
 - **Al final:** un acceso chico a los cinco de la barra de abajo. Usa la misma lista (`DESTINOS` en `Mundo.tsx`) y la misma navegación que la barra.
 - Cerrar sesión sigue abajo, igual. No cambia pedidos, precios ni base de datos. Para deshacer, se revierte la fusión.
