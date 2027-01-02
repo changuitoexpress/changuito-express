@@ -1,6 +1,6 @@
 # Estado de Changuito Express
 
-Última actualización: 1 ene 2027, por Claude Duet (pantalla de carga).
+Última actualización: 1 ene 2027, por Claude Duet (pantalla de carga, PR #18).
 
 ## Publicado en `main` (producción en Vercel)
 
@@ -20,7 +20,7 @@ Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
 
 ### PR #10: Restaurantes, barra nueva y registro de negocios (publicado el 1 ene 2027, con el sí de Gallo: «Publica todo»)
 - **Barra de abajo:** Restaurantes, Mandaditos, **Súper grande al centro**, Shopping y Bazar. Salió primero con Restaurantes al centro y Gallo lo corrigió el mismo día: el botón de en medio es el Súper. El Directorio sigue en el menú de la esquina. La app sigue abriendo en Súper.
-- **Restaurantes:** portada propia, «Abiertos ahora», categorías en círculo con iconos 3D (`src/components/IconoCategoria.tsx`) y anuncios hasta abajo, que se deslizan solos y llevan cada uno a su lugar. La portada usa la misma animación de entrada que Súper y Mandaditos; no tiene una exclusiva.
+- **Restaurantes:** portada propia, «Abiertos ahora», categorías en círculo con iconos 3D (`src/components/IconoCategoria.tsx`) y anuncios hasta abajo, que se deslizan solos y llevan cada uno a su lugar. La portada tiene animación propia (PR #17).
 - **ChanguiBot** en botón flotante y solo con dictado: Gallo pidió quitar la conversación por voz.
 - Monedero en una tarjeta de un renglón, volcanes nuevos en la entrada y fotos al publicar en el Bazar.
 - **Bazar:** el anuncio solo lleva a ver el Bazar. Publicar sigue limitado a los mismos permisos de antes. El PR lo abría a cualquier cliente, sin revisión; falta que Gallo lo decida.
@@ -32,10 +32,15 @@ Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
 - **Para deshacer:** revertir la fusión del PR #10 (antes estaba `a9099ef`). La tabla nueva puede quedarse; no estorba.
 - **Falta:** que Gallo lo pruebe en su celular. Por decidir: en God Mode, el interruptor abierto/cerrado no cambia lo que ve el cliente cuando el negocio tiene horario; manda el horario.
 
-### Pantalla de carga: volcanes más lejos y cielo discreto (1 ene 2027, con el sí de Gallo: «públicalo»)
+### PR #18: pantalla de carga, volcanes más lejos y cielo discreto (publicado el 1 ene 2027 en la noche, con el sí de Gallo: «públicalo»)
 - El Popo y el Izta se ven más chicos y con bruma, como desde Puebla. De noche, Orión y las Pléyades ya no resaltan, y se agregó Tauro; las tres en su posición real.
 - El cielo de noche es la misma imagen en la entrada, el pedido confirmado y el fondo de computadora, así que también cambió ahí. Los volcanes solo cambiaron en la carga.
 - Solo presentación: `index.html`, `public/arte/estrellas.svg` y dos direcciones en `src/presentacion.css`. Detalle en `docs/rediseno-visual.md`. Para deshacer, se revierte la fusión.
+### PR #17: animación propia de Restaurantes (publicado el 1 ene 2027 en la noche, con el sí de Gallo después de verla)
+- El local brota del piso y cuatro antojos salen del techo y le caen a Changuito, que ya los espera estacionado. Dura unos siete segundos y termina en la portada quieta. Empieza cuando ya bajaron los dibujos; si tardan más de 1.5 s o uno da error, sale la portada quieta.
+- Solo cambia `Changuito.tsx` (`Portada`, `Antojos`) y `presentacion.css` (`.ce-festin`). Usa dibujos que la app ya tenía. Con «menos movimiento» se ve la portada quieta.
+- La rama `animacion-restaurantes-demo` fue solo para enseñarla, con base inventada: **no fusionar**.
+- **Para deshacer:** revertir la fusión del PR #17. **Falta:** verla en un celular real.
 
 ### Fusionados la noche del 29 dic 2026 (PR #4, #9 y #8)
 - **PR #4, ChanguiBot y Mandaditos:** al nombrar una tienda («ve al Walmart»), el chat abre el encargo de esa tienda con el texto del cliente. Nada entra al carrito hasta que la persona toca «Agregar al carrito». Si nombra dos tiendas, pide una a la vez.
