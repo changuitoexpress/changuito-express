@@ -161,18 +161,24 @@ test("dictates, quotes, rechecks prices and confirms once without real data writ
         ? "Otra opción"
         : apiCalls === 3
           ? "Quiero una hamburguesa del Negocio de prueba y un taco de Taco Prueba"
-          : "Quiero una hamburguesa y dos papas");
-      assert.equal(input.catalog.length, 5);
+          : apiCalls === 4
+            ? "Ve al Walmart, cómprame leche y huevos"
+            : "Quiero una hamburguesa y dos papas");
+      // 5 productos con menú y las 2 tiendas de Mandaditos, con claves cortas.
+      assert.equal(input.catalog.length, 7);
+      const clave = function (name) { return input.catalog.find(function (row) { return row.name === name || (row.name === "MANDADITO" && row.merchantName === name); }).id; };
       await route.fulfill({
         status: returnQuotaError ? 429 : 200,
         contentType: "application/json",
         body: JSON.stringify(returnQuotaError
           ? { error: "Límite temporal de prueba. Intenta después." }
+          : apiCalls === 4
+            ? { reply: "Va, revísalo.", items: [], mandaditos: [{ id: clave("Walmart"), texto: "leche y huevos" }] }
           : {
               reply: "Preparé esta propuesta para revisar.",
               items: apiCalls === 3
-                ? [{ id: "burger", quantity: 1 }, { id: "taco", quantity: 1 }]
-                : [{ id: "burger", quantity: 1 }, { id: "fries", quantity: 2 }],
+                ? [{ id: clave("Hamburguesa de res"), quantity: 1 }, { id: clave("Taco al pastor"), quantity: 1 }]
+                : [{ id: clave("Hamburguesa de res"), quantity: 1 }, { id: clave("Papas a la francesa"), quantity: 2 }],
             }),
       });
     });
@@ -190,7 +196,7 @@ test("dictates, quotes, rechecks prices and confirms once without real data writ
     await input.waitFor();
     await page.getByRole("button", { name: "Dictar pedido", exact: true }).click();
     await page.waitForFunction(function () {
-      return document.querySelector('input[aria-label="Escribe o dicta tu pedido"]')?.value === "Quiero una hamburguesa y dos papas";
+      return document.querySelector('textarea[aria-label="Escribe o dicta tu pedido"]')?.value === "Quiero una hamburguesa y dos papas";
     });
     await page.getByRole("button", { name: "Enviar pedido", exact: true }).click();
     await page.getByRole("region", { name: "Propuesta de pedido" }).waitFor();
@@ -200,7 +206,7 @@ test("dictates, quotes, rechecks prices and confirms once without real data writ
 
     changedPrice = true;
     await page.getByRole("button", { name: "Confirmar y pasar al carrito", exact: true }).click();
-    await page.getByText("El catálogo cambió:", { exact: false }).waitFor();
+    await page.getByText("El menú cambió:", { exact: false }).waitFor();
     assert.equal(await page.locator('[aria-label="0 productos en el carrito"]').count(), 1);
     assert.match(await page.getByRole("region", { name: "Propuesta de pedido" }).innerText(), /189\.00/);
     await page.getByRole("button", { name: "Confirmar y pasar al carrito", exact: true }).dblclick();
@@ -218,7 +224,7 @@ test("dictates, quotes, rechecks prices and confirms once without real data writ
     returnQuotaError = true;
     await input.fill("Otra opción");
     await page.getByRole("button", { name: "Enviar pedido", exact: true }).click();
-    await page.getByText("Límite temporal de prueba. Intenta después.", { exact: true }).waitFor();
+    await page.getByText("Se me juntaron muchos pedidos.", { exact: false }).waitFor();
     assert.equal(apiCalls, 2);
 
     // Dictation is the only voice feature: it fills the box, the person sends and confirms, and nothing is read aloud.
@@ -229,7 +235,7 @@ test("dictates, quotes, rechecks prices and confirms once without real data writ
     await input.fill("");
     await page.getByRole("button", { name: "Dictar pedido", exact: true }).click();
     await page.waitForFunction(function (words) {
-      return document.querySelector('input[aria-label="Escribe o dicta tu pedido"]')?.value === words;
+      return document.querySelector('textarea[aria-label="Escribe o dicta tu pedido"]')?.value === words;
     }, multiBusinessText);
     assert.equal(apiCalls, 2);
     await page.getByRole("button", { name: "Enviar pedido", exact: true }).click();
@@ -267,7 +273,7 @@ test("dictates, quotes, rechecks prices and confirms once without real data writ
     await walmartDialog.waitFor();
     assert.match(await walmartDialog.innerText(), /Walmart/);
     assert.equal(await walmartDialog.getByLabel("Tu pedido por escrito").inputValue(), errandText);
-    assert.equal(apiCalls, 3);
+    assert.equal(apiCalls, 4);
     await walmartDialog.getByRole("button", { name: "Agregar al carrito", exact: true }).click();
     await page.waitForFunction(function () {
       return JSON.parse(localStorage.getItem("changuito-cart") || "[]").some(function (item) {

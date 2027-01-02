@@ -1,6 +1,6 @@
 # Estado de Changuito Express
 
-Última actualización: 1 ene 2027, por Claude Duet (publica el PR #17).
+Última actualización: 1 ene 2027, por Claude Duet (ChanguiBot reparte pedidos entre varios negocios; sin publicar).
 
 ## Publicado en `main` (producción en Vercel)
 
@@ -64,6 +64,16 @@ Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
 - PR #2: rediseño de la app (misma familia que la web QR, cada negocio con su identidad en `src/marcas.ts`).
 
 ## En borrador, sin publicar
+
+### ChanguiBot reparte un pedido entre varios negocios (rama `changuibot-varios-negocios`, 1 ene 2027)
+Lo pidió Gallo: al decir «una Coca de 3 litros, de la Oriental un kilo de carne árabe, de Panareo una pizza», el bot mandaba todo a la Oriental.
+- **Reparto:** el asistente recibe los menús y también las tiendas de Mandaditos (renglones `MANDADITO`), y contesta `items` y `mandaditos`. La app arma un solo pedido en pantalla y, al confirmar, pone cada cosa en el carrito con su negocio. El bot nunca envía el pedido.
+- **Un solo encargo** sigue abriendo la hoja de esa tienda. Lo de súper sin negocio sale de ChanguiSuper. Lo de un negocio cerrado no entra y se avisa.
+- **Redes de seguridad:** si un negocio nombrado no quedó, lo dice; una respuesta vacía no borra lo armado; si la IA falla, regresa el texto o abre el encargo cuando es claramente de una sola tienda.
+- **Trato:** reglas en `server/guiaChanguiBot.js`. Dice que es un asistente, no una persona. La plática se guarda tres horas en el celular y se borra al cerrar sesión.
+- Lógica en `src/changuiBot.js` y `src/detectarMandadito.js`, con pruebas. No cambia base de datos, precios, cobros ni claves.
+- **Choca con el PR #5** en `server/geminiChat.js`: los dos tocan las instrucciones. Al unir, queda la función `consultarChanguiBot` del PR #5 con las instrucciones y el esquema de aquí.
+- **Falta:** probar con el asistente real (la clave solo existe en producción) y en un celular.
 
 ### PR #5: bot de WhatsApp que toma pedidos (rama `whatsapp-bot-pedidos`)
 Montado sobre el CRM de WhatsApp que ya existía (`server/whatsapp`, `api/whatsapp`, `WhatsAppCrm.tsx`, `docs/whatsapp-crm.md`; Cloud API directa de Meta).

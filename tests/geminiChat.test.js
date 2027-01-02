@@ -146,3 +146,57 @@ test("rejects unsupported methods, content types, oversized bodies, and missing 
   assert.equal((await invoke({ message: "x".repeat(150000), catalog })).status, 413);
   assert.equal((await invoke({ message: "hola", catalog: [] })).status, 409);
 });
+
+const conTiendas = catalog.concat([
+  { id: "N_9", name: "MANDADITO", price: 0, merchantId: "N_9", merchantName: "La Oriental" },
+  { id: "N_10", name: "MANDADITO", price: 0, merchantId: "N_10", merchantName: "Oxxo" },
+]);
+
+test("splits one message into menu products and written errands per store", async function () {
+  mockProvider({
+    reply: "Va, revísalo y toca Confirmar.",
+    items: [{ productId: "burger", quantity: 1 }],
+    mandaditos: [
+      { tiendaId: "N_9", texto: "un kilo de carne árabe" },
+      { tiendaId: "N_10", texto: "una bolsa de hielo" },
+      { tiendaId: "N_10", texto: "unos cacahuates" },
+    ],
+  });
+  const result = await invoke({ message: "pedido", catalog: conTiendas });
+  assert.deepEqual(result.body.items, [{ id: "burger", quantity: 1 }]);
+  assert.deepEqual(result.body.mandaditos, [
+    { id: "N_9", texto: "un kilo de carne árabe" },
+    { id: "N_10", texto: "una bolsa de hielo, unos cacahuates" },
+  ]);
+  assert.match(result.body.reply, /toca Confirmar/);
+});
+
+test("rejects errands to unknown stores, to businesses with a menu, empty ones, and store rows used as products", async function () {
+  mockProvider({
+    reply: "Listo.",
+    items: [{ productId: "N_9", quantity: 1 }],
+    mandaditos: [{ tiendaId: "N_99", texto: "algo" }, { tiendaId: "burger", texto: "algo" }, { tiendaId: "N_9", texto: "  " }],
+  });
+  const result = await invoke({ message: "pedido", catalog: conTiendas });
+  assert.deepEqual(result.body.items, []);
+  assert.deepEqual(result.body.mandaditos, []);
+  assert.match(result.body.reply, /No pude asociar/);
+});
+
+test("never leaks the short store keys in an errand or a reply", async function () {
+  mockProvider({ reply: "Anoté lo de N_9.", items: [], mandaditos: [{ tiendaId: "N_9", texto: "lo de N_9" }] });
+  const result = await invoke({ message: "pedido", catalog: conTiendas });
+  assert.equal(result.body.reply, "Anoté lo de La Oriental.");
+  assert.equal(result.body.mandaditos[0].texto, "lo de La Oriental");
+});
+
+test("tells the assistant how to split, to handle errands and never to pass as a person", async function () {
+  const calls = mockProvider({ reply: "Va.", items: [], mandaditos: [] });
+  await invoke({ message: "hola", catalog: conTiendas });
+  const sent = JSON.parse(calls[1].init.body);
+  const prompt = sent.contents[0].parts[0].text;
+  assert.match(prompt, /REPARTO/);
+  assert.match(prompt, /MANDADITOS/);
+  assert.match(prompt, /No digas ni des a entender que eres una persona/);
+  assert.ok(sent.generationConfig.responseSchema.required.includes("mandaditos"));
+});
