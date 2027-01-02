@@ -66,7 +66,7 @@ Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
 ## En borrador, sin publicar
 
 ### Animación propia de cada sección (rama `animaciones-secciones`, 1 ene 2027)
-Gallo la pidió el 1 ene en la noche y autorizó publicarla sin volver a preguntarle, si pasa las pruebas y el auditor.
+Gallo la pidió el 1 ene en la noche y autorizó publicarla sin volver a preguntarle, si pasa las pruebas y el auditor. El auditor le puso 8.6 y, ya corregida, 9.1 de 10.
 - **Súper:** sube la cortina del local y la despensa pasa por la banda de la caja hasta Changuito, que termina en un caballito.
 - **Mandaditos:** Changuito llega en la moto y reparte tres encargos; en cada entrega se prenden las luces y sale una palomita.
 - **Shopping:** un avión da dos vueltas y deja caer las cajas, que se apilan solas; al final cae el regalo.
