@@ -11,7 +11,7 @@ self.addEventListener('install', function(e) {
   e.waitUntil(
     caches.open(CACHE).then(function(c) {
       // De la escena se guarda lo que el telefono ya bajo al abrir, sin pedir nada mas a la red.
-      const yaBajadas = ESCENA.map(function(n) { return '/arte/' + n + '.avif'; }).concat(ESCENA.map(function(n) { return '/arte/' + n + '.webp'; }), '/arte/estrellas.svg');
+      const yaBajadas = ESCENA.map(function(n) { return '/arte/' + n + '.avif'; }).concat(ESCENA.map(function(n) { return '/arte/' + n + '.webp'; }), '/arte/estrellas.svg?v=2');
       return c.addAll(PRECACHE).then(function() {
         return Promise.all(yaBajadas.map(function(u) {
           return fetch(u, { cache: 'only-if-cached', mode: 'same-origin' }).then(function(r) {
@@ -57,6 +57,16 @@ self.addEventListener('fetch', function(e) {
   e.respondWith(
     fetch(e.request).catch(function() {
       return caches.match(e.request);
+    })
+  );
+});
+
+// Al tocar el aviso de pedido nuevo se abre la app (o se trae al frente si ya estaba).
+self.addEventListener('notificationclick', function(e) {
+  e.notification.close();
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(ventanas) {
+      return ventanas.length > 0 ? ventanas[0].focus() : self.clients.openWindow('/');
     })
   );
 });

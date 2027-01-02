@@ -66,6 +66,7 @@ import {
   validateAuthForm,
 } from "./authFlows";
 import ChanguitoLoader from "./components/ChanguitoLoader";
+import AvisoPedidos from "./components/AvisoPedidos";
 import { LOGO_SRC, LOGO_SRCSET } from "./brandAssets";
 import { normalizeSupabaseUrl } from "./supabaseUrl";
 import { filtrarCarritoSeguro } from "./priceGuard";
@@ -953,6 +954,9 @@ export default function App() {
     return [];
   });
   const pwa = usePWAInstall();
+  // Sube cada vez que se toca «Ver pedido»: el panel abre su lista de pedidos.
+  const [verPedidos, setVerPedidos] = useState(0);
+  useEffect(function () { if (pantalla !== "admin" && pantalla !== "repas") setVerPedidos(0); }, [pantalla]);
 
   // Guarda central: ningún camino puede meter al carrito un producto sin precio
   // confirmado (nulo o $0). Los que ya venían en un carrito viejo se conservan
@@ -1350,6 +1354,17 @@ export default function App() {
           </div>
         </div>
       )}
+      {(session.user.rol === "admin" || session.user.rol === "repartidor") && (
+        <AvisoPedidos
+          key={session.user.id}
+          userId={session.user.id}
+          enPanel={pantalla === "admin" || pantalla === "repas"}
+          onVer={function () {
+            setVerPedidos(function (n) { return n + 1; });
+            setPantalla(session.user.rol === "admin" ? "admin" : "repas");
+          }}
+        />
+      )}
       {pwa.mostrar && (
         <PWABanner onInstalar={pwa.instalar} onDescartar={pwa.descartar} />
       )}
@@ -1468,6 +1483,7 @@ export default function App() {
 
       {pantalla === "admin" && (
         <AdminGodMode
+          verPedidos={verPedidos}
           session={session}
           theme={theme}
           onThemeToggle={toggle}
@@ -1511,6 +1527,7 @@ export default function App() {
 
       {pantalla === "repas" && (
         <RepasDashboard
+          verPedidos={verPedidos}
           session={session}
           theme={theme}
           onThemeToggle={toggle}

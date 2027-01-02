@@ -5,27 +5,34 @@ import "../mundos.css";
 import { Icono } from "./Icono";
 import { IconoCategoria } from "./IconoCategoria";
 import { Arte, Changuito, type PiezaArte } from "./Changuito";
+import { Comparsa, Montaje, useActo, type Acto } from "./Actos";
 
 // Piezas comunes de las secciones de Changuito (Shopping, Bazar, Directorio,
 // Autos y Bienes Raíces). Cada sección pone su color y su ambiente (mundos.css).
 export type NombreMundo = "carton" | "toldo" | "guia" | "camino" | "casas";
 
 const PIEZA: Record<NombreMundo, PiezaArte> = { carton: "cajas", toldo: "puesto", guia: "guia", camino: "auto", casas: "casas" };
+// Las que entran con su propia animación (Actos.tsx); las demás, con la de siempre.
+const ACTO: Partial<Record<NombreMundo, Acto>> = { carton: "shopping", toldo: "bazar", guia: "directorio" };
 
 export function Mundo(props: { mundo: NombreMundo; children: React.ReactNode }) {
   return <div className={"mu mu-" + props.mundo + " ce-pantalla ce-columna"}>{props.children}</div>;
 }
 
 export function Cabecera(props: { mundo: NombreMundo; titulo: string; texto: string; onVolver: () => void; tema: React.ReactNode; accion?: React.ReactNode; pieza?: PiezaArte }) {
+  const acto = props.pieza ? undefined : ACTO[props.mundo];
+  const [estado, setEstado] = useActo();
+  const enActo = acto && estado !== "quieto";
   return (
-    <header className="mu-cab">
+    <header className={"mu-cab" + (enActo ? " ac ac-" + acto + " ac-" + estado : "")}>
       <div className="mu-barra">
         <button type="button" className="mu-volver ce-press" aria-label="Volver" onClick={props.onVolver}><ArrowLeft size={22} /></button>
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>{props.accion}{props.tema}</div>
       </div>
       <h1>{props.titulo}</h1>
       <p>{props.texto}</p>
-      <Arte pieza={props.pieza ?? PIEZA[props.mundo]} className="mu-dibujo" />
+      {enActo ? <Montaje acto={acto} className="mu-dibujo" /> : <Arte pieza={props.pieza ?? PIEZA[props.mundo]} className="mu-dibujo" />}
+      {enActo && <Comparsa acto={acto} onEstado={setEstado} />}
       <i className="mu-borde" aria-hidden="true" />
     </header>
   );
@@ -71,12 +78,12 @@ export function Aviso(props: { children: React.ReactNode }) {
 }
 
 export type Destino = "tiendita" | "restaurantes" | "mandaditos" | "shopping" | "bazar" | "servicios";
-const DESTINOS: { id: Destino; label: string; icono: string }[] = [
-  { id: "restaurantes", label: "Restaurantes", icono: "🍽️" },
-  { id: "mandaditos", label: "Mandaditos", icono: "🛵" },
-  { id: "tiendita", label: "Súper", icono: "🛒" },
-  { id: "shopping", label: "Shopping", icono: "🛍️" },
-  { id: "bazar", label: "Bazar", icono: "🏘" },
+export const DESTINOS: { id: Destino; label: string; nombre: string; icono: string }[] = [
+  { id: "restaurantes", label: "Restaurantes", nombre: "Restaurantes", icono: "🍽️" },
+  { id: "mandaditos", label: "Mandaditos", nombre: "Mandaditos", icono: "🛵" },
+  { id: "tiendita", label: "Súper", nombre: "Changui Súper", icono: "🛒" },
+  { id: "shopping", label: "Shopping", nombre: "ChanguiShopping", icono: "🛍️" },
+  { id: "bazar", label: "Bazar", nombre: "Bazar Vecinal", icono: "🏘" },
 ]; // El Directorio se abre desde el menú de la esquina.
 export function BarraInferior(props: { activo: Destino; onIr: (d: Destino) => void }) {
   return (

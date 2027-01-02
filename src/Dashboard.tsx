@@ -29,20 +29,17 @@ import {
   Menu,
   LogOut,
   Store,
-  Bike,
-  ShoppingCart,
   Briefcase,
   Sparkles,
   Shield,
-  Building2,
-  Car,
-  ShoppingBasket,
   Smartphone,
   Wallet,
 } from "lucide-react";
 import { supabase, ThemeToggle } from "./App";
 import type { AppSession, Theme } from "./App";
-import { iniciarPagoMercadoPago } from "./mercadoPagoCheckout";
+import { iniciarPagoMercadoPago, usePagoEnLinea } from "./mercadoPagoCheckout";
+import { CamposEntrega, guardarDireccion, registrarPedido, useEntrega, type DireccionGuardada } from "./cajaPedido";
+import { textoDireccion } from "./pedidoCompleto.js";
 import {
   listDeviceAuthSessions,
   revokeDeviceAuthSession,
@@ -66,11 +63,11 @@ import { enlaceWhatsApp } from "./enlaceWhatsApp";
 import { estadoHorario, negocioAbierto, type TurnoSemanal } from "./horarioNegocio";
 import { cargarFuenteMarca, getMerchantBrand, tamanoNombre } from "./merchantBrand";
 import LogoMarca from "./components/LogoMarca";
-import { Aviso, BarraInferior } from "./components/Mundo";
+import { Aviso, BarraInferior, DESTINOS, type Destino } from "./components/Mundo";
 import SalsaPicker from "./components/SalsaPicker";
 import PedidoConfirmado from "./components/PedidoConfirmado";
 import { Arte, Changuito, Portada, useAparicion, type PiezaArte } from "./components/Changuito";
-import { esProductoOculto, salsasPorUnidad, salsasFaltantes, resumenSalsas, lineaSalsasWhatsApp, recortarSalsas, SALSAS_WINGS_ARMY } from "./productOptions";
+import { esProductoOculto, salsasPorUnidad, salsasFaltantes, resumenSalsas, recortarSalsas, SALSAS_WINGS_ARMY } from "./productOptions";
 import { tienePrecioConfirmado, esItemBloqueado, itemsBloqueados, PRECIO_POR_CONFIRMAR } from "./priceGuard";
 import SuperCatalog from "./components/SuperCatalog";
 import { scrollToSectionHeading } from "./sectionScroll";
@@ -105,21 +102,7 @@ export interface CartItem {
   salsas?: string[];
 }
 
-interface Direccion {
-  id: string;
-  alias: string;
-  calle: string;
-  numero_casa: string;
-  referencias: string | null;
-  preferencias_entrega: string | null;
-  es_principal: boolean;
-}
-
-interface Fraccionamiento {
-  id: string;
-  nombre: string;
-  costo_envio: number;
-}
+type Direccion = DireccionGuardada;
 
 interface DashboardProps {
   session: AppSession;
@@ -164,7 +147,6 @@ type CheckoutDraft = {
   preferencias: string;
   formaPago: string;
   fraccionamientoId: string | null;
-  fracSearch: string;
 };
 
 const CHECKOUT_DRAFT_ID = "customer-checkout";
@@ -797,6 +779,7 @@ function ModalMandadito(props: {
         )}
         <textarea
           aria-label="Tu pedido por escrito"
+          maxLength={1500}
           autoFocus
           value={props.texto}
           onChange={function (e) {
@@ -853,7 +836,7 @@ function ModalCheckout(props: {
   clienteEmail: string;
   clienteNombre?: string;
   onClose: () => void;
-  onPedidoOk: () => void;
+  onPedidoOk: (whatsappUrl: string) => void;
   onRemoveItem: (id: string) => void;
   onUpdateCantidad: (id: string, delta: number) => void;
   onAgregarSalsa?: (id: string, salsa: string) => void;
@@ -872,16 +855,16 @@ function ModalCheckout(props: {
   const [numero, setNumero] = useState(draft?.numero ?? "");
   const [referencias, setReferencias] = useState(draft?.referencias ?? "");
   const [preferencias, setPreferencias] = useState(draft?.preferencias ?? "");
-  const [formaPago, setFormaPago] = useState(draft?.formaPago ?? "efectivo");
+  const [formaElegida, setFormaPago] = useState(draft?.formaPago ?? "efectivo");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState("");
-  const [fraccionamientos, setFraccionamientos] = useState<Fraccionamiento[]>(
-    [],
-  );
-  const [fraccionamientoSel, setFraccionamientoSel] =
-    useState<Fraccionamiento | null>(null);
-  const [fracSearch, setFracSearch] = useState(draft?.fracSearch ?? "");
-  const [costoEnvio, setCostoEnvio] = useState(50);
+  const entrega = useEntrega(true, formaNueva ? null : dirSeleccionada, draft?.formaNueva ? draft.fraccionamientoId : null);
+  const fraccionamientoSel = entrega.zona;
+  const costoEnvio = entrega.tarifa;
+  const pagoEnLinea = usePagoEnLinea();
+  const formasPago = FORMAS_PAGO.filter(function (f) { return f.id !== "en_linea" || pagoEnLinea; });
+  // Un borrador viejo pudo quedar en «pago en línea»: si hoy no se puede, vuelve a efectivo.
+  const formaPago = formasPago.some(function (f) { return f.id === formaElegida; }) ? formaElegida : "efectivo";
   const [aplicarEnvioGratis, setAplicarEnvioGratis] = useState(false);
   const [envioGratis, setEnvioGratis] = useState<{
     status: "loading" | "available" | "unavailable" | "error";
@@ -993,23 +976,6 @@ function ModalCheckout(props: {
       });
   }, []);
 
-  // Cargar fraccionamientos
-  useEffect(function () {
-    supabase
-      .from("fraccionamientos")
-      .select("id,nombre,costo_envio")
-      .order("nombre", { ascending: true })
-      .then(function (r) {
-        if (r.data) {
-          setFraccionamientos(r.data as Fraccionamiento[]);
-          const restored = (r.data as Fraccionamiento[]).find(function (item) {
-            return item.id === draft?.fraccionamientoId;
-          });
-          if (restored) setFraccionamientoSel(restored);
-        }
-      });
-  }, []);
-
   useEffect(
     function () {
       writeFormDraft<CheckoutDraft>(props.clienteId, CHECKOUT_DRAFT_ID, {
@@ -1025,7 +991,6 @@ function ModalCheckout(props: {
         formaPago,
         fraccionamientoId:
           fraccionamientoSel?.id ?? draft?.fraccionamientoId ?? null,
-        fracSearch,
       });
     },
     [
@@ -1041,33 +1006,14 @@ function ModalCheckout(props: {
       preferencias,
       formaPago,
       fraccionamientoSel,
-      fracSearch,
     ],
   );
 
-  async function guardarDireccionNueva(): Promise<Direccion | null> {
-    if (!calle || !numero) {
-      setError("Ingresa calle y número.");
-      return null;
-    }
-    const { data, error: err } = await supabase
-      .from("direcciones_cliente")
-      .insert({
-        cliente_id: props.clienteId,
-        alias,
-        calle,
-        numero_casa: numero,
-        referencias,
-        referencias_entrega: preferencias,
-        es_principal: direcciones.length === 0,
-      })
-      .select()
-      .single();
-    if (err) {
-      setError(err.message);
-      return null;
-    }
-    return data as Direccion;
+  /** Lo que falta en el paso de dirección; vacío si ya se puede seguir. */
+  function faltaEntrega(): string {
+    if (formaNueva && (!calle.trim() || !numero.trim())) return "Ingresa calle y número.";
+    if (!formaNueva && !dirSeleccionada) return "Elige una dirección de entrega.";
+    return entrega.falta();
   }
 
   async function confirmarPedido() {
@@ -1094,140 +1040,52 @@ function ModalCheckout(props: {
       setError("El envío gratis aún no se puede combinar con Mercado Pago. Desactiva la recompensa o elige otra forma de pago.");
       return;
     }
+    const pendiente = faltaEntrega();
+    if (pendiente) {
+      setPaso("direccion");
+      setError(pendiente);
+      return;
+    }
     setEnviando(true);
     setError("");
     try {
       let dir = dirSeleccionada;
       if (formaNueva) {
-        dir = await guardarDireccionNueva();
-        if (!dir) {
-          setEnviando(false);
-          return;
-        }
+        dir = await guardarDireccion(props.clienteId, entrega, {
+          alias, calle, numero, referencias, instrucciones: preferencias, principal: direcciones.length === 0,
+        });
+        // Ya quedó guardada: si algo falla después, al reintentar no se duplica.
+        const guardada = dir;
+        setDirecciones(function (prev) { return [...prev, guardada]; });
+        setDirSel(guardada);
+        setFormaNueva(false);
       }
+      if (!dir) throw new Error("Elige una dirección de entrega.");
+      void entrega.recordar(dir);
 
       if (formaPago === "en_linea") {
         const checkout = await iniciarPagoMercadoPago(
           props.carrito.map(function (item) {
             return { id: item.id, quantity: item.cantidad };
           }),
-          dir
-            ? dir.calle + " " + dir.numero_casa + (dir.referencias ? ", " + dir.referencias : "")
-            : "",
+          textoDireccion(dir, fraccionamientoSel?.nombre),
           fraccionamientoSel?.id ?? null,
         );
         window.location.assign(checkout.init_point);
         return;
       }
 
-      // Agrupar por negocio (para mensaje WhatsApp)
-      const porNegocio: Record<string, CartItem[]> = {};
-      props.carrito.forEach(function(item) {
-        if (!porNegocio[item.negocio_id]) porNegocio[item.negocio_id] = [];
-        porNegocio[item.negocio_id].push(item);
+      const whatsappUrl = await registrarPedido({
+        carrito: props.carrito,
+        clienteId: props.clienteId,
+        clienteEmail: props.clienteEmail,
+        clienteNombre: entrega.nombre || props.clienteNombre || "",
+        direccion: dir,
+        entrega,
+        formaPago,
+        nombrePago: FORMAS_PAGO.find(function (f) { return f.id === formaPago; })?.label ?? formaPago,
+        envioGratis: usarEnvioGratis,
       });
-
-      // Un solo pedido para todo el carrito
-      const negocioNombres = Array.from(new Set(props.carrito.map(function(i) { return i.negocio; }))).join(', ');
-      const primerNegocioId = props.carrito[0]?.negocio_id ?? '';
-      const idsNegocios = Object.keys(porNegocio);
-      if (idsNegocios.length > 1) {
-        // Un pedido por negocio: cada comercio y repartidor ve solo lo suyo.
-        // El envío completo se asigna al primer pedido; la suma iguala al total.
-        const ordenes = idsNegocios.map(function (id, indice) {
-          const items = porNegocio[id];
-          const sub = items.reduce(function (a, i) {
-            return a + i.precio * i.cantidad;
-          }, 0);
-          return {
-            negocio_id: id,
-            negocio_nombre: items[0].negocio,
-            total_pagar: Math.round((sub + (indice === 0 ? totalEnvio : 0)) * 100) / 100,
-          };
-        });
-        const direccionTexto = dir ? dir.calle + " " + dir.numero_casa : "";
-        const { data: multi, error: errorMulti } = await supabase.rpc(
-          "crear_pedidos_multinegocio",
-          {
-            p_pedidos: ordenes,
-            p_cliente_email: props.clienteEmail,
-            p_forma_pago: formaPago,
-            p_direccion: direccionTexto,
-            p_usar_envio_gratis: usarEnvioGratis,
-          },
-        );
-        if (errorMulti) {
-          const funcionAusente =
-            errorMulti.code === "PGRST202" || errorMulti.code === "42883";
-          if (funcionAusente && !usarEnvioGratis) {
-            const { error: errFilas } = await supabase.from("pedidos").insert(
-              ordenes.map(function (o) {
-                return {
-                  cliente_id: props.clienteId,
-                  negocio_id: o.negocio_id,
-                  negocio_nombre: o.negocio_nombre,
-                  total_pagar: o.total_pagar,
-                  estatus: "pendiente",
-                  canal: "webapp",
-                  cliente_email: props.clienteEmail,
-                  forma_pago: formaPago,
-                  direccion: direccionTexto,
-                };
-              }),
-            );
-            if (errFilas) throw new Error("Error al guardar pedido: " + errFilas.message);
-          } else {
-            console.error("[Changuito] Error creando pedidos por negocio:", errorMulti);
-            throw new Error(
-              "No pudimos crear tus pedidos y no se guardó ninguno. Intenta de nuevo.",
-            );
-          }
-        } else if (!multi?.ok) {
-          throw new Error(
-            multi?.error ?? "No se pudieron crear los pedidos. No se guardó ninguno.",
-          );
-        }
-      } else if (usarEnvioGratis) {
-        const { data, error: errorPedido } = await supabase.rpc(
-          "crear_pedido_con_envio_gratis",
-          {
-            p_negocio_id: primerNegocioId,
-            p_negocio_nombre: negocioNombres,
-            p_total_pagar: total,
-            p_cliente_email: props.clienteEmail,
-            p_forma_pago: formaPago,
-            p_direccion: dir ? dir.calle + " " + dir.numero_casa : "",
-          },
-        );
-        if (errorPedido) {
-          console.error("[Changuito] Error aplicando el envío gratis:", errorPedido);
-          throw new Error(
-            "No pudimos aplicar tu envío gratis y no se creó el pedido. Intenta de nuevo o desactiva la recompensa para pagar el envío normal.",
-          );
-        }
-        if (!data?.ok) {
-          throw new Error(
-            data?.error ??
-              "Tu envío gratis ya no está disponible. No se creó el pedido; vuelve a revisar el total.",
-          );
-        }
-      } else {
-        const { error: errPedido } = await supabase.from("pedidos").insert({
-          cliente_id: props.clienteId,
-          negocio_id: primerNegocioId,
-          negocio_nombre: negocioNombres,
-          total_pagar: total,
-          estatus: "pendiente",
-          canal: "webapp",
-          cliente_email: props.clienteEmail,
-          forma_pago: formaPago,
-          direccion: dir ? dir.calle + " " + dir.numero_casa : "",
-        });
-        if (errPedido) {
-          console.error("[Changuito] Error guardando pedido en Supabase:", errPedido);
-          throw new Error("Error al guardar pedido: " + errPedido.message);
-        }
-      }
 
       // Actualizar monedero: +1 pedido
       if (!usarEnvioGratis) {
@@ -1255,68 +1113,10 @@ function ModalCheckout(props: {
         }
       }
 
-      // Mensaje WhatsApp estructurado
-      const linea = "━━━━━━━━━━━━━━━━━━━━━━";
-      let msg = "*🛵 CHANGUITO EXPRESS APP*\n" + linea + "\n";
-      msg +=
-        "👤 *Cliente:* " + (props.clienteNombre || props.clienteEmail) + "\n";
-      msg +=
-        "📍 *Dirección:* " +
-        (dir
-          ? dir.calle +
-            " " +
-            dir.numero_casa +
-            (dir.referencias ? ", " + dir.referencias : "")
-          : "") +
-        "\n";
-      if (dir?.preferencias_entrega)
-        msg += "🔔 *Instrucciones:* " + dir.preferencias_entrega + "\n";
-      msg +=
-        "💳 *Pago:* " +
-        FORMAS_PAGO.find(function (f) {
-          return f.id === formaPago;
-        })?.label +
-        "\n";
-      msg += linea + "\n\n";
-
-      Object.entries(porNegocio).forEach(function ([_, items]) {
-        msg += "🍽️ *" + items[0].negocio.toUpperCase() + "*\n";
-        items.forEach(function (item) {
-          if (esItemBloqueado(item)) return;
-          if (item.tipo === "mandadito") {
-            msg += "   📝 " + item.nombre + "\n";
-          } else {
-            msg +=
-              "   • " +
-              item.nombre +
-              " x" +
-              item.cantidad +
-              " = $" +
-              (item.precio * item.cantidad).toFixed(2) +
-              "\n";
-            msg += lineaSalsasWhatsApp(item);
-          }
-        });
-        msg += linea + "\n";
-      });
-
-      msg += "\n🚚 *Envío:* $" + totalEnvio.toFixed(2);
-      if (cargoEnvio.discount > 0) {
-        msg += "\n🎁 *Envío gratis aplicado:* -$" + cargoEnvio.discount.toFixed(2);
-      }
-      if (fraccionamientoSel) msg += " (" + fraccionamientoSel.nombre + ")";
-      if (negociosCount > 1)
-        msg +=
-          " [+$" + ((negociosCount - 1) * 15).toFixed(0) + " multi-negocio]";
-      msg += "\n";
-      msg += "*💰 TOTAL A PAGAR: $" + total.toFixed(2) + "*\n" + linea;
-
-      window.open(
-        "https://wa.me/" + PHONE_OPERATIVO + "?text=" + encodeURIComponent(msg),
-        "_blank",
-      );
+      // Si el celular bloquea la ventana, la pantalla de pedido registrado trae el botón.
+      window.open(whatsappUrl, "_blank");
       clearFormDraft(props.clienteId, CHECKOUT_DRAFT_ID);
-      props.onPedidoOk();
+      props.onPedidoOk(whatsappUrl);
     } catch (err: any) {
       setError(err.message ?? "Error al procesar el pedido.");
     } finally {
@@ -1329,8 +1129,8 @@ function ModalCheckout(props: {
   const textPrim = "var(--text-primary)";
   const textMuted = "var(--text-muted)";
   const border = "var(--border-subtle)";
-  // Solo decide qué rótulo se muestra: el envío ya se conoce con dirección o fraccionamiento.
-  const totalConocido = !!dirSeleccionada || !!fraccionamientoSel;
+  // Solo decide qué rótulo se muestra: el envío se conoce al elegir el fraccionamiento.
+  const totalConocido = !!fraccionamientoSel || entrega.fueraDeLista;
   function lineaTotal(rotulo: string, monto: number) {
     return (
       <p style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "10px", marginBottom: "10px" }}>
@@ -1905,172 +1705,6 @@ function ModalCheckout(props: {
                     }}
                   />
                 </div>
-                {/* Fraccionamiento selector */}
-                <div style={{ marginBottom: "10px" }}>
-                  <p
-                    style={{
-                      fontSize: "14px",
-                      fontWeight: 600,
-                      color: textMuted,
-                      margin: "0 0 4px 0",
-                    }}
-                  >
-                    <Icono e="🏘" size={13} style={{ marginRight: "6px", verticalAlign: "-2px" }} />Fraccionamiento / Clúster / Plaza
-                  </p>
-                  {fraccionamientoSel ? (
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        padding: "10px 14px",
-                        borderRadius: "12px",
-                        border: "2px solid var(--color-yellow)",
-                        background: "var(--color-yellow-dim)",
-                      }}
-                    >
-                      <span
-                        style={{
-                          fontSize: "14px",
-                          fontWeight: 800,
-                          color: textPrim,
-                        }}
-                      >
-                        {fraccionamientoSel.nombre}
-                      </span>
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "10px",
-                        }}
-                      >
-                        <span
-                          style={{
-                            fontSize: "14px",
-                            fontWeight: 800,
-                            color: "var(--tinta-amarilla)",
-                          }}
-                        >
-                          ${fraccionamientoSel.costo_envio}
-                        </span>
-                        <button
-                          onClick={function () {
-                            setFraccionamientoSel(null);
-                            setCostoEnvio(50);
-                            setFracSearch("");
-                          }}
-                          style={{
-                            background: "none",
-                            border: "none",
-                            cursor: "pointer",
-                            color: "var(--text-muted)",
-                            padding: 0,
-                            lineHeight: 0,
-                          }}
-                        >
-                          <X style={{ width: "14px", height: "14px" }} />
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <>
-                      <input
-                        value={fracSearch}
-                        onChange={function (e) {
-                          setFracSearch(e.target.value);
-                        }}
-                        placeholder="Buscar fraccionamiento..."
-                        style={{
-                          width: "100%",
-                          boxSizing: "border-box",
-                          minHeight: "50px",
-                      padding: "12px 14px",
-                          borderRadius: "12px",
-                          border: `1px solid ${border}`,
-                          background: "var(--bg-card)",
-                          color: textPrim,
-                          fontSize: "16px",
-                          outline: "none",
-                          marginBottom: "4px",
-                        }}
-                      />
-                      {fracSearch.trim() !== "" && (
-                        <div
-                          style={{
-                            maxHeight: "140px",
-                            overflowY: "auto",
-                            borderRadius: "12px",
-                            border: `1px solid ${border}`,
-                            background: "var(--bg-card)",
-                          }}
-                        >
-                          {fraccionamientos
-                            .filter(function (f) {
-                              return f.nombre
-                                .toLowerCase()
-                                .includes(fracSearch.toLowerCase());
-                            })
-                            .map(function (f) {
-                              return (
-                                <div
-                                  key={f.id}
-                                  onClick={function () {
-                                    setFraccionamientoSel(f);
-                                    setCostoEnvio(f.costo_envio);
-                                    setFracSearch("");
-                                  }}
-                                  style={{
-                                    display: "flex",
-                                    justifyContent: "space-between",
-                                    alignItems: "center",
-                                    padding: "13px 14px",
-                                    cursor: "pointer",
-                                    borderBottom: `1px solid ${border}`,
-                                  }}
-                                >
-                                  <span
-                                    style={{
-                                      fontSize: "14px",
-                                      fontWeight: 700,
-                                      color: textPrim,
-                                    }}
-                                  >
-                                    {f.nombre}
-                                  </span>
-                                  <span
-                                    style={{
-                                      fontSize: "14px",
-                                      fontWeight: 800,
-                                      color: "var(--tinta-amarilla)",
-                                    }}
-                                  >
-                                    ${f.costo_envio}
-                                  </span>
-                                </div>
-                              );
-                            })}
-                          {fraccionamientos.filter(function (f) {
-                            return f.nombre
-                              .toLowerCase()
-                              .includes(fracSearch.toLowerCase());
-                          }).length === 0 && (
-                            <p
-                              style={{
-                                fontSize: "14px",
-                                color: "var(--text-muted)",
-                                padding: "10px 14px",
-                                margin: 0,
-                              }}
-                            >
-                              Sin resultados
-                            </p>
-                          )}
-                        </div>
-                      )}
-                    </>
-                  )}
-                </div>
                 {/* Remaining address fields */}
                 {[
                   {
@@ -2155,9 +1789,10 @@ function ModalCheckout(props: {
               </div>
             )}
 
-            {error && <div style={{ marginBottom: "12px" }}><Aviso>{error}</Aviso></div>}
+            {(formaNueva || dirSeleccionada) && <CamposEntrega entrega={entrega} acento="var(--color-yellow)" fondo="var(--color-yellow-dim)" />}
 
             <div className="ce-pie">
+              {error && <div style={{ marginBottom: "12px" }}><Aviso>{error}</Aviso></div>}
               {totalConocido ? lineaTotal("Total con envío", total) : lineaTotal("Subtotal, sin envío", subtotal)}
             <div style={{ display: "flex", gap: "10px" }}>
               <button
@@ -2181,8 +1816,9 @@ function ModalCheckout(props: {
               </button>
               <button
                 onClick={function () {
-                  setError("");
-                  setPaso("pago");
+                  const pendiente = faltaEntrega();
+                  setError(pendiente);
+                  if (!pendiente) setPaso("pago");
                 }}
                 disabled={!formaNueva && !dirSeleccionada}
                 style={{
@@ -2226,7 +1862,7 @@ function ModalCheckout(props: {
                 marginBottom: "20px",
               }}
             >
-              {FORMAS_PAGO.map(function (f) {
+              {formasPago.map(function (f) {
                 const sel = formaPago === f.id;
                 const pagoOnlineBloqueado =
                   f.id === "en_linea" &&
@@ -2268,14 +1904,16 @@ function ModalCheckout(props: {
                 );
               })}
             </div>
-            <p style={{ fontSize: "14px", color: textMuted, margin: "-10px 0 16px", textAlign: "center" }}>
-              Mercado Pago muestra los medios habilitados para tu cuenta, como tarjetas y, si está disponible, SPEI.
-              {props.carrito.some(function (item) { return item.tipo === "mandadito"; })
-                ? " Los mandaditos se pagan al cotizarse por escrito."
-                : envioGratis.status === "available" && aplicarEnvioGratis
-                  ? " Desactiva el envío gratis para pagar en línea."
-                  : ""}
-            </p>
+            {pagoEnLinea && (
+              <p style={{ fontSize: "14px", color: textMuted, margin: "-10px 0 16px", textAlign: "center" }}>
+                Mercado Pago muestra los medios habilitados para tu cuenta, como tarjetas y, si está disponible, SPEI.
+                {props.carrito.some(function (item) { return item.tipo === "mandadito"; })
+                  ? " Los mandaditos se pagan al cotizarse por escrito."
+                  : envioGratis.status === "available" && aplicarEnvioGratis
+                    ? " Desactiva el envío gratis para pagar en línea."
+                    : ""}
+              </p>
+            )}
             <div className="ce-pie">
               {lineaTotal("Total con envío", total)}
             <div style={{ display: "flex", gap: "10px" }}>
@@ -2357,15 +1995,18 @@ function ModalCheckout(props: {
               >
                 <Icono e="📍" size={12} style={{ marginRight: "6px", verticalAlign: "-2px" }} />Entrega
               </p>
-              {dirSeleccionada ? (
+              {!formaNueva && dirSeleccionada ? (
                 <p style={{ fontSize: "15px", color: textPrim, margin: 0 }}>
-                  {dirSeleccionada.calle} {dirSeleccionada.numero_casa}
+                  {textoDireccion(dirSeleccionada, fraccionamientoSel?.nombre)}
                 </p>
               ) : (
                 <p style={{ fontSize: "15px", color: textPrim, margin: 0 }}>
-                  {calle} {numero}
+                  {textoDireccion({ calle, numero_casa: numero, referencias }, fraccionamientoSel?.nombre)}
                 </p>
               )}
+              <p style={{ fontSize: "15px", color: "var(--text-secondary)", margin: "4px 0 0" }}>
+                <Icono e="📱" size={14} style={{ marginRight: "5px", verticalAlign: "-2px" }} />{entrega.telefono}
+              </p>
             </div>
 
             {/* Pago */}
@@ -2706,7 +2347,7 @@ export default function Dashboard(props: DashboardProps) {
   const [search, setSearch] = useState<string>("");
   const [productosBusqueda, setProductosBusqueda] = useState<any[]>([]);
   const [salsaBusqueda, setSalsaBusqueda] = useState<any | null>(null);
-  const [pedidoListo, setPedidoListo] = useState(false);
+  const [pedidoListo, setPedidoListo] = useState("");
   const [selectedMerchant, setSelectedMerchant] = useState<Merchant | null>(
     null,
   );
@@ -3241,6 +2882,14 @@ export default function Dashboard(props: DashboardProps) {
     setTabActiva(tab);
     setSearch("");
     if (cambia) window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // Los cinco botones de la barra de abajo; el menú de la esquina usa los mismos.
+  function irADestino(d: Destino) {
+    if (d === "shopping") props.onIrShopping?.();
+    else if (d === "bazar") props.onIrBazar?.();
+    else if (d === "servicios") props.onIrServicios?.();
+    else cambiarPestana(d);
   }
 
   function irASeccion(tab: MainTab, seccion?: string) {
@@ -4219,10 +3868,32 @@ export default function Dashboard(props: DashboardProps) {
 
             <div style={{ flex: 1, overflowY: "auto", padding: "10px 10px" }}>
 
-              {/* - 1 - ChangoMonedero (SIEMPRE PRIMERO) - */}
+              {/* ─ 1 · Hasta arriba, lo que no está en la barra de abajo (Gallo, 1 ene 2027) ─ */}
+              <div style={{ display: "grid", gap: "8px" }}>
+                {([
+                  { nombre: "Directorio Telefónico", pieza: "guia", ir: props.onIrServicios },
+                  { nombre: "Bienes Raíces", pieza: "casas", ir: props.onIrBienes },
+                  { nombre: "Venta de Autos", pieza: "auto", ir: props.onIrAutos },
+                ] as { nombre: string; pieza: PiezaArte; ir?: () => void }[]).map(function (s) {
+                  return (
+                    <button
+                      key={s.nombre}
+                      type="button"
+                      className="ce-press"
+                      onClick={function () { setMenuAbierto(false); s.ir?.(); }}
+                      style={{ width: "100%", display: "flex", alignItems: "center", gap: "12px", minHeight: "64px", padding: "7px 12px", borderRadius: "16px", background: "var(--bg-base)", border: "1px solid var(--border-subtle)", cursor: "pointer", color: "var(--text-primary)", fontSize: "16px", fontWeight: 800, lineHeight: 1.2, textAlign: "left" }}
+                    >
+                      <Arte pieza={s.pieza} style={{ width: "54px", height: "46px", objectFit: "contain", flexShrink: 0, animation: "none" }} />
+                      <span>{s.nombre}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* ─ 2 · ChanguiMonedero y Sube tu negocio ─ */}
               <button
                 onClick={function () { setMenuAbierto(false); props.onIrMonedero?.(); }}
-                style={{ width: "100%", display: "flex", alignItems: "center", gap: "12px", padding: "14px 12px", borderRadius: "14px", backgroundColor: "#F6C62F", border: "none", cursor: "pointer", color: "#14231B", fontSize: "14px", fontWeight: "900", textAlign: "left", marginBottom: "4px" }}
+                style={{ width: "100%", display: "flex", alignItems: "center", gap: "12px", padding: "14px 12px", borderRadius: "14px", backgroundColor: "#F6C62F", border: "none", cursor: "pointer", color: "#14231B", fontSize: "14px", fontWeight: "900", textAlign: "left", margin: "10px 0 4px" }}
               >
                 <Wallet style={{ width: "20px", height: "20px", color: "#14231B", flexShrink: 0 }} />
                 <div>
@@ -4230,72 +3901,13 @@ export default function Dashboard(props: DashboardProps) {
                   <span style={{ display: "block", fontSize: "14px", color: "#14231B", fontWeight: "700" }}>Saldo · ChanguiMonedas · Beneficios</span>
                 </div>
               </button>
-
-               {/* ─ 2 · Changui Súper / Restaurantes / Mandaditos ─ */}
-              <button
-                onClick={function () { setTabActiva("tiendita"); setSearch(""); setMenuAbierto(false); }}
-                style={{ width:"100%", display:"flex", alignItems:"center", gap:"12px", minHeight:"46px", padding:"11px 12px", borderRadius:"14px", background:"transparent", border:"none", cursor:"pointer", color:"var(--text-primary)", fontSize:"16px", fontWeight:700, textAlign:"left" }}
-              >
-                <ShoppingCart style={{ width:"18px", height:"18px", color:"var(--tinta-amarilla)", flexShrink:0 }} />
-                <span>Changui Súper</span>
-              </button>
-              <button
-                onClick={function () { setTabActiva("restaurantes"); setSearch(""); setMenuAbierto(false); }}
-                style={{ width:"100%", display:"flex", alignItems:"center", gap:"12px", minHeight:"46px", padding:"11px 12px", borderRadius:"14px", background:"transparent", border:"none", cursor:"pointer", color:"var(--text-primary)", fontSize:"16px", fontWeight:700, textAlign:"left" }}
-              >
-                <Store style={{ width:"18px", height:"18px", color:"var(--tinta-amarilla)", flexShrink:0 }} />
-                <span>Restaurantes</span>
-              </button>
-              <button
-                onClick={function () { setTabActiva("mandaditos"); setSearch(""); setMenuAbierto(false); }}
-                style={{ width:"100%", display:"flex", alignItems:"center", gap:"12px", minHeight:"46px", padding:"11px 12px", borderRadius:"14px", background:"transparent", border:"none", cursor:"pointer", color:"var(--text-primary)", fontSize:"16px", fontWeight:700, textAlign:"left" }}
-              >
-                <Bike style={{ width:"18px", height:"18px", color:"var(--tinta-amarilla)", flexShrink:0 }} />
-                <span>Mandaditos</span>
-              </button>
-
-              <div style={{ height:"1px", background:"var(--border-subtle)", margin:"10px 8px" }} />
-
-              {/* ─ 3 · Bazar / Directorio / Shopping ─ */}
-              <button onClick={function(){ setMenuAbierto(false); props.onIrBazar && props.onIrBazar(); }}
-                style={{ width:"100%", display:"flex", alignItems:"center", gap:"12px", minHeight:"46px", padding:"11px 12px", borderRadius:"14px", background:"transparent", border:"none", cursor:"pointer", color:"var(--text-primary)", fontSize:"16px", fontWeight:700, textAlign:"left" }}>
-                <Icono e="🏘" size={20} style={{ color:"var(--tinta-amarilla)" }} />
-                <span>Bazar Vecinal</span>
-              </button>
-              <button onClick={function(){ setMenuAbierto(false); props.onIrServicios && props.onIrServicios(); }}
-                style={{ width:"100%", display:"flex", alignItems:"center", gap:"12px", minHeight:"46px", padding:"11px 12px", borderRadius:"14px", background:"transparent", border:"none", cursor:"pointer", color:"var(--text-primary)", fontSize:"16px", fontWeight:700, textAlign:"left" }}>
-                <Icono e="📇" size={20} style={{ color:"var(--tinta-amarilla)" }} />
-                <span>Directorio Telefónico</span>
-              </button>
-              <button onClick={function(){ setMenuAbierto(false); props.onIrShopping && props.onIrShopping(); }}
-                style={{ width:"100%", display:"flex", alignItems:"center", gap:"12px", minHeight:"46px", padding:"11px 12px", borderRadius:"14px", background:"transparent", border:"none", cursor:"pointer", color:"var(--text-primary)", fontSize:"16px", fontWeight:700, textAlign:"left" }}>
-                <ShoppingBasket style={{ width:"18px", height:"18px", color:"var(--tinta-amarilla)", flexShrink:0 }} />
-                <span>ChanguiShopping</span>
-              </button>
-
-              <div style={{ height:"1px", background:"var(--border-subtle)", margin:"10px 8px" }} />
-
-              {/* ─ 4 · Bienes Raíces / Venta de Autos ─ */}
-              <button onClick={function(){ setMenuAbierto(false); props.onIrBienes && props.onIrBienes(); }}
-                style={{ width:"100%", display:"flex", alignItems:"center", gap:"12px", minHeight:"46px", padding:"11px 12px", borderRadius:"14px", background:"transparent", border:"none", cursor:"pointer", color:"var(--text-primary)", fontSize:"16px", fontWeight:700, textAlign:"left" }}>
-                <Building2 style={{ width:"18px", height:"18px", color:"var(--tinta-amarilla)", flexShrink:0 }} />
-                <span>Bienes Raíces</span>
-              </button>
-              <button onClick={function(){ setMenuAbierto(false); props.onIrAutos && props.onIrAutos(); }}
-                style={{ width:"100%", display:"flex", alignItems:"center", gap:"12px", minHeight:"46px", padding:"11px 12px", borderRadius:"14px", background:"transparent", border:"none", cursor:"pointer", color:"var(--text-primary)", fontSize:"16px", fontWeight:700, textAlign:"left" }}>
-                <Car style={{ width:"18px", height:"18px", color:"var(--tinta-amarilla)", flexShrink:0 }} />
-                <span>Venta de Autos</span>
-              </button>
-
-              <div style={{ height:"1px", background:"var(--border-subtle)", margin:"10px 8px" }} />
-
               <button onClick={function(){ setMenuAbierto(false); props.onIrRegistro && props.onIrRegistro(); }}
                 style={{ width:"100%", display:"flex", alignItems:"center", gap:"12px", minHeight:"46px", padding:"11px 12px", borderRadius:"14px", background:"transparent", border:"none", cursor:"pointer", color:"var(--text-primary)", fontSize:"16px", fontWeight:700, textAlign:"left" }}>
                 <Briefcase style={{ width:"18px", height:"18px", color:"var(--tinta-amarilla)", flexShrink:0 }} />
                 <span>Sube tu negocio</span>
               </button>
 
-              {/* ─ 5 · Paneles condicionales (rol) ─ */}
+              {/* ─ 3 · Paneles condicionales (rol) ─ */}
               {puedeNegocio && (
                 <button onClick={function(){ setMenuAbierto(false); props.onIrNegocio && props.onIrNegocio(); }}
                   style={{ width:"100%", display:"flex", alignItems:"center", gap:"12px", minHeight:"46px", padding:"11px 12px", borderRadius:"14px", background:"transparent", border:"none", cursor:"pointer", color:"var(--text-primary)", fontSize:"16px", fontWeight:700, textAlign:"left" }}>
@@ -4321,6 +3933,7 @@ export default function Dashboard(props: DashboardProps) {
               )}
 
               <div style={{ height:"1px", background:"var(--border-subtle)", margin:"10px 8px" }} />
+              {/* ─ 4 · Dispositivos conectados ─ */}
               <button
                 type="button"
                 onClick={alternarDispositivos}
@@ -4464,6 +4077,29 @@ export default function Dashboard(props: DashboardProps) {
                   )}
                 </section>
               )}
+
+              {/* ─ 5 · Al final, acceso chico a los cinco de la barra de abajo ─ */}
+              <nav aria-label="Secciones de la barra de abajo" style={{ padding: "14px 2px 4px" }}>
+                <p style={{ margin: "0 0 8px", color: "var(--text-secondary)", fontSize: "14px", fontWeight: 700 }}>También en la barra de abajo</p>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+                  {DESTINOS.map(function (d) {
+                    const aqui = tabActiva === d.id;
+                    return (
+                      <button
+                        key={d.id}
+                        type="button"
+                        className="ce-press"
+                        aria-label={d.nombre}
+                        aria-current={aqui ? "page" : undefined}
+                        onClick={function () { setMenuAbierto(false); irADestino(d.id); }}
+                        style={{ minHeight: "44px", padding: "0 10px", borderRadius: "99px", background: aqui ? "var(--color-green-dim)" : "transparent", border: "1px solid var(--border-subtle)", cursor: "pointer", color: aqui ? "var(--tinta-verde)" : "var(--text-primary)", fontSize: "14px", fontWeight: 700 }}
+                      >
+                        {d.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </nav>
             </div>
 
             <div
@@ -4627,10 +4263,10 @@ export default function Dashboard(props: DashboardProps) {
           onClose={function () {
             setModalCheckout(false);
           }}
-          onPedidoOk={function () {
+          onPedidoOk={function (whatsappUrl) {
             props.onUpdateCarritoGlobal([]);
             setModalCheckout(false);
-            setPedidoListo(true);
+            setPedidoListo(whatsappUrl);
           }}
           onRemoveItem={function (id) {
             props.onUpdateCarritoGlobal(
@@ -4662,16 +4298,11 @@ export default function Dashboard(props: DashboardProps) {
         />
       )}
 
-      {pedidoListo && <PedidoConfirmado onCerrar={function () { setPedidoListo(false); }} />}
+      {pedidoListo && <PedidoConfirmado whatsappUrl={pedidoListo} onCerrar={function () { setPedidoListo(""); }} />}
 
       <BarraInferior
         activo={tabActiva}
-        onIr={function (d) {
-          if (d === "shopping") { props.onIrShopping && props.onIrShopping(); }
-          else if (d === "bazar") { props.onIrBazar && props.onIrBazar(); }
-          else if (d === "servicios") { props.onIrServicios && props.onIrServicios(); }
-          else cambiarPestana(d);
-        }}
+        onIr={irADestino}
       />
 
       <style>{`::-webkit-scrollbar{display:none;}*{-webkit-tap-highlight-color:transparent;box-sizing:border-box;}button{font-family:inherit;}`}</style>

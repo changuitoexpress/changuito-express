@@ -1,8 +1,53 @@
 # Estado de Changuito Express
 
-Última actualización: 1 ene 2027, por Claude Duet (publica el PR #17).
+Última actualización: 1 ene 2027, por Claude Duet (junta los PR #14, #18, #19, #21 y las cinco animaciones).
+
+## Publicaciones en Vercel
+- La app real es solo `changuito-express-369` (www.changuitoexpress.com). `changuito-express`, `-92o6` y `-q372` son copias viejas del mismo repositorio.
+- El plan gratis acepta 100 publicaciones al día en toda la cuenta, y se llenó el 1 ene 2027. Ese día, con el sí de Gallo, se apagaron en las tres copias las versiones de prueba (`previewDeploymentsDisabled`). Siguen publicándose cuando algo entra a `main`; para quitar eso hay que desconectar el repositorio en los ajustes de cada copia.
+- Cada `git push` a una rama gasta una publicación: junten sus cambios antes de subirlos.
 
 ## Publicado en `main` (producción en Vercel)
+
+### Animación propia de cada sección (rama `animaciones-secciones`, publicada el 1 ene 2027 en la noche)
+Gallo la pidió el 1 ene en la noche y autorizó publicarla sin volver a preguntarle, si pasa las pruebas y el auditor. El auditor le puso 8.6 y, ya corregida, 9.1 de 10.
+- **Súper:** sube la cortina del local y la despensa pasa por la banda de la caja hasta Changuito, que termina en un caballito.
+- **Mandaditos:** Changuito llega en la moto y reparte tres encargos; en cada entrega se prenden las luces y sale una palomita.
+- **Shopping:** un avión da dos vueltas y deja caer las cajas, que se apilan solas; al final cae el regalo.
+- **Bazar:** se arma el puesto (mesa, postes, toldo y mercancía) y una moneda llega rodando a comprar.
+- **Directorio:** salen las pestañas, suena el teléfono y contestan cuatro oficios.
+- Duran de 4.5 a 7.5 segundos, pasan una vez al entrar y terminan en la portada de siempre. Solo usan `transform` y `opacity`, y dibujos que la app ya tenía: las piezas son la misma imagen recortada.
+- Empiezan cuando ya bajaron los dibujos; si tardan más de 1.5 s, falla uno o el celular pide menos movimiento, sale la portada de siempre. En Súper no se repite al borrar una búsqueda.
+- Código: `src/components/Actos.tsx` y `src/actos.css`; `Portada` (`Changuito.tsx`) y `Cabecera` (`Mundo.tsx`) solo eligen cuál toca. Restaurantes usa el mismo arranque y se ve igual que antes. Autos y Bienes Raíces siguen con la entrada de siempre.
+- Si se cambia un dibujo de `public/arte` (`super`, `casas`, `cajas`, `puesto`, `guia`), hay que volver a medir sus recortes en `Actos.tsx`.
+- **Para deshacer:** revertir solo su fusión con `git revert -m 1`.
+
+### PR #21: ChanguiBot reparte un pedido entre varios negocios (PR #21, publicado el 1 ene 2027 en la noche, pedido por Gallo)
+Lo pidió Gallo: al decir «una Coca de 3 litros, de la Oriental un kilo de carne árabe, de Panareo una pizza», el bot mandaba todo a la Oriental.
+- **Reparto:** el asistente recibe los menús y también las tiendas de Mandaditos (renglones `MANDADITO`), y contesta `items` y `mandaditos`. La app arma un solo pedido en pantalla y, al confirmar, pone cada cosa en el carrito con su negocio. El bot nunca envía el pedido.
+- **Un solo encargo** sigue abriendo la hoja de esa tienda. Lo de súper sin negocio sale de ChanguiSuper. Lo de un negocio cerrado no entra y se avisa.
+- **Redes de seguridad:** si un negocio nombrado no quedó, lo dice; una respuesta vacía no borra lo armado; si la IA falla, regresa el texto o abre el encargo cuando es claramente de una sola tienda.
+- **Trato:** reglas en `server/guiaChanguiBot.js`. Dice que es un asistente, no una persona. La plática se guarda tres horas en el celular y se borra al cerrar sesión.
+- Lógica en `src/changuiBot.js` y `src/detectarMandadito.js`, con pruebas. No cambia base de datos, precios, cobros ni claves.
+- **Choca con el PR #5** en `server/geminiChat.js`: los dos tocan las instrucciones. Al unir, queda la función `consultarChanguiBot` del PR #5 con las instrucciones y el esquema de aquí.
+- **Falta:** probar con el asistente real (la clave solo existe en producción) y en un celular.
+- **Para deshacer:** revertir solo su fusión («Une changuibot-varios-negocios») con `git revert -m 1`.
+
+### PR #14: pedido completo, avisos y pago en línea escondido (publicado el 1 ene 2027 en la noche, con el sí de Gallo)
+Salió de la auditoría de la app.
+- **Pedido completo:** las dos cajas (la general y la de cada negocio) piden fraccionamiento y celular a 10 dígitos, y guardan productos en `items_detalle` `[{nombre, cantidad, importe}]`, subtotal, envío, fraccionamiento y teléfono. El fraccionamiento queda en la dirección guardada, así el envío correcto sale también la siguiente vez. La caja de cada negocio ya separa un pedido por negocio.
+- **`pedidos.detalle`** sigue el formato del bot («2 × Nombre ($50)»). Lo arma la base. El último renglón dice «Cliente por la app: Nombre», sin teléfono. Un mandadito sale como «1 × … · por cotizar ($0)».
+- **Teléfono, referencias e instrucciones aparte:** van en la tabla `pedido_contacto`. Lo leen el administrador, el cliente y el repartidor que lleva el pedido, mientras lo lleva.
+- **Avisos:** administrador y repartidores ven una franja con sonido y vibración al entrar un pedido, en cualquier pantalla de la app (`src/components/AvisoPedidos.tsx`). Revisa en vivo y cada 30 s. **Solo funciona con la app abierta**; avisar con la app cerrada necesita otra pieza (notificaciones push con claves).
+- **Paneles:** repartidor y God Mode se actualizan solos, y muestran productos y botón para llamar al cliente.
+- **Pago en línea:** la app pregunta a `/api/mercadopago/status?disponible=1` y solo muestra Mercado Pago cuando todas las claves están puestas. En producción pide además `MERCADOPAGO_MODE=production`.
+- **Supabase, aplicado el 1 ene 2027 antes que la app:** `supabase_pedido_completo.sql` (columnas `detalle` y `fraccionamiento`, tablas `pedido_contacto` y `pedido_intentos`, función `crear_pedidos_app`). Probado en Postgres 16 local con `tests/pedidoCompleto.database.sql`. Se puede correr antes o después del SQL del PR #5.
+- **Pedidos anteriores:** los 38 que ya estaban no cambiaron y siguen sin lista de productos; solo la traen los nuevos.
+- **Para deshacer:** revertir la fusión del PR #14. Las columnas y tablas nuevas pueden quedarse; no estorban.
+- La rama `pedido-completo-demo` es solo para probar con datos inventados: **no fusionar**.
+- **Falta:** oír el aviso en un celular real y un pedido de prueba verdadero.
+- **Sin duplicados:** con el SQL aplicado, si se corta la señal y el cliente vuelve a confirmar lo mismo en los siguientes 15 minutos, la base contesta con el pedido que ya entró.
+- **Pendiente para cuando haya claves de Mercado Pago:** que el pago en línea guarde también teléfono e instrucciones.
 
 ### PR #11: casilla del volante de publicidad (Claude Duet, publicada con el sí de Gallo del 30 dic 2026 en la noche)
 Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
@@ -18,6 +63,12 @@ Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
 ### Regla nueva: auditor antes de entregar (Claude Duet, con el sí de Gallo del 31 dic 2026)
 - Los trabajos grandes los revisa y califica un subagente aparte antes de entregarlos, con máximo tres revisiones (Gallo lo subió de dos a tres el mismo día). La regla está en `CLAUDE.md`, aquí y en `changuito-qr-web`. No cambia la app ni los permisos.
 
+### PR #19: menú de la esquina, orden nuevo (Claude Duet, pedido por Gallo en la llamada del 1 ene 2027)
+- **Hasta arriba:** Directorio Telefónico, Bienes Raíces y Venta de Autos, con su dibujo. Siguen ChanguiMonedero, Sube tu negocio, los paneles según la cuenta y Dispositivos conectados.
+- **Al final:** un acceso chico a los cinco de la barra de abajo. Usa la misma lista (`DESTINOS` en `Mundo.tsx`) y la misma navegación que la barra.
+- Cerrar sesión sigue abajo, igual. No cambia pedidos, precios ni base de datos. Para deshacer, se revierte la fusión.
+- **Falta:** verlo en un celular real.
+
 ### PR #10: Restaurantes, barra nueva y registro de negocios (publicado el 1 ene 2027, con el sí de Gallo: «Publica todo»)
 - **Barra de abajo:** Restaurantes, Mandaditos, **Súper grande al centro**, Shopping y Bazar. Salió primero con Restaurantes al centro y Gallo lo corrigió el mismo día: el botón de en medio es el Súper. El Directorio sigue en el menú de la esquina. La app sigue abriendo en Súper.
 - **Restaurantes:** portada propia, «Abiertos ahora», categorías en círculo con iconos 3D (`src/components/IconoCategoria.tsx`) y anuncios hasta abajo, que se deslizan solos y llevan cada uno a su lugar. La portada tiene animación propia (PR #17).
@@ -31,6 +82,11 @@ Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
 - Pruebas: las 110 pasan. Las de navegador necesitan el servidor de pruebas encendido en el puerto 5173.
 - **Para deshacer:** revertir la fusión del PR #10 (antes estaba `a9099ef`). La tabla nueva puede quedarse; no estorba.
 - **Falta:** que Gallo lo pruebe en su celular. Por decidir: en God Mode, el interruptor abierto/cerrado no cambia lo que ve el cliente cuando el negocio tiene horario; manda el horario.
+
+### PR #18: pantalla de carga, volcanes más lejos y cielo discreto (publicado el 1 ene 2027 en la noche, con el sí de Gallo: «públicalo»)
+- El Popo y el Izta se ven más chicos y con bruma, como desde Puebla. De noche, Orión y las Pléyades ya no resaltan, y se agregó Tauro; las tres en su posición real (solo las Pléyades van ampliadas).
+- El cielo de noche es la misma imagen en la entrada, el pedido confirmado y el fondo de computadora, así que también cambió ahí. Los volcanes solo cambiaron en la carga.
+- Solo presentación: `index.html`, `public/arte/estrellas.svg` y la dirección de esa imagen en `src/presentacion.css` y `public/sw.js`. Detalle en `docs/rediseno-visual.md`. Para deshacer, se revierte la fusión.
 
 ### PR #17: animación propia de Restaurantes (publicado el 1 ene 2027 en la noche, con el sí de Gallo después de verla)
 - El local brota del piso y cuatro antojos salen del techo y le caen a Changuito, que ya los espera estacionado. Dura unos siete segundos y termina en la portada quieta. Empieza cuando ya bajaron los dibujos; si tardan más de 1.5 s o uno da error, sale la portada quieta.
@@ -78,7 +134,7 @@ Montado sobre el CRM de WhatsApp que ya existía (`server/whatsapp`, `api/whatsa
 
 ## Qué sigue, en orden (1 ene 2027)
 1. Gallo prueba en su celular: la barra nueva, un pedido de prueba, un registro de negocio y el ChanguiBot, escrito y dictado.
-2. PR #14 (pedido completo, avisos de pedido nuevo y pago en línea escondido): en borrador, espera la prueba y el sí de Gallo. Incluye su propio SQL.
+2. PR #14 (pedido completo y avisos): publicado. Gallo prueba en su celular un pedido y el sonido del aviso.
 3. PR #5, bot de WhatsApp: espera que Gallo escoja proveedor. Publicar y aplicar su SQL necesitan otro sí.
 4. Widget de Android de Jarvis: lo lleva Claude Code y espera la aprobación de Gallo.
 
