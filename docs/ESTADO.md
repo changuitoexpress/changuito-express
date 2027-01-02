@@ -65,14 +65,6 @@ Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
 
 ## En borrador, sin publicar
 
-### Interruptor de comisión por negocio (rama `comision-por-negocio`, Claude Duet, 1 ene 2027)
-Lo pidió Gallo: a unos negocios les va a cobrar comisión y a otros no. Él dirá cuáles; **nadie más los escoge**. Espera su sí para publicarse y para su SQL.
-- **God Mode:** cada tarjeta de las pestañas Restaurantes y Mandaditos lleva «Cobra comisión: Sí, 15% / No» (`src/admin/InterruptorComision.tsx`). Todos empiezan encendidos, como hoy.
-- **Panel del negocio:** sin comisión no aparecen «Comisión Changuito» ni «Te queda»; con comisión se ve igual que siempre. Toca `DashboardNegocio.tsx`: el programador de la app pidió aviso antes de cambiarlo.
-- **Supabase, sin aplicar:** `supabase_comision_por_negocio.sql`. Tabla nueva `negocio_comision` (empieza vacía; cada negocio ve solo su renglón) y el trigger de comisión guarda 0 para Changuito en los pedidos nuevos de un negocio apagado. No cambia pedidos ya guardados ni `merchants.commission`.
-- **Orden al publicar:** primero el SQL y luego la fusión. Sin el SQL la app sigue como hoy, pero los interruptores no guardan.
-- El Resumen de God Mode decía «Comisión estimada (15%)» fijo y con el envío; ahora usa la comisión de cada negocio sin el envío, igual que Gestión. El número baja.
-
 ### PR #5: bot de WhatsApp que toma pedidos (rama `whatsapp-bot-pedidos`)
 Montado sobre el CRM de WhatsApp que ya existía (`server/whatsapp`, `api/whatsapp`, `WhatsAppCrm.tsx`, `docs/whatsapp-crm.md`; Cloud API directa de Meta).
 - `bot.js`: etapas armando, direccion, pago, confirmar, en_curso, humano. Usa catálogo y precios reales. Solo crea el pedido cuando el cliente confirma. Se calla si alguien del equipo atiende o el cliente pide una persona.
@@ -83,6 +75,14 @@ Montado sobre el CRM de WhatsApp que ya existía (`server/whatsapp`, `api/whatsa
 - Apagado salvo `WHATSAPP_BOT_ENABLED=true`. El número real está bloqueado en código; solo funciona con el número de prueba de Meta.
 - Pruebas: 13 del bot pasan; SQL probado en Postgres 16 local; tipos y build pasan.
 - Ya está actualizado sobre el `main` actual (`5dfd07d`, con #4, #9 y #8) y GitHub lo marca sin conflictos. También guarda los productos del pedido en `items_detalle`, igual que el checkout de la app. Revisado el 31 dic 2026.
+
+### Interruptor de comisión por negocio (rama `comision-por-negocio`, Claude Duet, 1 ene 2027)
+Lo pidió Gallo: a unos negocios les va a cobrar comisión y a otros no. Él dirá cuáles; **nadie más los escoge**. Espera su sí para publicarse y para su SQL.
+- **God Mode:** cada tarjeta de las pestañas Restaurantes y Mandaditos lleva «Cobra comisión: Sí, 15% / No» (`src/admin/InterruptorComision.tsx`). Todos empiezan encendidos, como hoy.
+- **Panel del negocio:** sin comisión no aparecen «Comisión Changuito» ni «Te queda»; con comisión se ve igual que siempre. Toca `DashboardNegocio.tsx`: el programador de la app pidió aviso antes de cambiarlo.
+- **Supabase, sin aplicar:** `supabase_comision_por_negocio.sql`. Tabla nueva `negocio_comision` (empieza vacía; cada negocio ve solo su renglón) y el trigger de comisión guarda 0 para Changuito en los pedidos nuevos de un negocio apagado. No cambia pedidos ya guardados ni `merchants.commission`.
+- **Orden al publicar:** primero el SQL y luego la fusión. Sin el SQL la app sigue como hoy, pero los interruptores no guardan.
+- El Resumen de God Mode decía «Comisión estimada (15%)» fijo y con el envío; ahora usa la comisión de cada negocio sin el envío, igual que Gestión. El número baja.
 
 ## Qué sigue, en orden (1 ene 2027)
 1. Gallo prueba en su celular: la barra nueva, un pedido de prueba, un registro de negocio y el ChanguiBot, escrito y dictado.

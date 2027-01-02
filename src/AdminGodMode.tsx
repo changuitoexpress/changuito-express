@@ -156,13 +156,13 @@ export default function AdminGodMode(props: AdminProps) {
   const [merchants, setMerchants]         = useState<any[]>([]);
   const [repartidores, setRepartidores]   = useState<any[]>([]);
   const [selRep, setSelRep]               = useState<Record<string, string>>({});
+  const [sinComision, setSinComision]     = useState<Set<string> | null>(null);
+  const turnoMetricas = useRef(0);
   const [asignando, setAsignando]         = useState<string | null>(null);
   const [solicitudes, setSolicitudes]     = useState<any[]>([]);
   const [resolviendoSol, setResolviendoSol] = useState<string | null>(null);
   const [syncMsg, setSyncMsg]             = useState('');
   const [yarvisAbierto, setYarvisAbierto] = useState(false);
-  const [sinComision, setSinComision]     = useState<Set<string> | null>(null);
-  const turnoMetricas = useRef(0);
   const yarvisUploads = useRef(new Map<string, string>());
 
   // Verificar que sea admin
@@ -181,10 +181,10 @@ export default function AdminGodMode(props: AdminProps) {
 
   const fetchMetricas = useCallback(async function() {
     setLoadingM(true);
-    const turno = ++turnoMetricas.current;
     try {
       const hoy = new Date(); hoy.setHours(0,0,0,0);
       const hoyISO = hoy.toISOString();
+      const turno = ++turnoMetricas.current;
 
       const [rTodos, rHoy, rMerch, rClientes, sin] = await Promise.all([
         supabase.from('pedidos').select('id, total_pagar, subtotal, costo_envio, ganancia_admin, ganancia_negocio, negocio_id, estatus, created_at'),
