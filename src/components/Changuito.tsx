@@ -1,6 +1,7 @@
 /* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
 import React, { useEffect, useRef, useState } from "react";
 import { LOGO_SRC, LOGO_SRCSET } from "../brandAssets";
+import { Comparsa, Dibujito, Elenco, Montaje, useActo, type Acto, type Estado } from "./Actos";
 
 // El logotipo oficial, siempre como imagen completa. Nunca se dibuja en código:
 // solo avanza, se inclina y se mece junto con su sombra.
@@ -33,57 +34,38 @@ export function Escena(props: { children: React.ReactNode; className?: string; c
   );
 }
 
-// Animación propia de Restaurantes: el local se abre y los antojos salen del
-// techo, uno por uno, y le caen a Changuito, que ya los espera estacionado. Dura
-// unos siete segundos y termina en la portada quieta. El movimiento está en
-// presentacion.css (.ce-festin): solo transform y opacity.
-// Empieza cuando ya bajaron los dibujos; si tardan, sale la portada quieta.
+// Acto de Restaurantes: el local se abre y los antojos salen del techo, uno por
+// uno, y le caen a Changuito, que ya los espera estacionado. Dura unos siete
+// segundos. El movimiento está en presentacion.css (.ce-festin).
 const ANTOJOS = ["pizza", "hamburguesa", "taco", "ramen"];
-const ESPERA_ANTOJOS = 1500;
-type Festin = "espera" | "listo" | "quieto";
-function Antojos(props: { onEstado: (e: Festin) => void }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  useEffect(function () {
-    let vivo = true;
-    function avisa(e: Festin) { if (vivo) { vivo = false; props.onEstado(e); } }
-    const reloj = setTimeout(function () { avisa("quieto"); }, ESPERA_ANTOJOS);
-    const dibujos = Array.from(ref.current?.parentElement?.querySelectorAll("img") ?? []);
-    Promise.all(dibujos.map(function (d) {
-      return d.complete ? null : new Promise(function (ok, mal) { d.addEventListener("load", ok, { once: true }); d.addEventListener("error", mal, { once: true }); });
-    })).then(function () { avisa("listo"); }, function () { avisa("quieto"); });
-    return function () { vivo = false; clearTimeout(reloj); };
-  }, []);
+function Antojos(props: { onEstado: (e: Estado) => void }) {
   return (
-    <span ref={ref} className="ce-antojos" aria-hidden="true">
+    <Elenco className="ce-antojos" onEstado={props.onEstado}>
       <i className="ce-humo" /><i className="ce-humo" /><i className="ce-humo" />
-      {ANTOJOS.map(function (a, i) {
-        return (
-          <picture key={a} className="ce-antojo" style={{ "--i": i } as React.CSSProperties}>
-            <source type="image/avif" srcSet={"/arte/i/" + a + ".avif"} />
-            <img src={"/arte/i/" + a + ".webp"} width={46} height={46} alt="" decoding="async" />
-          </picture>
-        );
-      })}
-    </span>
+      {ANTOJOS.map(function (a, i) { return <span key={a} className="ce-antojo" style={{ "--i": i } as React.CSSProperties}><Dibujito nombre={a} size={46} /></span>; })}
+    </Elenco>
   );
 }
 
-// Portada de una sección (Súper, Restaurantes, Mandaditos).
+// Portada de una sección (Súper, Restaurantes, Mandaditos). Cada una tiene su acto.
+const ACTO: Partial<Record<PiezaArte, Acto>> = { super: "super", casas: "mandaditos" };
 export function Portada(props: { etiqueta: string; titulo: string; texto: string; pieza: PiezaArte; como?: "h1" | "h2" }) {
   const Titulo = props.como ?? "h2";
   const esRestaurantes = props.pieza === "restaurante";
-  const [festin, setFestin] = useState<Festin>(function () {
-    return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "quieto" : "espera";
-  });
+  const acto = ACTO[props.pieza];
+  const [estado, setEstado] = useActo();
+  const enActo = estado !== "quieto";
+  const lugar: React.CSSProperties = { position: "absolute", zIndex: -1, right: "-14px", bottom: "24px", width: esRestaurantes ? "min(50%, 200px)" : "min(56%, 226px)" };
   return (
-    <Escena className={esRestaurantes ? "ce-festin ce-festin-" + festin : undefined} style={{ padding: "14px 20px 58px", minHeight: "262px", borderRadius: "0 0 32px 32px" }}>
+    <Escena className={esRestaurantes ? "ce-festin ce-festin-" + estado : acto && enActo ? "ac ac-" + acto + " ac-" + estado : undefined} style={{ padding: "14px 20px 58px", minHeight: "262px", borderRadius: "0 0 32px 32px" }}>
       <div style={{ position: "relative", zIndex: 1, width: "56%" }}>
         <p style={{ margin: 0, fontSize: "14px", fontWeight: 800, color: "var(--ce-etiqueta, #FFF6E1)" }}>{props.etiqueta}</p>
         <Titulo className="ce-display" style={{ margin: "6px 0 8px", fontSize: "clamp(34px, 10.6vw, 44px)", lineHeight: 0.95, overflowWrap: "normal" }}>{props.titulo}</Titulo>
         <p style={{ margin: 0, maxWidth: "max(44vw - 12px, min(100vw, 480px) - 240px)", fontSize: "14px", lineHeight: 1.45, textWrap: "balance", color: "var(--ce-crema)", opacity: 0.94 }}>{props.texto}</p>
       </div>
-      <Arte pieza={props.pieza} style={{ position: "absolute", zIndex: -1, right: "-14px", bottom: "24px", width: props.pieza === "restaurante" ? "min(50%, 200px)" : "min(56%, 226px)" }} />
-      {esRestaurantes && festin !== "quieto" && <Antojos onEstado={setFestin} />}
+      {acto && enActo ? <Montaje acto={acto} style={lugar} /> : <Arte pieza={props.pieza} style={lugar} />}
+      {esRestaurantes && enActo && <Antojos onEstado={setEstado} />}
+      {acto && enActo && <Comparsa acto={acto} onEstado={setEstado} />}
       <Changuito size={98} style={{ position: "absolute", right: "44%", bottom: "2px" }} />
     </Escena>
   );
