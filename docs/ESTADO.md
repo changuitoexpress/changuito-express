@@ -1,6 +1,6 @@
 # Estado de Changuito Express
 
-Última actualización: 1 ene 2027, por Claude Duet (publica el PR #10).
+Última actualización: 1 ene 2027, por Claude Duet (publica el PR #17).
 
 ## Publicado en `main` (producción en Vercel)
 
@@ -20,7 +20,7 @@ Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
 
 ### PR #10: Restaurantes, barra nueva y registro de negocios (publicado el 1 ene 2027, con el sí de Gallo: «Publica todo»)
 - **Barra de abajo:** Restaurantes, Mandaditos, **Súper grande al centro**, Shopping y Bazar. Salió primero con Restaurantes al centro y Gallo lo corrigió el mismo día: el botón de en medio es el Súper. El Directorio sigue en el menú de la esquina. La app sigue abriendo en Súper.
-- **Restaurantes:** portada propia, «Abiertos ahora», categorías en círculo con iconos 3D (`src/components/IconoCategoria.tsx`) y anuncios hasta abajo, que se deslizan solos y llevan cada uno a su lugar. La portada usa la misma animación de entrada que Súper y Mandaditos; no tiene una exclusiva.
+- **Restaurantes:** portada propia, «Abiertos ahora», categorías en círculo con iconos 3D (`src/components/IconoCategoria.tsx`) y anuncios hasta abajo, que se deslizan solos y llevan cada uno a su lugar. La portada tiene animación propia (PR #17).
 - **ChanguiBot** en botón flotante y solo con dictado: Gallo pidió quitar la conversación por voz.
 - Monedero en una tarjeta de un renglón, volcanes nuevos en la entrada y fotos al publicar en el Bazar.
 - **Bazar:** el anuncio solo lleva a ver el Bazar. Publicar sigue limitado a los mismos permisos de antes. El PR lo abría a cualquier cliente, sin revisión; falta que Gallo lo decida.
@@ -31,6 +31,12 @@ Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
 - Pruebas: las 110 pasan. Las de navegador necesitan el servidor de pruebas encendido en el puerto 5173.
 - **Para deshacer:** revertir la fusión del PR #10 (antes estaba `a9099ef`). La tabla nueva puede quedarse; no estorba.
 - **Falta:** que Gallo lo pruebe en su celular. Por decidir: en God Mode, el interruptor abierto/cerrado no cambia lo que ve el cliente cuando el negocio tiene horario; manda el horario.
+
+### PR #17: animación propia de Restaurantes (publicado el 1 ene 2027 en la noche, con el sí de Gallo después de verla)
+- El local brota del piso y cuatro antojos salen del techo y le caen a Changuito, que ya los espera estacionado. Dura unos siete segundos y termina en la portada quieta. Empieza cuando ya bajaron los dibujos; si tardan más de 1.5 s o uno da error, sale la portada quieta.
+- Solo cambia `Changuito.tsx` (`Portada`, `Antojos`) y `presentacion.css` (`.ce-festin`). Usa dibujos que la app ya tenía. Con «menos movimiento» se ve la portada quieta.
+- La rama `animacion-restaurantes-demo` fue solo para enseñarla, con base inventada: **no fusionar**.
+- **Para deshacer:** revertir la fusión del PR #17. **Falta:** verla en un celular real.
 
 ### Fusionados la noche del 29 dic 2026 (PR #4, #9 y #8)
 - **PR #4, ChanguiBot y Mandaditos:** al nombrar una tienda («ve al Walmart»), el chat abre el encargo de esa tienda con el texto del cliente. Nada entra al carrito hasta que la persona toca «Agregar al carrito». Si nombra dos tiendas, pide una a la vez.
@@ -58,11 +64,6 @@ Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
 - PR #2: rediseño de la app (misma familia que la web QR, cada negocio con su identidad en `src/marcas.ts`).
 
 ## En borrador, sin publicar
-
-### Animación propia de Restaurantes (rama `animacion-restaurantes`, 1 ene 2027)
-- El local brota del piso y cuatro antojos salen del techo y le caen a Changuito, que ya los espera estacionado. Dura unos siete segundos y termina en la portada quieta. Empieza cuando ya bajaron los dibujos; si tardan más de 1.5 s o uno da error, sale la portada quieta. Al publicar, quitar arriba la frase de que la portada no tiene animación exclusiva.
-- Solo cambia `Changuito.tsx` (`Portada`, `Antojos`) y `presentacion.css` (`.ce-festin`). Usa dibujos que la app ya tenía. Con «menos movimiento» se ve la portada quieta.
-- Gallo pidió hacerla; publicarla espera su sí después de verla. La rama `animacion-restaurantes-demo` es solo para enseñarla, con base inventada: **no fusionar**.
 
 ### PR #5: bot de WhatsApp que toma pedidos (rama `whatsapp-bot-pedidos`)
 Montado sobre el CRM de WhatsApp que ya existía (`server/whatsapp`, `api/whatsapp`, `WhatsAppCrm.tsx`, `docs/whatsapp-crm.md`; Cloud API directa de Meta).
