@@ -53,9 +53,11 @@ function guardar(tabla: string, fila?: Fila) {
 }
 if (canal) canal.onmessage = function (e) { try { base = JSON.parse(localStorage.getItem(CLAVE) ?? "null") ?? base; } catch { /* igual */ } avisar(String(e.data)); };
 
-export function rolActual(): string { try { return localStorage.getItem(CLAVE + "-rol") ?? "admin"; } catch { return "admin"; } }
+let rolPuesto = "admin";
+try { rolPuesto = localStorage.getItem(CLAVE + "-rol") ?? "admin"; } catch { /* sin memoria */ }
+export function rolActual(): string { return rolPuesto; }
 function yo(): Fila { return USUARIOS[rolActual()] ?? USUARIOS.cliente; }
-export function verComo(rol: string) { localStorage.setItem(CLAVE + "-rol", rol); window.location.reload(); }
+export function verComo(rol: string) { rolPuesto = rol; try { localStorage.setItem(CLAVE + "-rol", rol); } catch { /* sin memoria */ } }
 export function empezarDeNuevo() { localStorage.removeItem(CLAVE); localStorage.removeItem("changuito-cart"); localStorage.removeItem(CLAVE + "-rol"); window.location.reload(); }
 
 // Mismo permiso que la base real: cada quien ve solo lo suyo.
@@ -140,7 +142,7 @@ async function rpc(nombre: string, a: Fila): Promise<any> {
 export function simularPedido() {
   crearPedidos({ p_pedidos: [{ negocio_id: T, items: [{ nombre: "Orden de pastor", cantidad: 2, importe: 190 }] }], p_telefono: "2220000000", p_instrucciones: "Referencias: casa azul · Avisar en caseta", p_forma_pago: "efectivo", p_direccion: "Av. Imaginaria 45, Cluster Nopal (prueba)", p_fraccionamiento_id: "f0000000-0000-4000-8000-000000000002" }, "c0000000-0000-4000-8000-000000000007");
 }
-function sesion() { const u = yo(); return { access_token: "demo", user: { id: u.id, email: u.email } }; }
+export function sesion() { const u = yo(); return { access_token: "demo", user: { id: u.id, email: u.email } }; }
 export function createClient(..._a: any[]): any {
   return {
     from: consulta, rpc,

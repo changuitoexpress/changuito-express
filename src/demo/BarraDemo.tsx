@@ -13,7 +13,7 @@ export default function BarraDemo() {
         <span style={{ flex: "1 0 100%", textAlign: "center", fontSize: "13px" }}>Copia de prueba, todo es inventado. Ver como:</span>
         {[["admin", "Gallo"], ["tacos", "Tacos"], ["cafe", "Café"]].map(function (o) {
           const activo = rol === o[0];
-          return <button key={o[0]} type="button" aria-pressed={activo} onClick={function () { verComo(o[0]); }} style={{ ...boton, background: activo ? "#F6C62F" : "#ffffff", color: "#14231B" }}>{o[1]}</button>;
+          return <button key={o[0]} type="button" aria-pressed={activo} onClick={function () { verComo(o[0]); window.location.reload(); }} style={{ ...boton, background: activo ? "#F6C62F" : "#ffffff", color: "#14231B" }}>{o[1]}</button>;
         })}
         <button type="button" onClick={simularPedido} style={{ ...boton, background: "#14784A", color: "#fff" }}>+ Pedido a Tacos</button>
       </div>
