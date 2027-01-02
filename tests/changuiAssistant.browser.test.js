@@ -62,7 +62,7 @@ test("dictates, quotes, rechecks prices and confirms once without real data writ
       window.__voiceTurns = ["Quiero una hamburguesa y dos papas"];
       window.__spokenReplies = [];
       window.__micStarts = 0;
-      window.__micAborts = 0;
+      window.__micStops = 0;
       window.__slowSpeech = false;
       class FixtureRecognition {
         start() {
@@ -77,8 +77,8 @@ test("dictates, quotes, rechecks prices and confirms once without real data writ
             self.onend?.();
           }, 20);
         }
-        stop() { this.aborted = true; this.onend?.(); }
-        abort() { this.aborted = true; window.__micAborts += 1; }
+        stop() { this.aborted = true; window.__micStops += 1; this.onend?.(); }
+        abort() { this.aborted = true; window.__micStops += 1; }
       }
       window.SpeechRecognition = FixtureRecognition;
       window.webkitSpeechRecognition = FixtureRecognition;
@@ -183,7 +183,7 @@ test("dictates, quotes, rechecks prices and confirms once without real data writ
     await page.goto(baseUrl);
     await page.getByLabel("Correo electrónico", { exact: true }).fill(user.email);
     await page.getByLabel("Contraseña", { exact: true }).fill("fixture-password");
-    await page.getByRole("button", { name: "Entrar", exact: true }).last().click();
+    await page.getByRole("button", { name: "Iniciar sesión", exact: true }).last().click();
     await page.locator("[data-dashboard-header]").waitFor();
     await page.getByTitle("ChanguiBot IA", { exact: true }).first().click();
     const input = page.getByLabel("Escribe o dicta tu pedido", { exact: true });
@@ -221,16 +221,18 @@ test("dictates, quotes, rechecks prices and confirms once without real data writ
     await page.getByText("Límite temporal de prueba. Intenta después.", { exact: true }).waitFor();
     assert.equal(apiCalls, 2);
 
-    // Conversation can be interrupted, keeps the full proposal visible, and speaks briefly.
+    // Dictation is the only voice feature: it fills the box, the person sends and confirms, and nothing is read aloud.
     returnQuotaError = false;
-    await page.evaluate(function () {
-      window.__slowSpeech = true;
-      window.__voiceTurns = [
-        "Quiero una hamburguesa del Negocio de prueba y un taco de Taco Prueba",
-        "sí",
-      ];
-    });
-    await page.getByRole("button", { name: "Conversar", exact: true }).click();
+    assert.equal(await page.getByRole("button", { name: /conversar/i }).count(), 0);
+    const multiBusinessText = "Quiero una hamburguesa del Negocio de prueba y un taco de Taco Prueba";
+    await page.evaluate(function (words) { window.__voiceTurns = [words]; }, multiBusinessText);
+    await input.fill("");
+    await page.getByRole("button", { name: "Dictar pedido", exact: true }).click();
+    await page.waitForFunction(function (words) {
+      return document.querySelector('input[aria-label="Escribe o dicta tu pedido"]')?.value === words;
+    }, multiBusinessText);
+    assert.equal(apiCalls, 2);
+    await page.getByRole("button", { name: "Enviar pedido", exact: true }).click();
     const multiBusinessRegion = page.getByRole("region", { name: "Propuesta de pedido" });
     await multiBusinessRegion.waitFor();
     const multiBusinessProposal = await multiBusinessRegion.innerText();
@@ -238,7 +240,8 @@ test("dictates, quotes, rechecks prices and confirms once without real data writ
     assert.match(multiBusinessProposal, /Negocio de prueba/);
     assert.match(multiBusinessProposal, /Taco Prueba/);
     await page.screenshot({ path: "/tmp/changui-assistant-multi-business.jpg" });
-    await page.evaluate(function () { window.__slowSpeech = false; });
+    await input.fill("sí");
+    await page.getByRole("button", { name: "Enviar pedido", exact: true }).click();
     await page.waitForFunction(function () {
       const cart = JSON.parse(localStorage.getItem("changuito-cart") || "[]");
       return cart.find(function (item) { return item.id === "burger"; })?.cantidad === 2 &&
@@ -247,14 +250,13 @@ test("dictates, quotes, rechecks prices and confirms once without real data writ
     });
     assert.equal(apiCalls, 3);
     assert.doesNotMatch(await page.locator("[role=log]").innerText().catch(function () { return ""; }), /\b(?:burger|taco-shop)\b/i);
-    const spoken = await page.evaluate(function () { return window.__spokenReplies; });
-    assert.ok(spoken.some(function (text) {
-      return text.includes("Ya preparé tu propuesta") && !text.includes("Taco Prueba") && !text.includes("119.00 pesos mexicanos");
-    }));
-    await page.waitForFunction(function () { return document.body.innerText.includes("Te escucho · habla y haz una pausa"); });
+
+    // Closing the assistant while it listens releases the microphone.
+    await page.getByRole("button", { name: "Dictar pedido", exact: true }).click();
     await page.getByRole("button", { name: "Cerrar ChanguiBot", exact: true }).click();
     const micStartsAtClose = await page.evaluate(function () { return window.__micStarts; });
-    assert.ok(await page.evaluate(function () { return window.__micAborts > 0; }));
+    assert.ok(await page.evaluate(function () { return window.__micStops > 0; }));
+    assert.deepEqual(await page.evaluate(function () { return window.__spokenReplies; }), []);
 
     // Natural-language store errands open the existing written Mandadito flow.
     await page.getByTitle("ChanguiBot IA", { exact: true }).first().click();
@@ -324,7 +326,7 @@ test("dictates, quotes, rechecks prices and confirms once without real data writ
     await page.getByRole("button", { name: "Ver Leche de prueba", exact: true }).click();
     assert.equal(await page.getByRole("dialog", { name: "Leche de prueba" }).getByRole("button", { name: "Cerrado por ahora" }).isDisabled(), true);
     assert.deepEqual(pageErrors, []);
-    console.log("UI verified: conversation spans two businesses and displays names/prices without IDs; confirmation, category order, written orders and Super products work. Mobile and desktop fixtures made no live DB writes.");
+    console.log("UI verified: a dictated order spans two businesses and displays names/prices without IDs; confirmation, category order, written orders and Super products work. Mobile and desktop fixtures made no live DB writes.");
     await context.close();
   } finally {
     await browser.close();

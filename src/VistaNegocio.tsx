@@ -867,7 +867,7 @@ export default function VistaNegocio(props: VistaNegocioProps) {
         <div
           style={{
             position: "fixed",
-            bottom: "16px",
+            bottom: "calc(16px + env(safe-area-inset-bottom, 0px))",
             left: "50%",
             transform: "translateX(-50%)",
             width: "calc(100% - 32px)",

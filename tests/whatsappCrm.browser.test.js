@@ -86,7 +86,7 @@ async function fixture(browser, isAdmin) {
   await page.goto(base);
   await page.getByLabel("Correo electrónico", { exact: true }).fill(user.email);
   await page.getByLabel("Contraseña", { exact: true }).fill("fixture-password");
-  await page.getByRole("button", { name: "Entrar", exact: true }).last().click();
+  await page.getByRole("button", { name: "Iniciar sesión", exact: true }).last().click();
   await page.getByLabel("Abrir menú").click({ timeout: 20000 });
   await page.getByRole("button", { name: isAdmin ? /^God Mode$/ : /Panel Repartidor/ }).click();
   await page.getByRole("button", { name: "WhatsApp", exact: true }).click();

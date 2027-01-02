@@ -1,13 +1,14 @@
 /* DO NOT TRANSLATE THIS FILE - CHANGUITO EXPRESS */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { supabase } from '../App';
 import { Icono } from '../components/Icono';
+import type { TurnoSemanal } from '../horarioNegocio';
 import { Aviso, Campo, Modal, PhotoPicker, btn, cardStyle, inputStyle } from './adminKit';
 
 type Seccion = 'restaurantes' | 'mandaditos' | 'tiendita';
 
-interface Borrador {
+export interface Borrador {
   id?: string;
   name: string;
   seccion: Seccion;
@@ -15,8 +16,10 @@ interface Borrador {
   description: string;
   phone_number: string;
   delivery_time: string;
-  hora_apertura: string;
-  hora_cierre: string;
+  /** Un turno por día (0 = domingo), igual que en la página web. */
+  semana: TurnoSemanal[];
+  semanaTocada?: boolean;
+  address?: string;
   cashback_pct: string;
   fotos: string[];
   soportaCashback: boolean;
@@ -29,9 +32,64 @@ function seccionDe(categoria: string | null | undefined): Seccion {
   return 'restaurantes';
 }
 
+const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+const estiloHora: React.CSSProperties = { ...inputStyle, flex: '0 1 122px', width: '122px', minWidth: 0, minHeight: '46px', padding: '6px 9px' };
+const SEMANA = [1, 2, 3, 4, 5, 6, 0];
+function hhmm(h: unknown): string { return typeof h === 'string' ? h.slice(0, 5) : ''; }
+function semanaDe(m: any): TurnoSemanal[] {
+  if (Array.isArray(m.horario_semanal) && m.horario_semanal.length > 0) {
+    return m.horario_semanal.map(function (t: any) { return { dia: Number(t.dia), apertura: hhmm(t.apertura), cierre: hhmm(t.cierre) }; });
+  }
+  const a = hhmm(m.horario_apertura); const c = hhmm(m.horario_cierre);
+  return a && c ? SEMANA.map(function (dia) { return { dia, apertura: a, cierre: c }; }) : [];
+}
+/** Lo que se guarda: los turnos en orden y, como hora general, la que más se repite. */
+export function columnasHorario(semana: TurnoSemanal[]) {
+  const orden = semana.slice().sort(function (a, b) { return a.dia - b.dia; });
+  const veces = new Map<string, number>();
+  orden.forEach(function (t) { const k = t.apertura + '|' + t.cierre; veces.set(k, (veces.get(k) ?? 0) + 1); });
+  const [general] = [...veces].sort(function (a, b) { return b[1] - a[1]; })[0] ?? [''];
+  const [apertura, cierre] = general.split('|');
+  return { horario_semanal: orden.length > 0 ? orden : null, horario_apertura: apertura || null, horario_cierre: cierre || null };
+}
+
+function EditorHorario(props: { semana: TurnoSemanal[]; onCambio: (s: TurnoSemanal[]) => void }) {
+  const primero = props.semana[0];
+  function poner(dia: number, cambio: Partial<TurnoSemanal> | null) {
+    const resto = props.semana.filter(function (t) { return t.dia !== dia; });
+    if (!cambio) { props.onCambio(resto); return; }
+    const antes = props.semana.find(function (t) { return t.dia === dia; }) ?? { dia, apertura: primero?.apertura ?? '09:00', cierre: primero?.cierre ?? '21:00' };
+    props.onCambio(resto.concat({ ...antes, ...cambio }));
+  }
+  return (
+    <fieldset style={{ minWidth: 0, margin: '0 0 16px', padding: 0, border: 0 }}>
+      <legend style={{ padding: 0, fontSize: '15px', fontWeight: 750, color: 'var(--text-primary)', marginBottom: '6px' }}>Horario de cada día</legend>
+      {SEMANA.map(function (dia) {
+        const t = props.semana.find(function (x) { return x.dia === dia; });
+        return (
+          <div key={dia} style={{ display: 'flex', alignItems: 'center', gap: '8px', minHeight: '52px' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '9px', flex: '1 1 66px', minWidth: '66px', minHeight: '44px', fontSize: '15px', fontWeight: 700 }}>
+              <input type="checkbox" checked={!!t} onChange={function (e) { poner(dia, e.target.checked ? {} : null); }} style={{ width: '22px', height: '22px', accentColor: '#14784A', flexShrink: 0 }} /><abbr title={DIAS[dia]} style={{ textDecoration: 'none' }}>{DIAS[dia].slice(0, 3)}</abbr>
+            </label>
+            {t
+              ? <>
+                  <input type="time" className="ce-hora" aria-label={DIAS[dia] + ', abre'} value={t.apertura} onChange={function (e) { poner(dia, { apertura: e.target.value }); }} style={estiloHora} />
+                  <input type="time" className="ce-hora" aria-label={DIAS[dia] + ', cierra'} value={t.cierre} onChange={function (e) { poner(dia, { cierre: e.target.value }); }} style={estiloHora} />
+                </>
+              : <span style={{ fontSize: '15px', color: 'var(--text-secondary)' }}>Cerrado</span>}
+          </div>
+        );
+      })}
+      <p style={{ margin: '6px 0 0', fontSize: '14px', lineHeight: 1.4, color: 'var(--text-secondary)' }}>El negocio sale abierto en la app esos días y a esas horas.</p>
+    </fieldset>
+  );
+}
+
 const ETIQUETA: Record<Seccion, string> = { restaurantes: 'Restaurantes', mandaditos: 'Mandaditos', tiendita: 'Changui Súper' };
 
-export default function AdminNegocios(props: { merchants: any[]; onCambio: () => void; abiertoAhora: (m: any) => boolean; onToggle: (id: string, actual: boolean) => void }) {
+export default function AdminNegocios(props: { merchants: any[]; onCambio: () => void; abiertoAhora: (m: any) => boolean; onToggle: (id: string, actual: boolean) => void;
+  /** Datos de una solicitud aprobada: abre la ficha ya llena. */
+  nuevo?: Partial<Borrador> | null; onNuevoListo?: (id: string | null) => void }) {
   const [editando, setEditando] = useState<Borrador | null>(null);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState('');
@@ -41,18 +99,26 @@ export default function AdminNegocios(props: { merchants: any[]; onCambio: () =>
   function abrir(m?: any) {
     setError(''); setOk('');
     if (!m) {
-      setEditando({ name: '', seccion: 'restaurantes', cocina: '', description: '', phone_number: '', delivery_time: '30-45 min', hora_apertura: '', hora_cierre: '', cashback_pct: '', fotos: [], soportaCashback: props.merchants.some(function (x) { return 'cashback_pct' in x; }) });
+      setEditando({ name: '', seccion: 'restaurantes', cocina: '', description: '', phone_number: '', delivery_time: '30-45 min', semana: [], cashback_pct: '', fotos: [], soportaCashback: props.merchants.some(function (x) { return 'cashback_pct' in x; }) });
       return;
     }
     const sec = seccionDe(m.category);
     setEditando({
       id: m.id, name: m.name ?? '', seccion: sec, cocina: sec === 'restaurantes' ? (m.category ?? '') : '',
       description: m.description ?? '', phone_number: m.phone_number ?? '', delivery_time: m.delivery_time ?? '',
-      hora_apertura: m.hora_apertura ?? '', hora_cierre: m.hora_cierre ?? '',
+      semana: semanaDe(m),
       cashback_pct: m.cashback_pct == null ? '' : String(m.cashback_pct),
       fotos: m.image_url ? [m.image_url] : [], soportaCashback: 'cashback_pct' in m,
     });
   }
+
+  function cerrar() { setEditando(null); if (props.nuevo) props.onNuevoListo?.(null); }
+  const nuevo = props.nuevo;
+  useEffect(function () {
+    if (!nuevo) return;
+    abrir();
+    setEditando(function (b) { return b && { ...b, ...nuevo }; });
+  }, [nuevo]);
 
   async function guardar() {
     if (!editando) return;
@@ -63,10 +129,14 @@ export default function AdminNegocios(props: { merchants: any[]; onCambio: () =>
       description: editando.description.trim() || null,
       phone_number: editando.phone_number.trim() || null,
       delivery_time: editando.delivery_time.trim() || null,
-      hora_apertura: editando.hora_apertura.trim() || null,
-      hora_cierre: editando.hora_cierre.trim() || null,
       image_url: editando.fotos[0] ?? null,
     };
+    if (editando.address) fila.address = editando.address;
+    // El horario solo se toca si aquí se cambió: también lo usa la página web.
+    if (editando.semanaTocada) {
+      if (editando.semana.some(function (t) { return !t.apertura || !t.cierre || t.apertura === t.cierre; })) { setError('Revisa la hora de cada día abierto.'); return; }
+      Object.assign(fila, columnasHorario(editando.semana));
+    }
     if (editando.soportaCashback) {
       const t = editando.cashback_pct.trim();
       if (t === '') fila.cashback_pct = null;
@@ -82,6 +152,7 @@ export default function AdminNegocios(props: { merchants: any[]; onCambio: () =>
       : await supabase.from('merchants').insert({ ...fila, is_open: false, rating: 4.5 }).select('id');
     setGuardando(false);
     if (resp.error || !resp.data?.length) { setError('No se guardó: ' + (resp.error?.message ?? 'sin permisos.')); return; }
+    if (!editando.id && props.nuevo) props.onNuevoListo?.(resp.data[0].id);
     setEditando(null); setOk('Negocio guardado.'); props.onCambio();
   }
 
@@ -125,7 +196,7 @@ export default function AdminNegocios(props: { merchants: any[]; onCambio: () =>
       </div>
 
       {editando && (
-        <Modal titulo={editando.id ? 'Editar negocio' : 'Nuevo negocio'} onClose={function () { setEditando(null); }}>
+        <Modal titulo={editando.id ? 'Editar negocio' : 'Nuevo negocio'} onClose={cerrar}>
           {error && <Aviso tipo="error" texto={error} />}
           <Campo etiqueta="Nombre"><input value={editando.name} onChange={function (e) { setEditando({ ...editando, name: e.target.value }); }} style={inputStyle} /></Campo>
           <Campo etiqueta="Aparece en">
@@ -144,9 +215,10 @@ export default function AdminNegocios(props: { merchants: any[]; onCambio: () =>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
             <Campo etiqueta="WhatsApp"><input value={editando.phone_number} onChange={function (e) { setEditando({ ...editando, phone_number: e.target.value }); }} style={inputStyle} /></Campo>
             <Campo etiqueta="Tiempo de entrega"><input value={editando.delivery_time} onChange={function (e) { setEditando({ ...editando, delivery_time: e.target.value }); }} style={inputStyle} /></Campo>
-            <Campo etiqueta="Abre (HH:MM)"><input value={editando.hora_apertura} placeholder="09:00" onChange={function (e) { setEditando({ ...editando, hora_apertura: e.target.value }); }} style={inputStyle} /></Campo>
-            <Campo etiqueta="Cierra (HH:MM)"><input value={editando.hora_cierre} placeholder="22:00" onChange={function (e) { setEditando({ ...editando, hora_cierre: e.target.value }); }} style={inputStyle} /></Campo>
           </div>
+          {props.nuevo
+            ? <p style={{ fontSize: '15px', lineHeight: 1.45, color: 'var(--text-secondary)', margin: '0 0 16px' }}>Se guarda cerrado. Sube su menú en Productos y luego ábrelo desde su solicitud, con el horario que mandó.</p>
+            : <EditorHorario semana={editando.semana} onCambio={function (semana) { setEditando({ ...editando, semana, semanaTocada: true }); }} />}
           {editando.soportaCashback ? (
             <Campo etiqueta="Cashback a clientes (%)" ayuda="Vacío = regla anterior (5% en Cubiertos, Atómica y Trípoli; 0% en los demás). Se acredita al marcar el pedido como entregado.">
               <input inputMode="decimal" value={editando.cashback_pct} onChange={function (e) { setEditando({ ...editando, cashback_pct: e.target.value }); }} style={inputStyle} />
@@ -156,7 +228,7 @@ export default function AdminNegocios(props: { merchants: any[]; onCambio: () =>
           )}
           <Campo etiqueta="Foto del negocio"><PhotoPicker fotos={editando.fotos} max={1} carpeta="negocios" onChange={function (f) { setEditando({ ...editando, fotos: f }); }} /></Campo>
           <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-            <button type="button" style={btn('ghost')} onClick={function () { setEditando(null); }}>Cancelar</button>
+            <button type="button" style={btn('ghost')} onClick={cerrar}>Cancelar</button>
             <button type="button" style={btn('primary')} disabled={guardando} onClick={guardar}>{guardando ? 'Guardando…' : 'Guardar'}</button>
           </div>
         </Modal>
