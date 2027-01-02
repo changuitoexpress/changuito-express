@@ -11,7 +11,7 @@ self.addEventListener('install', function(e) {
   e.waitUntil(
     caches.open(CACHE).then(function(c) {
       // De la escena se guarda lo que el telefono ya bajo al abrir, sin pedir nada mas a la red.
-      const yaBajadas = ESCENA.map(function(n) { return '/arte/' + n + '.avif'; }).concat(ESCENA.map(function(n) { return '/arte/' + n + '.webp'; }), '/arte/estrellas.svg');
+      const yaBajadas = ESCENA.map(function(n) { return '/arte/' + n + '.avif'; }).concat(ESCENA.map(function(n) { return '/arte/' + n + '.webp'; }), '/arte/estrellas.svg?v=2');
       return c.addAll(PRECACHE).then(function() {
         return Promise.all(yaBajadas.map(function(u) {
           return fetch(u, { cache: 'only-if-cached', mode: 'same-origin' }).then(function(r) {
