@@ -12,7 +12,7 @@ const menu=async d=>{(await hasta(()=>d().querySelector('[aria-label="Abrir men�
 (async()=>{
  if(q.get("modo")==="ver"){for(const w of (q.get("w")||"390").split(",")){const {d}=await abrir(w,q.get("h")||700,q.get("tema")||"light",q.get("rol")||"cliente");if(q.get("menu")!=="0"){const p=await menu(d);if(q.get("fin")){await pausa(300);p.children[1].scrollTop=9999}}}r.textContent="abierto";return}
  const sal=[];const va={"Directorio Telefónico":"Directorio Telefónico","Bienes Raíces":"Bienes Raíces","Venta de Autos":"Venta de Autos","ChanguiMonedero":"ChanguiMonedero","Sube tu negocio":"Sube tu negocio","Panel de Negocios":"Panel de Negocios","Panel Repartidor":"Panel Repartidor","God Mode":"Panel de Control","ChanguiShopping":"ChanguiShopping","Bazar Vecinal":"Bazar Vecinal"},tab={"Restaurantes":"Restaurantes","Mandaditos":"Mandaditos","Changui Súper":"Súper"};
- for(const [w,h] of [[320,568],[360,740],[390,844],[430,932]])for(const tema of ["light","dark"])for(const rol of ["cliente","repartidor","admin"]){
+ const lista=(k,d)=>(q.get(k)||d).split(",");for(const [w,h] of [[320,568],[360,740],[390,844],[430,932]].filter(x=>lista("s","320,360,390,430").includes(String(x[0]))))for(const tema of lista("t","light,dark"))for(const rol of lista("r","cliente,repartidor,admin")){
   m.textContent="";let t=w+"x"+h+" "+tema+" "+rol;
   try{let {f,d}=await abrir(w,h,tema,rol);await pausa(700);let p=await menu(d);await pausa(350);
    const z=p.children[1],bs=[...p.querySelectorAll("button")],pr=p.getBoundingClientRect(),mal=[];
