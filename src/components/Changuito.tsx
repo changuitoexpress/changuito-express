@@ -47,13 +47,14 @@ function Antojos(props: { onEstado: (e: Estado) => void }) {
   );
 }
 
-// Portada de una sección (Súper, Restaurantes, Mandaditos). Cada una tiene su acto.
+// Portada de una sección (Súper, Restaurantes, Mandaditos). Cada una tiene su acto;
+// `sinActo` la deja con la entrada corta de siempre.
 const ACTO: Partial<Record<PiezaArte, Acto>> = { super: "super", casas: "mandaditos" };
-export function Portada(props: { etiqueta: string; titulo: string; texto: string; pieza: PiezaArte; como?: "h1" | "h2" }) {
+export function Portada(props: { etiqueta: string; titulo: string; texto: string; pieza: PiezaArte; como?: "h1" | "h2"; sinActo?: boolean }) {
   const Titulo = props.como ?? "h2";
   const esRestaurantes = props.pieza === "restaurante";
   const acto = ACTO[props.pieza];
-  const [estado, setEstado] = useActo();
+  const [estado, setEstado] = useActo(props.sinActo);
   const enActo = estado !== "quieto";
   const lugar: React.CSSProperties = { position: "absolute", zIndex: -1, right: "-14px", bottom: "24px", width: esRestaurantes ? "min(50%, 200px)" : "min(56%, 226px)" };
   return (

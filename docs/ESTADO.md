@@ -72,8 +72,8 @@ Gallo la pidió el 1 ene en la noche y autorizó publicarla sin volver a pregunt
 - **Shopping:** un avión da dos vueltas y deja caer las cajas, que se apilan solas; al final cae el regalo.
 - **Bazar:** se arma el puesto (mesa, postes, toldo y mercancía) y una moneda llega rodando a comprar.
 - **Directorio:** salen las pestañas, suena el teléfono y contestan cuatro oficios.
-- Duran de 5 a 7 segundos, pasan una vez al entrar y terminan en la portada de siempre. Solo usan `transform` y `opacity`, y dibujos que la app ya tenía: las piezas son la misma imagen recortada.
-- Empiezan cuando ya bajaron los dibujos; si tardan más de 1.5 s, falla uno o el celular pide menos movimiento, sale la portada de siempre.
+- Duran de 4.5 a 7.5 segundos, pasan una vez al entrar y terminan en la portada de siempre. Solo usan `transform` y `opacity`, y dibujos que la app ya tenía: las piezas son la misma imagen recortada.
+- Empiezan cuando ya bajaron los dibujos; si tardan más de 1.5 s, falla uno o el celular pide menos movimiento, sale la portada de siempre. En Súper no se repite al borrar una búsqueda.
 - Código: `src/components/Actos.tsx` y `src/actos.css`; `Portada` (`Changuito.tsx`) y `Cabecera` (`Mundo.tsx`) solo eligen cuál toca. Restaurantes usa el mismo arranque y se ve igual que antes. Autos y Bienes Raíces siguen con la entrada de siempre.
 - Si se cambia un dibujo de `public/arte` (`super`, `casas`, `cajas`, `puesto`, `guia`), hay que volver a medir sus recortes en `Actos.tsx`.
 

@@ -244,6 +244,8 @@ export default function SuperCatalog(props: Props) {
   }
   // Mientras alguien busca, la portada y el monedero dejan su lugar a los resultados.
   const buscando = props.search.trim() !== "";
+  const yaEntro = useRef(false); // Al borrar una búsqueda, la portada vuelve sin repetir su acto.
+  if (buscando) yaEntro.current = true;
   const mostrarEscaparate = !loading && !error && category === "Todos" && !props.search.trim() && destacados.length > 1;
 
   function irASlide(index: number) {
@@ -294,7 +296,7 @@ export default function SuperCatalog(props: Props) {
   return (
     <section aria-label="Catálogo de Changui Súper" style={{ padding: "18px 16px 45px" }}>
       {!buscando && <div style={{ margin: "-20px -16px 0" }}>
-        <Portada como="h1" pieza="super" etiqueta="Tu súper, sin vueltas" titulo="Changui Súper" texto="Elige y te lo llevamos a tu puerta." />
+        <Portada como="h1" pieza="super" etiqueta="Tu súper, sin vueltas" titulo="Changui Súper" texto="Elige y te lo llevamos a tu puerta." sinActo={yaEntro.current} />
       </div>}
 
       {mostrarEscaparate && <section aria-roledescription="carrusel" aria-label="Destacados del Súper" style={{ marginTop: "24px" }}>

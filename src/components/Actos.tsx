@@ -9,9 +9,9 @@ import { Check, Key, Palette, Wrench, Zap } from "lucide-react"; // Directo, no 
 // Empieza cuando ya bajaron los dibujos; si tardan o alguno falla, o si el
 // celular pide menos movimiento, sale la portada de siempre.
 export type Estado = "espera" | "listo" | "quieto";
-export function useActo(): [Estado, (e: Estado) => void] {
+export function useActo(sinActo?: boolean): [Estado, (e: Estado) => void] {
   return useState<Estado>(function () {
-    return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "quieto" : "espera";
+    return sinActo || typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "quieto" : "espera";
   });
 }
 
@@ -55,7 +55,7 @@ function Pieza(props: { de: string; corte?: string; className: string; style?: R
 
 // ── Súper: sube la cortina y la despensa pasa por la banda hasta Changuito ──
 const SUPER_FRENTE = recorte("1,45 1.6,35 7,27 82,29 76.8,50 74.5,52 70,52 67.9,48 65.6,51.6 61,51.6 59,47.5 56.5,51.3 52,50.8 50.3,47 48,50.8 44,50.4 41.9,46.5 39.5,50.2 35.5,50 33.5,46 31.5,50 27.5,49.6 25.3,45.5 23,49.4 19,48.8 17.2,45 15.5,49 11,48.4 9.2,44.5 7.5,48.6 3.5,48");
-const SUPER_HUACALES = recorte("1,77 3,71 24,70.5 26.2,77 25.5,90 21,92.3 1.2,90.5 49.6,94 49.6,80 51.5,74 74.5,74.5 75.2,80 75,92 72,96.5 49.6,94 1.2,90.5");
+const SUPER_HUACALES = recorte("1,77 2.6,74.5 4,72.4 6.5,71.6 9,71.2 12,71.5 14,71.2 16.5,71.5 19,71.8 20.5,73 22,72.3 23.5,71.9 25,73.5 25.2,76.3 26.2,77 25.5,90 21,92.3 1.2,90.5 49.6,94 49.6,80 51,78.5 51.3,77 53,75.6 55,75.4 57,74.6 60,75.3 62.5,75.6 65,75 67.5,76 70,76 72.5,75.5 74.3,77 74.6,79.6 75.2,80 75,92 72,96.5 49.6,94 1.2,90.5");
 const DESPENSA = ["verduras", "queso", "pan", "carne", "super"];
 function MontajeSuper() {
   return <>
@@ -102,8 +102,12 @@ const CAJAS = [
   recorte("15,5.5 32,1.8 59,5 59,17.2 56.6,19 56.6,34 42.3,38 42.3,46.2 15,41.8"),
   recorte("56.8,20 60.5,17.8 64.5,18 61.5,11 62.5,8 65,8 67,14 69.5,8.5 71.5,8.5 71.5,11 69,18 76.8,19 76.5,34.5 73.5,38.6 57,37.5"),
 ];
-// Lo que en el dibujo tapan la caja de arriba y el regalo.
-const TAPAS = [recorte("14,35.6 43,38 41.4,46.2 14.5,42.5"), recorte("56.5,33.9 79,34.6 74,39.5 56.5,38.5"), recorte("56,15 59,15 59,33.5 56,34.2")];
+// Lo que en el dibujo tapan la caja de arriba y el regalo: cartón y cinta.
+const TAPAS: [string, string][][] = [
+  [["#CDAA7D", recorte("14,35.7 41.3,37.6 41.3,46 14,42.4")], ["#DDB548", recorte("14.2,42.6 27.3,36.7 40.3,37.6 26.8,44.2")]],
+  [["#B58C5C", recorte("41.2,37.9 43,37.9 43,47 41.2,47")], ["#C6A070", recorte("56.5,33.9 84,35.6 75,41.3 56.5,38.9")], ["#D9B145", recorte("56.5,37.3 66.3,34.5 77.5,35.2 62.6,39.9 56.5,39.2")]],
+  [["#80623F", recorte("56,15 59,15 59,33.5 56,34.2")]],
+];
 function Avion() {
   return (
     <svg className="ac-avion" viewBox="0 0 64 34" width="50" height="27">
@@ -122,8 +126,8 @@ function MontajeShopping() {
     {CAJAS.map(function (c, i) {
       return (
         <span key={i} className={"ac-pieza ac-caja ac-caja-" + i}>
-          {TAPAS[i] && <i className="ac-tapa" style={{ clipPath: TAPAS[i] }} />}
           <Pieza de="cajas" className="" corte={c} />
+          {TAPAS[i]?.map(function (t) { return <i key={t[0]} className="ac-tapa" style={{ background: t[0], clipPath: t[1] }} />; })}
         </span>
       );
     })}
@@ -135,7 +139,7 @@ function MontajeShopping() {
 const PUESTO = {
   mesa: recorte("6.4,60 15,56.4 88,61.4 88.3,65 85.8,67 85.5,91 77,96.7 73,96.5 12,89.5 10,88.8 10,65 6.4,63.6"),
   tabla: recorte("7,60.2 15,56.2 88,61.2 78,67 30,63.4"),
-  postes: recorte("9.8,33 12.4,33 12.4,61 9.8,61 73.9,66.5 73.9,38 76.6,37 76.6,67 85.7,88 85.7,17 88.6,17 88.6,88 76.6,67 9.8,61"),
+  postes: recorte("9.8,33 12.4,33 12.4,61 9.8,61 73.9,66.5 73.9,38 76.6,37 76.6,67 85.7,88 85.7,17 88.6,17 88.6,88 85.7,88 76.6,67 9.8,61"),
   toldo: recorte("1,24 3,13 10,5.5 18,1.5 91.2,5 90,7.2 83,14 79.5,22 78.4,31 76.5,36 73,37.6 70.5,35.5 69,31 67.5,35.5 64.5,36.8 62,35.5 60.2,30.5 58.5,35 55.5,36.2 52.5,34.5 51.3,29.5 49.8,34 47,35.5 44,34 42.7,29 41,33.5 38.5,34.7 35.5,33 34.2,28.5 32.7,33 30,34.2 27,32.5 25.5,28 24,32.3 21.5,33.4 19,32 17.4,27.5 16,31.7 13.5,32.8 11,31 9.2,27 8,31 5.5,32 2.5,30.5"),
 };
 const MERCANCIA = [
@@ -162,7 +166,7 @@ const GUIA = {
   hueco: recorte("12,40 12.5,27 17,21 24,19.5 32,23 35,31 33.5,38 29,41 31,49 38,57.5 41,58 46,55 54,56 60.5,62 61.5,70 57,77 48,78.5 36,75 24,66 15,53"),
   auricular: recorte("13.5,41 14,34 15.1,27 17,23.5 20,21.8 24,21.4 28,22.8 31,25.5 32.4,29 31.5,32.5 29,35 25.5,36.3 23.4,36.6 23.8,42 26.5,47.5 30,53 34,58 38,61.8 42,64.5 42.3,62.5 44,59.8 47,58 50,57.4 54,58.5 57,61 58.2,64 58,68 56,71.5 54,73.6 49,74.3 44,73.8 38,71.5 31,67 25,61.5 19,54 15,47"),
 };
-const PESTANAS = ["11,27", "29,44.5", "47,62.5", "65,80.5"].map(function (r) { const y = r.split(","); return recorte(["72.5", "87"].map(function (x) { return x + "," + y[0]; }).concat(["87", "72.5"].map(function (x) { return x + "," + y[1]; })).join(" ")); });
+const PESTANAS = ["11,27", "29,44.5", "47,62.5", "65,79.6"].map(function (r) { const y = r.split(","); return recorte(["72.5", "86.4"].map(function (x) { return x + "," + y[0]; }).concat(["86.4", "72.5"].map(function (x) { return x + "," + y[1]; })).join(" ")); });
 const OFICIOS = [Wrench, Zap, Key, Palette];
 function MontajeDirectorio() {
   return <>
@@ -177,18 +181,18 @@ function MontajeDirectorio() {
 }
 
 export type Acto = "super" | "mandaditos" | "shopping" | "bazar" | "directorio";
-const ACTOS: Record<Acto, { dibujo: string; proporcion: string; montaje: () => React.JSX.Element; elenco?: () => React.JSX.Element }> = {
-  super: { dibujo: "super", proporcion: "480 / 349", montaje: MontajeSuper, elenco: ElencoSuper },
-  mandaditos: { dibujo: "casas", proporcion: "480 / 318", montaje: MontajeMandaditos, elenco: ElencoMandaditos },
-  shopping: { dibujo: "cajas", proporcion: "480 / 340", montaje: MontajeShopping, elenco: Avion },
-  bazar: { dibujo: "puesto", proporcion: "480 / 368", montaje: MontajeBazar, elenco: function () { return <i className="ac-moneda"><b>$</b></i>; } },
-  directorio: { dibujo: "guia", proporcion: "480 / 528", montaje: MontajeDirectorio },
+const ACTOS: Record<Acto, { dibujo: string; montaje: () => React.JSX.Element; elenco?: () => React.JSX.Element }> = {
+  super: { dibujo: "super", montaje: MontajeSuper, elenco: ElencoSuper },
+  mandaditos: { dibujo: "casas", montaje: MontajeMandaditos, elenco: ElencoMandaditos },
+  shopping: { dibujo: "cajas", montaje: MontajeShopping, elenco: Avion },
+  bazar: { dibujo: "puesto", montaje: MontajeBazar, elenco: function () { return <i className="ac-moneda"><b>$</b></i>; } },
+  directorio: { dibujo: "guia", montaje: MontajeDirectorio },
 };
 
 // El dibujo de la portada mientras dura el acto: mide y va donde iría la imagen sola.
 export function Montaje(props: { acto: Acto; className?: string; style?: React.CSSProperties }) {
   const a = ACTOS[props.acto];
-  return <span className={"ac-montaje " + (props.className ?? "")} aria-hidden="true" style={{ aspectRatio: a.proporcion, ...props.style }}>{a.montaje()}</span>;
+  return <span className={"ac-montaje " + (props.className ?? "")} aria-hidden="true" style={props.style}>{a.montaje()}</span>;
 }
 export function Comparsa(props: { acto: Acto; onEstado: (e: Estado) => void }) {
   return <Elenco className="ac-elenco" onEstado={props.onEstado}>{ACTOS[props.acto].elenco?.()}</Elenco>;
