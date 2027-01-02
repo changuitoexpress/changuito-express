@@ -36,6 +36,7 @@ Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
 - El Popo y el Izta se ven más chicos y con bruma, como desde Puebla. De noche, Orión y las Pléyades ya no resaltan, y se agregó Tauro; las tres en su posición real.
 - El cielo de noche es la misma imagen en la entrada, el pedido confirmado y el fondo de computadora, así que también cambió ahí. Los volcanes solo cambiaron en la carga.
 - Solo presentación: `index.html`, `public/arte/estrellas.svg` y dos direcciones en `src/presentacion.css`. Detalle en `docs/rediseno-visual.md`. Para deshacer, se revierte la fusión.
+
 ### PR #17: animación propia de Restaurantes (publicado el 1 ene 2027 en la noche, con el sí de Gallo después de verla)
 - El local brota del piso y cuatro antojos salen del techo y le caen a Changuito, que ya los espera estacionado. Dura unos siete segundos y termina en la portada quieta. Empieza cuando ya bajaron los dibujos; si tardan más de 1.5 s o uno da error, sale la portada quieta.
 - Solo cambia `Changuito.tsx` (`Portada`, `Antojos`) y `presentacion.css` (`.ce-festin`). Usa dibujos que la app ya tenía. Con «menos movimiento» se ve la portada quieta.
