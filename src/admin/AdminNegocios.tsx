@@ -5,6 +5,7 @@ import { supabase } from '../App';
 import { Icono } from '../components/Icono';
 import type { TurnoSemanal } from '../horarioNegocio';
 import { Aviso, Campo, Modal, PhotoPicker, btn, cardStyle, inputStyle } from './adminKit';
+import { InterruptorComision, type CobroComision } from './InterruptorComision';
 
 type Seccion = 'restaurantes' | 'mandaditos' | 'tiendita';
 
@@ -87,7 +88,7 @@ function EditorHorario(props: { semana: TurnoSemanal[]; onCambio: (s: TurnoSeman
 
 const ETIQUETA: Record<Seccion, string> = { restaurantes: 'Restaurantes', mandaditos: 'Mandaditos', tiendita: 'Changui Súper' };
 
-export default function AdminNegocios(props: { merchants: any[]; onCambio: () => void; abiertoAhora: (m: any) => boolean; onToggle: (id: string, actual: boolean) => void;
+export default function AdminNegocios(props: { merchants: any[]; onCambio: () => void; abiertoAhora: (m: any) => boolean; onToggle: (id: string, actual: boolean) => void; cobro: CobroComision;
   /** Datos de una solicitud aprobada: abre la ficha ya llena. */
   nuevo?: Partial<Borrador> | null; onNuevoListo?: (id: string | null) => void }) {
   const [editando, setEditando] = useState<Borrador | null>(null);
@@ -175,7 +176,7 @@ export default function AdminNegocios(props: { merchants: any[]; onCambio: () =>
         {lista.map(function (m) {
           const abierto = props.abiertoAhora(m);
           return (
-            <div key={m.id} style={{ ...cardStyle, padding: '12px', display: 'flex', gap: '12px', alignItems: 'center' }}>
+            <div key={m.id} style={{ ...cardStyle, padding: '12px', display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center' }}>
               <div style={{ width: '52px', height: '52px', borderRadius: '14px', overflow: 'hidden', background: 'var(--bg-base)', color: 'var(--text-muted)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
                 {m.image_url ? <img src={m.image_url} loading="lazy" decoding="async" alt={m.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <Icono e="🏪" size={26} />}
               </div>
@@ -190,6 +191,7 @@ export default function AdminNegocios(props: { merchants: any[]; onCambio: () =>
                 <button type="button" aria-label={(abierto ? 'Cerrar ' : 'Abrir ') + m.name} onClick={function () { props.onToggle(m.id, m.is_open); }} style={{ ...btn(abierto ? 'green' : 'danger'), padding: '6px 10px' }}>{abierto ? 'Abierto' : 'Cerrado'}</button>
                 <button type="button" onClick={function () { abrir(m); }} style={{ ...btn('ghost'), padding: '8px 12px' }}>Editar</button>
               </div>
+              <InterruptorComision negocio={m} cobro={props.cobro} />
             </div>
           );
         })}

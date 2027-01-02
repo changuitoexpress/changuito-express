@@ -3,6 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { supabase } from '../App';
 import { Icono } from '../components/Icono';
 import { Aviso, Campo, Modal, btn, cardStyle, inputStyle } from './adminKit';
+import { InterruptorComision, type CobroComision } from './InterruptorComision';
 
 interface Merchant {
   id: string;
@@ -11,9 +12,10 @@ interface Merchant {
   description?: string | null;
   phone_number?: string | null;
   image_url?: string | null;
+  commission?: number | null;
 }
 
-export default function AdminMandaditos(props: { merchants: Merchant[]; onCambio: () => void }) {
+export default function AdminMandaditos(props: { merchants: Merchant[]; onCambio: () => void; cobro: CobroComision }) {
   const [editando, setEditando] = useState<Merchant | null>(null);
   const [categoria, setCategoria] = useState('');
   const [guardando, setGuardando] = useState(false);
@@ -79,7 +81,7 @@ export default function AdminMandaditos(props: { merchants: Merchant[]; onCambio
       <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: 'repeat(auto-fill,minmax(min(300px,100%),1fr))' }}>
         {mandaditos.map(function (m) {
           return (
-            <div key={m.id} style={{ ...cardStyle, padding: '12px', display: 'flex', gap: '12px', alignItems: 'center' }}>
+            <div key={m.id} style={{ ...cardStyle, padding: '12px', display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center' }}>
               <div style={{ width: '52px', height: '52px', borderRadius: '14px', overflow: 'hidden', background: 'var(--bg-base)', color: 'var(--text-muted)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
                 {m.image_url ? <img src={m.image_url} loading="lazy" decoding="async" alt={m.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <Icono e="🛵" size={26} />}
               </div>
@@ -90,6 +92,7 @@ export default function AdminMandaditos(props: { merchants: Merchant[]; onCambio
               <button type="button" style={{ ...btn('primary'), padding: '8px 12px', whiteSpace: 'normal', maxWidth: '96px' }} onClick={function () { abrir(m); }}>
                 Elegir destino
               </button>
+              <InterruptorComision negocio={m} cobro={props.cobro} />
             </div>
           );
         })}

@@ -40,6 +40,19 @@ test("respeta la ganancia que ya guardó la base de datos", function () {
   assert.equal(repartoPedido({ subtotal: 100, ganancia_admin: 0 }, 0.1).comision, 10);
 });
 
+test("un pedido guardado sin comisión se queda así aunque luego se encienda", function () {
+  const sinComision = { subtotal: 100, ganancia_admin: 0, ganancia_negocio: 100 };
+  assert.deepEqual(repartoPedido(sinComision, 0.15), { base: 100, comision: 0, negocio: 100 });
+  // Uno de antes, sin nada guardado, se sigue estimando con la tasa.
+  assert.equal(repartoPedido({ subtotal: 100, ganancia_admin: 0, ganancia_negocio: 0 }, 0.15).comision, 15);
+});
+
+test("el apagado no borra la comisión que un pedido ya había guardado", function () {
+  const conComision = { subtotal: 100, ganancia_admin: 15, ganancia_negocio: 85 };
+  assert.equal(repartoPedido(conComision, 0).comision, 15);
+  assert.equal(repartoPedido({ subtotal: 100 }, 0).comision, 0);
+});
+
 test("suma por negocio", function () {
   const r = sumarComisiones(
     [
