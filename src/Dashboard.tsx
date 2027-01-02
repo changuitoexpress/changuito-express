@@ -2753,7 +2753,7 @@ export default function Dashboard(props: DashboardProps) {
   const [deviceLabelDrafts, setDeviceLabelDrafts] = useState<Record<string, string>>({});
   const [savingDeviceLabel, setSavingDeviceLabel] = useState("");
   const esAdmin =
-    props.session.user.email === "uliseseven.7@gmail.com" ||
+    props.session.user.email === "admin@demo.test" ||
     props.session.user.rol === "admin";
   const rol = props.session.user.rol ?? "cliente";
   const puedeNegocio = esAdmin || rol === "negocio" || esMerchantAdmin;

@@ -9,7 +9,7 @@ import React, {
   useRef,
   useCallback,
 } from "react";
-import { createClient } from "@supabase/supabase-js";
+import { createClient } from "./demo/baseFalsa";
 import {
   Sun,
   Moon,

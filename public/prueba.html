@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Prueba del menú</title>
+<style>body{font:14px system-ui;margin:8px;background:#888}#m{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}iframe{border:0;background:#fff}pre{background:#fff;padding:8px;white-space:pre-wrap}</style>
+<pre id="r">listo</pre><div id="m"></div>
+<script>
+// Copia de prueba. ?modo=ver&w=320,390&h=568&tema=dark&rol=admin&fin=1  |  ?modo=probar
+const q=new URLSearchParams(location.search),K="changuito-demo-animacion-v1",m=document.getElementById("m"),r=document.getElementById("r");
+const pausa=t=>new Promise(f=>setTimeout(f,t));
+const hasta=async(f,que)=>{for(let i=0;i<150;i++){let v=null;try{v=f()}catch{}if(v)return v;await pausa(60)}throw Error("no llegó: "+que)};
+const nombre=b=>(b.getAttribute("aria-label")||b.innerText).trim().replace(/\s+/g," ");
+async function abrir(w,h,tema,rol){localStorage.setItem("changuito-theme",tema);localStorage.setItem(K+"-rol",rol);const f=document.createElement("iframe");f.width=w;f.height=h;f.src="/";m.append(f);const d=()=>f.contentDocument;await hasta(()=>d().querySelector('[aria-label="Abrir menú"]'),"inicio");return {f,d}}
+const menu=async d=>{(await hasta(()=>d().querySelector('[aria-label="Abrir menú"]'),"botón del menú")).click();return hasta(()=>d().querySelector("#authenticated-navigation-menu"),"menú")};
+(async()=>{
+ if(q.get("modo")==="ver"){for(const w of (q.get("w")||"390").split(",")){const {d}=await abrir(w,q.get("h")||700,q.get("tema")||"light",q.get("rol")||"cliente");if(q.get("menu")!=="0"){const p=await menu(d);if(q.get("fin")){await pausa(300);p.children[1].scrollTop=9999}}}r.textContent="abierto";return}
+ const sal=[];const va={"Directorio Telefónico":"Directorio Telefónico","Bienes Raíces":"Bienes Raíces","Venta de Autos":"Venta de Autos","ChanguiMonedero":"ChanguiMonedero","Sube tu negocio":"Sube tu negocio","Panel de Negocios":"Panel de Negocios","Panel Repartidor":"Panel Repartidor","God Mode":"Panel de Control","ChanguiShopping":"ChanguiShopping","Bazar Vecinal":"Bazar Vecinal"},tab={"Restaurantes":"Restaurantes","Mandaditos":"Mandaditos","Changui Súper":"Súper"};
+ for(const [w,h] of [[320,568],[360,740],[390,844],[430,932]])for(const tema of ["light","dark"])for(const rol of ["cliente","repartidor","admin"]){
+  m.textContent="";let t=w+"x"+h+" "+tema+" "+rol;
+  try{let {f,d}=await abrir(w,h,tema,rol);await pausa(700);let p=await menu(d);await pausa(350);
+   const z=p.children[1],bs=[...p.querySelectorAll("button")],pr=p.getBoundingClientRect(),mal=[];
+   if(z.scrollWidth>z.clientWidth)mal.push("se desborda");if(d().documentElement.scrollWidth>w)mal.push("página se desborda");
+   for(const b of bs){const c=b.getBoundingClientRect();if(c.right>pr.right+.5||c.left<pr.left-.5)mal.push("se sale "+nombre(b));if(c.height<44)mal.push("chico "+nombre(b)+" "+Math.round(c.height));if(b.scrollWidth>b.clientWidth+1)mal.push("texto cortado "+nombre(b))}
+   const orden=bs.map(nombre);const visibles=bs.filter(b=>{const c=b.getBoundingClientRect(),k=z.getBoundingClientRect();return z.contains(b)&&c.top>=k.top&&c.bottom<=k.bottom+.5}).length;
+   let ok=0;
+   for(const n of orden){const clave=Object.keys(va).find(k=>n.startsWith(k)),tt=tab[n];if(!clave&&!tt)continue;
+    p=d().querySelector("#authenticated-navigation-menu")||await menu(d);
+    [...p.querySelectorAll("button")].find(b=>nombre(b)===n).click();
+    await hasta(()=>!d().querySelector("#authenticated-navigation-menu"),"cerrar menú con "+n);
+    if(tt)await hasta(()=>{const a=d().querySelector('.ce-barra [aria-current="page"]');return a&&a.innerText.trim()===tt},n);
+    else{await hasta(()=>[...d().querySelectorAll('[role="status"]')].some(e=>e.textContent.trim()===va[clave])&&!d().querySelector('[aria-label="Abrir menú"]'),n);
+     await pausa(150);f.src="/";await pausa(200);await hasta(()=>d().readyState==="complete"&&d().querySelector('[aria-label="Abrir menú"]'),"regreso de "+n);await pausa(rol==="cliente"?100:500)}
+    ok++}
+   sal.push((mal.length?"MAL ":"BIEN ")+t+" | llegan "+ok+" | a la vista "+visibles+" | "+mal.join("; ")+(w===320&&tema==="light"?"\n   orden: "+orden.join(" > "):""))
+  }catch(e){sal.push("FALLA "+t+" | "+e.message)}
+  r.textContent=sal.join("\n")}
+ r.textContent=sal.join("\n")+"\nTERMINADO";
+})();
+</script>

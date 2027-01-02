@@ -79,7 +79,7 @@ interface AdminProps {
   onVolver:      () => void;
 }
 
-const ADMIN_EMAIL = 'uliseseven.7@gmail.com';
+const ADMIN_EMAIL = 'admin@demo.test';
 
 const ESTATUS = ['pendiente', 'en_camino', 'entregado', 'cancelado'];
 const PESTANAS = [
