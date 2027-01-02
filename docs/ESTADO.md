@@ -18,6 +18,12 @@ Lo pidió Gallo el 30 dic: los repartidores no siempre entregan los volantes.
 ### Regla nueva: auditor antes de entregar (Claude Duet, con el sí de Gallo del 31 dic 2026)
 - Los trabajos grandes los revisa y califica un subagente aparte antes de entregarlos, con máximo tres revisiones (Gallo lo subió de dos a tres el mismo día). La regla está en `CLAUDE.md`, aquí y en `changuito-qr-web`. No cambia la app ni los permisos.
 
+### Menú de la esquina, orden nuevo (Claude Duet, pedido por Gallo en la llamada del 1 ene 2027)
+- **Hasta arriba:** Directorio Telefónico, Bienes Raíces y Venta de Autos, con su dibujo. Siguen ChanguiMonedero, Sube tu negocio, los paneles según la cuenta y Dispositivos conectados.
+- **Al final:** un acceso chico a los cinco de la barra de abajo. Usa la misma lista (`DESTINOS` en `Mundo.tsx`) y la misma navegación que la barra.
+- Cerrar sesión sigue abajo, igual. No cambia pedidos, precios ni base de datos. Para deshacer, se revierte la fusión.
+- **Falta:** verlo en un celular real.
+
 ### PR #10: Restaurantes, barra nueva y registro de negocios (publicado el 1 ene 2027, con el sí de Gallo: «Publica todo»)
 - **Barra de abajo:** Restaurantes, Mandaditos, **Súper grande al centro**, Shopping y Bazar. Salió primero con Restaurantes al centro y Gallo lo corrigió el mismo día: el botón de en medio es el Súper. El Directorio sigue en el menú de la esquina. La app sigue abriendo en Súper.
 - **Restaurantes:** portada propia, «Abiertos ahora», categorías en círculo con iconos 3D (`src/components/IconoCategoria.tsx`) y anuncios hasta abajo, que se deslizan solos y llevan cada uno a su lugar. La portada tiene animación propia (PR #17).
